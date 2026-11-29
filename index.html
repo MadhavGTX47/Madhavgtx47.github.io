@@ -1,12 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>try { if (localStorage.getItem("seoul26.pass")) document.documentElement.classList.add("saved"); } catch {}</script>
+<script>
+// Runs before the first paint: remembered passphrase hides the lock screen, and the sky is set from the local time.
+try { if (localStorage.getItem("seoul26.pass")) document.documentElement.classList.add("saved"); } catch {}
+function skyNow() { var t = new Date(), h = t.getHours() + t.getMinutes() / 60, c = document.documentElement.classList, sky = h >= 7.5 && h < 16.5 ? "day" : h >= 6.5 && h < 7.5 ? "dawn" : h >= 16.5 && h < 18.5 ? "dusk" : "night";
+  c.remove("day", "dawn", "dusk", "night", "light"); c.add(sky); if (sky === "day") c.add("light");
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = { day: "#cfe0f1", dawn: "#27305f", dusk: "#1b2350", night: "#070a1c" }[sky]; return sky; }
+skyNow(); document.addEventListener("DOMContentLoaded", skyNow);
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Seoul 2026</title>
-<meta name="theme-color" content="#070a1c" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#cfe0f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070a1c">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -18,19 +24,17 @@
 <meta name="format-detection" content="telephone=no">
 <style>
 :root {
-  color-scheme: dark light;
+  color-scheme: dark;
   --bg:#0b0d1a; --surface:rgba(22,25,40,.84); --raised:#1f2230; --line:rgba(255,255,255,.09);
   --text:#f3f1ec; --muted:#a09d96; --accent:#ef5b43; --jade:#45b596; --gold:#e6b450; --ink:#0e0f13;
   --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
   --pad:16px; --shadow:0 2px 6px rgba(0,0,0,.35);
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
 }
-@media (prefers-color-scheme: light) {
-  :root { --bg:#eef1f5; --surface:rgba(255,253,248,.88); --raised:#ffffff; --line:rgba(20,18,12,.11); --text:#1b1a17; --muted:#6a665d; --accent:#cf3f28; --jade:#1f8a6d; --gold:#a8760f; --shadow:0 2px 6px rgba(40,30,10,.10); }
-}
+:root.light { color-scheme:light; } :root.light { --bg:#eef1f5; --surface:rgba(255,253,248,.88); --raised:#ffffff; --line:rgba(20,18,12,.11); --text:#1b1a17; --muted:#6a665d; --accent:#cf3f28; --jade:#1f8a6d; --gold:#a8760f; --shadow:0 2px 6px rgba(40,30,10,.10); }
 * { box-sizing:border-box; }
 html { -webkit-text-size-adjust:100%; background:#070a1c; }
-@media (prefers-color-scheme: light) { html { background:#cfe0f1; } }
+html.light { background:#cfe0f1; } html.dawn { background:#27305f; } html.dusk { background:#1b2350; }
 body { margin:0; isolation:isolate; color:var(--text); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100dvh; overflow-x:hidden; }
 button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; }
 a { color:inherit; }
@@ -42,7 +46,10 @@ h1,h2,h3 { font-family:var(--serif); font-weight:600; margin:0; letter-spacing:-
 
 /* Animated scene: night sky, moon, drifting ridgelines, a pavilion, snow */
 #bg { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; --sky:linear-gradient(180deg,#070a1c 0%,#111840 42%,#2b1f45 72%,#4a2a3c 100%); --r1:#232c5c; --r2:#182048; --r3:#0d1230; --flake:rgba(255,255,255,.75); background:var(--sky); }
-@media (prefers-color-scheme: light) { #bg { --sky:linear-gradient(180deg,#cfe0f1 0%,#e8eef5 45%,#f6e6d6 78%,#f3cdb8 100%); --r1:#c2cfdf; --r2:#a3b5c9; --r3:#8196ad; --flake:rgba(70,90,120,.4); } }
+.light #bg { --sky:linear-gradient(180deg,#cfe0f1 0%,#e8eef5 45%,#f6e6d6 78%,#f3cdb8 100%); --r1:#c2cfdf; --r2:#a3b5c9; --r3:#8196ad; --flake:rgba(70,90,120,.4); }
+.dawn #bg { --sky:linear-gradient(180deg,#27305f 0%,#5d5590 42%,#d98c86 76%,#f6cf9f 100%); --r1:#4a4f86; --r2:#343a70; --r3:#20264f; }
+.dusk #bg { --sky:linear-gradient(180deg,#1b2350 0%,#4b3a78 40%,#c0607a 74%,#f2a66b 100%); --r1:#3f3a74; --r2:#2a2a5c; --r3:#171a40; }
+.light #bg .moon { background:radial-gradient(circle at 40% 40%,#fff,#ffe9a8 60%,#ffd27a); box-shadow:0 0 90px 40px rgba(255,214,130,.35); opacity:.9; }
 #bg .moon { position:absolute; top:8%; right:10%; width:clamp(70px,12vw,120px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 36% 34%,#fffbe9,#f6dd95 58%,#e6b450); box-shadow:0 0 90px 34px rgba(246,221,149,.22); }
 #bg svg.ridge { position:absolute; left:0; bottom:0; width:200%; will-change:translate; }
 #bg .r1 { height:52vh; fill:var(--r1); } #bg .r2 { height:40vh; fill:var(--r2); } #bg .r3 { height:27vh; fill:var(--r3); }
@@ -111,8 +118,8 @@ section.view > p.lead { color:var(--muted); margin:0 0 16px; max-width:60ch; }
 
 /* Entrance: staggered rise on view change, capped like a launcher grid */
 @media (prefers-reduced-motion: no-preference) {
-  .rise { animation:rise .32s var(--ease) both; animation-delay:calc(min(var(--i,0),6) * 22ms); }
-  @keyframes rise { from { opacity:.35; translate:0 10px; } }
+  .rise { animation:rise .24s var(--ease) both; animation-delay:calc(min(var(--i,0),5) * 14ms); }
+  @keyframes rise { from { opacity:.4; translate:0 8px; } }
 }
 
 /* Hero */
@@ -131,6 +138,12 @@ section.view > p.lead { color:var(--muted); margin:0 0 16px; max-width:60ch; }
 .stat small { color:var(--muted); display:block; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
 .stat b { font:600 22px/1.2 var(--serif); }
 .stat span { display:block; font-size:13px; color:var(--muted); }
+.zones { display:grid; grid-template-columns:repeat(3,1fr); margin-bottom:14px; }
+.zones div { padding:12px 14px; border-right:1px solid var(--line); min-width:0; }
+.zones div:last-child { border-right:0; }
+.zones small { display:block; font:500 10px/1.4 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+.zones b { display:block; font:600 clamp(17px,4.6vw,24px)/1.2 var(--serif); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.zones span { display:block; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .conv { display:flex; align-items:center; gap:10px; margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }
 .conv input { width:9.5em; min-width:0; background:none; border:1px solid var(--line); border-radius:var(--r); color:var(--text); font:500 14px/1 var(--mono); padding:9px 10px; }
 .conv input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
@@ -222,7 +235,7 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:0 16px 4
 .hud h1 { font-size:clamp(20px,4.6vw,30px); line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hud .sub { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:0 0 3px; }
 .xp { height:6px; border-radius:3px; background:var(--line); overflow:hidden; margin-top:9px; max-width:360px; }
-.xp i { display:block; height:100%; transform-origin:0 50%; scale:var(--p,0) 1; transition:scale .7s var(--ease); }
+.xp i { display:block; height:100%; transform-origin:0 50%; scale:var(--p,0) 1; transition:scale .45s var(--ease); }
 .xplabel { font-size:10px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .clock { font:600 14px/1.3 ui-monospace,Consolas,monospace; color:var(--gold); text-align:right; white-space:nowrap; }
 .clock small { display:block; color:var(--muted); font-size:10px; letter-spacing:.14em; }
@@ -230,7 +243,7 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:0 16px 4
 .tab { display:flex; align-items:center; gap:12px; text-transform:uppercase; letter-spacing:.09em; font-size:12px; }
 .tab svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .tab .lbl { transition:translate .3s var(--ease); }
-@media (prefers-reduced-motion: no-preference) { .glide { transition:translate .6s var(--spring), width .3s var(--ease), height .3s var(--ease); } }
+@media (prefers-reduced-motion: no-preference) { .glide { transition:translate .45s var(--spring), width .22s var(--ease), height .22s var(--ease); } }
 .keys { display:none; }
 kbd { font:600 11px/1 ui-monospace,Consolas,monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:3px 6px; color:var(--text); }
 .hero { min-height:240px; border-radius:16px; }
@@ -288,7 +301,7 @@ kbd { font:600 11px/1 ui-monospace,Consolas,monospace; border:1px solid var(--li
 /* ---- Ink and seal: flat surfaces, hard edges, hairlines, large serif type, one red. Overrides the softer defaults above. */
 :root { --r:3px; --surface:#11142a; --raised:#191d38; --line:rgba(255,255,255,.13); --accent:#e5412d; --shadow:none;
   --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace; }
-@media (prefers-color-scheme: light) { :root { --surface:#fffdf8; --raised:#f3efe6; --line:rgba(20,18,12,.16); --accent:#c93421; } }
+:root.light { --surface:#fffdf8; --raised:#f3efe6; --line:rgba(20,18,12,.16); --accent:#c93421; }
 #bg::before { content:""; position:absolute; inset:0; z-index:1; opacity:.07; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
 :focus-visible { border-radius:2px; }
 .card, .iconbtn, .daybtn, .field, .btn, #map, .legend button, .chip, .stopcard img, .count div, kbd, #toast, .seal { border-radius:var(--r); box-shadow:none; }
@@ -337,7 +350,9 @@ kbd { font:600 11px/1 ui-monospace,Consolas,monospace; border:1px solid var(--li
 .pagehead .kotitle { font:500 15px/1 system-ui,sans-serif; color:var(--accent); letter-spacing:.1em; }
 section.view > h2 { font-size:clamp(30px,6vw,52px); letter-spacing:-.03em; line-height:1.02; margin:2px 0 8px; }
 section.view > h2 ~ h2 { font-size:clamp(22px,4vw,30px); margin-top:34px !important; padding-top:18px; border-top:1px solid var(--line); }
+section.view > h2.sub { font-size:clamp(22px,4vw,30px); letter-spacing:-.02em; margin-top:30px; padding-top:18px; border-top:1px solid var(--line); animation:none; }
 section.view > p.lead { font-size:15px; }
+@media (min-width:700px) { .row2 { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
 /* Hero and stats */
 .hero { border-radius:var(--r); min-height:clamp(220px,34vw,320px); padding:20px; }
@@ -394,6 +409,9 @@ section.view > p.lead { font-size:15px; }
 .driver .extra { font:600 20px/1.3 var(--mono); }
 .driver .en { font-size:14px; color:#666; }
 .driver .btn { align-self:center; margin-top:18px; }
+.mine { width:100%; min-height:220px; resize:vertical; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); color:var(--text); font:15px/1.5 system-ui,sans-serif; padding:14px; }
+.mine:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.seg { overflow-x:auto; scrollbar-width:none; } .seg button { flex:none; white-space:nowrap; }
 .tools { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 12px; }
 .tools a.chip { text-decoration:none; color:var(--text); padding:8px 10px; }
 .find { width:100%; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); color:var(--text); font:inherit; padding:12px 14px; margin-bottom:4px; }
@@ -422,22 +440,23 @@ footer { font-family:var(--mono); font-size:11px; }
 /* ---- Motion. Everything here runs on opacity, translate, scale or clip-path so it stays smooth on a phone. */
 #bg .moon { top:auto; bottom:36vh; right:7%; opacity:.75; }
 .hud h1 { line-height:1.15; padding-bottom:2px; }
-#lock { background-color:var(--bg); transition:translate .75s cubic-bezier(.7,0,.2,1), visibility .75s; }
+#lock { background-color:var(--bg); transition:translate .5s cubic-bezier(.7,0,.2,1), visibility 0s; }
+#lock.open { transition:translate .5s cubic-bezier(.7,0,.2,1), visibility 0s .5s; }
 @media (prefers-reduced-motion: reduce) { #lock, #lock .lockcard { transition:none !important; } }
 html.saved #lock { visibility:hidden; }
 #lock.open { opacity:1; translate:0 -102%; }
 #lock.open .lockcard { scale:1; opacity:0; translate:0 -30px; transition:opacity .3s, translate .5s var(--ease); }
 :root { interpolate-size:allow-keywords; }
 @media (prefers-reduced-motion: no-preference) {
-  section.view > h2:first-of-type, #app.enter .hud h1 { animation:headin .65s var(--ease) both; }
+  section.view > h2:first-of-type, #app.enter .hud h1 { animation:headin .4s var(--ease) both; }
   @keyframes headin { from { clip-path:inset(0 0 100% 0); translate:0 .45em; } to { clip-path:inset(-10% -2% -25% -2%); } }
-  .pagehead { animation:fadein .5s .05s both; }
-  section.view > p.lead { animation:fadein .5s .12s both; }
+  .pagehead { animation:fadein .3s both; }
+  section.view > p.lead { animation:fadein .3s .06s both; }
   @keyframes fadein { from { opacity:0; } }
   #app.enter .xp i { transition-delay:.5s; }
   .hero img { animation:kenburns 16s ease-out both; }
   @keyframes kenburns { from { scale:1.14; } }
-  .count b { animation:digit .5s var(--ease) both; }
+  .count b { animation:digit .32s var(--ease) both; }
   @keyframes digit { from { translate:0 .25em; opacity:0; } }
   .tile { transition:translate .35s var(--ease), scale .45s var(--spring), border-color .25s; }
   .tile img { transition:scale .7s var(--ease); }
@@ -446,11 +465,11 @@ html.saved #lock { visibility:hidden; }
   .item:active, .phr:active { background:color-mix(in srgb, var(--text) 6%, transparent); }
   .tab svg { transition:scale .3s var(--spring), color .2s, opacity .2s; }
   .tab:active svg { scale:.8; }
-  .just .tick { animation:stamp .42s var(--spring) both; }
+  .just .tick { animation:stamp .3s var(--spring) both; }
   @keyframes stamp { from { scale:2.1; rotate:-16deg; opacity:0; } }
   .just .dot { animation:pulse .5s var(--ease); }
   @keyframes pulse { 50% { scale:2; } }
-  .fold::details-content { height:0; overflow:clip; transition:height .38s var(--ease), content-visibility .38s allow-discrete; }
+  .fold::details-content { height:0; overflow:clip; transition:height .26s var(--ease), content-visibility .26s allow-discrete; }
   .fold[open]::details-content { height:auto; }
   .seg button { transition:color .2s, border-color .3s var(--ease); }
   .daybtn { transition:background .25s var(--ease), color .25s, border-color .25s, scale .3s var(--spring); }
@@ -461,16 +480,31 @@ html.saved #lock { visibility:hidden; }
   }
 }
 
+/* Contrast per sky: brighter grey text over the coloured dawn and dusk skies, darker text and paler hills by day */
+.dawn #bg::after, .dusk #bg::after { background:color-mix(in srgb, var(--bg) 62%, transparent); }
+.dawn, .dusk { --muted:#c4c0b8; }
+:root.light { --muted:#57534b; --gold:#8a6100; }
+.light #bg { --r1:#d5dee9; --r2:#c3cfdc; --r3:#b0bfcf; }
+.btn { background:#c93421; }
+#keep { accent-color:var(--accent); }
+.hero { background:#15182a; }
+.conv { flex-wrap:wrap; } .conv input { flex:1 1 8em; width:auto; }
+.daypick, .legend { mask-image:linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.leaflet-bar, .leaflet-bar a, .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-tooltip { border-radius:var(--r) !important; background:var(--surface) !important; color:var(--text) !important; box-shadow:none !important; }
+.leaflet-bar a { border-color:var(--line) !important; } .leaflet-popup-content a { color:var(--gold); }
+.leaflet-tooltip::before { display:none; }
+
 /* Tab change: asymmetric, direction-aware view transition */
 @media (prefers-reduced-motion: no-preference) {
   #main { view-transition-name:main; }
   ::view-transition-old(root) { display:none; }
   ::view-transition-new(root) { animation:none; }
-  ::view-transition-old(main) { animation:vt-out .2s var(--ease) both; }
-  ::view-transition-new(main) { animation:vt-in .3s var(--ease) both; }
-  @keyframes vt-out { to { opacity:0; translate:var(--vt-out,-28px) 0; } }
-  @keyframes vt-in { from { opacity:0; translate:var(--vt-in,36px) 0; } }
-  html:active-view-transition-type(backward) { --vt-out:28px; --vt-in:-36px; }
+  ::view-transition-group(main) { animation-duration:.2s; }
+  ::view-transition-old(main) { animation:vt-out .14s cubic-bezier(.4,0,1,1) both; }
+  ::view-transition-new(main) { animation:vt-in .22s var(--ease) both; }
+  @media (max-width:699px) { .glide { transition:translate .3s var(--ease), width .2s var(--ease), height .2s var(--ease); } }
+  @keyframes vt-out { to { opacity:0; translate:var(--ox,0) var(--oy,-12px); } }
+  @keyframes vt-in { from { opacity:0; translate:var(--ix,0) var(--iy,20px); } }
 }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation:none !important; } }
 </style>
@@ -551,7 +585,7 @@ const save = () => store.set(K_STATE, state);
   const ctx = canvas.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)");
   let W = 0, H = 0, flakes = [], raf = 0, last = 0, flakeColor = "#fff";
   const readColor = () => { flakeColor = getComputedStyle(bg).getPropertyValue("--flake").trim() || "#fff"; };
-  readColor(); matchMedia("(prefers-color-scheme: light)").addEventListener("change", readColor);
+  readColor(); setInterval(() => { skyNow(); readColor(); }, 300000); document.addEventListener("visibilitychange", () => { if (!document.hidden) { skyNow(); readColor(); } });
   const size = () => { const sameWidth = innerWidth === W; W = innerWidth; H = innerHeight; canvas.width = W; canvas.height = H; if (sameWidth && flakes.length) return draw(0); // the address bar hiding only changes the height
     const n = Math.round(Math.min(56, Math.max(24, W / 22))); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.2, v: 14 + Math.random() * 34, s: Math.random() * 6.28, w: .4 + Math.random() * .9 })); draw(0); };
   const draw = dt => { ctx.clearRect(0, 0, W, H); ctx.fillStyle = flakeColor;
@@ -565,26 +599,41 @@ const save = () => store.set(K_STATE, state);
   size(); setStill(store.get("seoul26.still", false));
 })();
 
-// ---- Interface sounds. Short synthesised tones; nothing plays until the first tap, and "Sound off" silences it.
+// ---- Interface sounds, synthesised to suggest Korean instruments. Nothing plays until the first tap, and "Sound off" silences it.
 const sfx = (() => {
-  let ctx = null, on = store.get("seoul26.sound", true);
-  const tone = (freq, at, dur, type = "sine", vol = .05) => {
-    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at;
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + .02);
-  };
+  let ctx = null, out = null, on = store.get("seoul26.sound", true);
+  const SCALE = [233.08, 261.63, 311.13, 349.23, 392, 466.16, 523.25, 622.25, 698.46, 783.99]; // B-flat, C, E-flat, F, G: a pyeongjo-style scale
+  const strings = {}; // one plucked-string recording per pitch, made the first time it is needed
+  const string = f => strings[f] ||= (() => { // Karplus-Strong: a burst of noise fed round a short delay sounds like a plucked silk string
+    const sr = ctx.sampleRate, n = Math.round(sr / f), len = Math.round(sr * 1.1), buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0), ring = new Float32Array(n);
+    for (let i = 0; i < n; i++) ring[i] = (Math.random() * 2 - 1) * (i < n / 2 ? 1 : .6);
+    for (let i = 0, k = 0; i < len; i++) { const nx = (k + 1) % n, v = ring[k]; ring[k] = (v + ring[nx]) * .497; d[i] = v; k = nx; }
+    return buf; })();
+  const pluck = (step, at = 0, vol = .22, bend = true) => { const f = SCALE[Math.max(0, Math.min(SCALE.length - 1, step))], src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + at;
+    src.buffer = string(f); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + .9);
+    if (bend) { src.detune.setValueAtTime(-35, t); src.detune.linearRampToValueAtTime(14, t + .09); src.detune.linearRampToValueAtTime(0, t + .3); } // the press-and-release bend of a gayageum note
+    src.connect(g).connect(out); src.start(t); src.stop(t + 1); };
+  const noise = (at, dur, freq, q, vol) => { const t = ctx.currentTime + at, len = Math.round(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+    const src = ctx.createBufferSource(), flt = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = buf; flt.type = "bandpass"; flt.frequency.value = freq; flt.Q.value = q; g.gain.value = vol;
+    src.connect(flt).connect(g).connect(out); src.start(t); };
+  const tone = (f0, f1, at, dur, vol) => { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .02); };
+  const wood = (at = 0, vol = .2) => { noise(at, .045, 1900, 6, vol); tone(1150, 900, at, .05, vol * .35); };       // moktak: a dry wooden tap
+  const drum = (at = 0, vol = .3) => { tone(150, 62, at, .2, vol); noise(at, .07, 320, 1.2, vol * .6); };            // janggu: the low side of the hand drum
+  const gong = (at = 0) => { for (const [f, v] of [[196, .1], [293, .05], [407, .03]]) tone(f, f * .985, at, 1.5, v); }; // a small jing
   const SOUNDS = {
-    tab: () => tone(520, 0, .07, "triangle", .04),
-    pick: () => tone(660, 0, .06, "triangle", .035),
-    done: () => { tone(660, 0, .09); tone(990, .07, .16); },
-    undo: () => tone(330, 0, .09, "sine", .04),
-    open: () => { tone(523, 0, .12); tone(659, .09, .12); tone(784, .18, .26); },
-    error: () => { tone(196, 0, .12, "square", .025); tone(165, .1, .18, "square", .025); },
+    tab: n => pluck(2 + (n || 0), 0, .2),            // each page has its own string
+    pick: () => wood(0, .16),
+    done: () => { wood(0, .2); pluck(4, .03, .2); pluck(7, .13, .17); },
+    undo: () => pluck(1, 0, .16, false),
+    open: () => { gong(0); pluck(2, .05); pluck(4, .2); pluck(5, .35); pluck(7, .5, .2); },
+    error: () => { drum(0); drum(.16, .22); },
   };
-  const play = (name, buzz) => {
+  const play = (name, buzz, n) => {
     if (!on) return;
-    try { ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); SOUNDS[name](); if (buzz && navigator.vibrate) navigator.vibrate(buzz); } catch {}
+    try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination); }
+      if (ctx.state !== "running") ctx.resume().catch(() => {}); SOUNDS[name](n); if (buzz && navigator.vibrate) navigator.vibrate(buzz); } catch {}
   };
   return { play, get on() { return on; }, set(v) { on = v; store.set("seoul26.sound", v); } };
 })();
@@ -638,8 +687,7 @@ async function open(passphrase, { silent } = {}) {
   const changed = !!D;
   D = data; pass = passphrase; loadedIv = env.iv;
   render();
-  if (!silent) toast(fresh ? "Up to date" : "Offline: showing the saved copy");
-  else if (changed) toast("Trip updated");
+  if (changed) toast("Trip updated"); else if (!silent) toast(fresh ? "Up to date" : "Offline: showing the saved copy");
 }
 
 // ---- Time helpers (everything in Seoul time)
@@ -661,9 +709,13 @@ const ICONS = {
   phrases: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
 };
 function icon(id) { const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.innerHTML = ICONS[id]; return svg; }
+const stopKey = (d, st) => d.date + "|" + (st.id || st.t + "|" + st.name);
+function carryOver() { let moved = false; // ticks saved under the old time-and-name key move to the permanent id
+  for (const d of D.days) for (const st of d.stops) { const old = d.date + "|" + st.t + "|" + st.name, key = stopKey(d, st); if (key !== old && old in state.done) { if (!state.done[key]) state.done[key] = state.done[old]; delete state.done[old]; moved = true; } }
+  if (moved) save(); }
 function progress() {
   let total = 0, done = 0;
-  for (const d of D.days) for (const st of d.stops) { total++; if (state.done[d.date + "|" + st.t + "|" + st.name]) done++; }
+  for (const d of D.days) for (const st of d.stops) { total++; if (state.done[stopKey(d, st)]) done++; }
   const pct = total ? Math.round(done / total * 100) : 0;
   $("#xp i").style.setProperty("--p", pct / 100); $("#xp").setAttribute("aria-valuenow", pct);
   document.querySelectorAll("[data-day]").forEach(el => { el.textContent = dayCount(D.days.find(d => d.date === el.dataset.day)) + " done"; });
@@ -671,17 +723,17 @@ function progress() {
   if (ts) { ts.children[1].textContent = String(left.length); ts.children[2].textContent = left[0] ? left[0].text : "All done"; }
   $("#xplabel").textContent = pct + "% · " + done + "/" + total + " objectives";
 }
-const dayCount = d => d.stops.filter(st => state.done[d.date + "|" + st.t + "|" + st.name]).length + "/" + d.stops.length;
+const dayCount = d => d.stops.filter(st => state.done[stopKey(d, st)]).length + "/" + d.stops.length;
 const DAYCOL = ["#ef5b43", "#e6b450", "#45b596", "#6aa6ff", "#b48cf2"];
 
 // On Android this opens the Naver Map app with transit directions to the place; elsewhere it opens the web map.
 const naver = p => { const q = encodeURIComponent(p.ko || p.name), web = "https://map.naver.com/p/search/" + q;
   return /Android/i.test(navigator.userAgent) && p.lat ? "intent://route/public?dlat=" + p.lat + "&dlng=" + p.lng + "&dname=" + q + "&appname=" + encodeURIComponent(location.origin) + "#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=" + encodeURIComponent(web) + ";end" : web; };
 // A full-screen card to hold up to a taxi driver. Keeps the screen on while it is showing.
-let driverCard = null, wake = null;
-function closeDriver() { if (driverCard) { driverCard.remove(); driverCard = null; } if (wake) { wake.release().catch(() => {}); wake = null; } }
+let driverCard = null, wake = null, driverBack = null;
+function closeDriver() { if (driverCard) { driverCard.remove(); driverCard = null; if (driverBack && driverBack.isConnected) driverBack.focus(); driverBack = null; } if (wake) { wake.release().catch(() => {}); wake = null; } }
 function showDriver(name, ko, extra) {
-  closeDriver(); sfx.play("pick", 8);
+  closeDriver(); sfx.play("pick", 8); driverBack = document.activeElement;
   driverCard = h("div.driver", { role: "dialog", "aria-modal": "true", "aria-label": "Address for the driver", onclick: closeDriver },
     h("p.ask", { lang: "ko" }, "여기로 가 주세요"), h("p.big", { lang: "ko" }, ko), extra && h("p.extra", extra), h("p.en", name + " · Please take me here"), h("button.btn", { type: "button" }, "Close"));
   document.body.append(driverCard); driverCard.querySelector("button").focus();
@@ -693,17 +745,18 @@ function calendarFile() {
   const z = n => String(n).padStart(2, "0"), utc = t => t.getUTCFullYear() + z(t.getUTCMonth() + 1) + z(t.getUTCDate()) + "T" + z(t.getUTCHours()) + z(t.getUTCMinutes()) + "00Z";
   const esc = t => String(t || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Seoul 2026//EN", "CALSCALE:GREGORIAN"], stamp = utc(new Date());
   for (const d of D.days) d.stops.forEach((st, i) => { const from = at(d.date, st.t), nx = d.stops[i + 1], to = nx ? at(d.date, nx.t) : new Date(from.getTime() + 36e5), p = st.place && D.places[st.place];
-    const alarm = st.tag === "travel" || /check out|ktx|leave|wake/i.test(st.name);
-    L.push("BEGIN:VEVENT", "UID:" + d.date + "-" + i + "@seoul26", "DTSTAMP:" + stamp, "DTSTART:" + utc(from), "DTEND:" + utc(to), "SUMMARY:" + esc(st.name), "DESCRIPTION:" + esc(st.note || (p && p.note) || ""));
+    const alarm = st.tag === "travel" || /check out|ktx|leave/i.test(st.name);
+    L.push("BEGIN:VEVENT", "UID:" + stopKey(d, st).replace(/\W/g, "-") + "@seoul26", "DTSTAMP:" + stamp, "DTSTART:" + utc(from), "DTEND:" + utc(to), "SUMMARY:" + esc(st.name), "DESCRIPTION:" + esc(st.note || (p && p.note) || ""));
     if (p) L.push("LOCATION:" + esc(p.name + (p.ko ? " " + p.ko : "")));
     if (alarm) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(st.name), "TRIGGER:-PT30M", "END:VALARM");
     L.push("END:VEVENT"); });
   L.push("END:VCALENDAR");
-  const url = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar" })), a = h("a", { href: url, download: "seoul-2026.ics" });
+  const fold = l => l.replace(/(.{60})(?=.)/gu, "$1\r\n "); // calendar lines must stay under 75 bytes
+  const url = URL.createObjectURL(new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" })), a = h("a", { href: url, download: "seoul-2026.ics" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); toast("Calendar file saved. Open it to add the events.");
 }
 function stopRow(day, s, i) {
-  const id = `${day.date}|${s.t}|${s.name}`, p = s.place && D.places[s.place];
+  const id = stopKey(day, s), p = s.place && D.places[s.place];
   const now = Date.now(), start = at(day.date, s.t).getTime(), next = day.stops[i + 1], end = next ? at(day.date, next.t).getTime() : start + 36e5;
   const li = h("li.stop.rise", { style: `--i:${i}` });
   const paint = () => { li.classList.toggle("done", !!state.done[id]); li.classList.toggle("now", !state.done[id] && now >= start && now < end); };
@@ -722,7 +775,8 @@ function vToday() {
   const start = new Date(D.meta.start), end = new Date(D.meta.end), now = new Date(), today = seoulToday();
   const day = D.days.find(d => d.date === today), v = h("section.view");
   const heroImg = D.places[day ? (day.stops.find(s => s.place && D.places[s.place].img) || {}).place : "gyeongbokgung"];
-  const hero = h("div.card.hero.rise", img(heroImg && heroImg.img));
+  const heroPic = img(heroImg && heroImg.img); if (heroPic) { heroPic.loading = "eager"; heroPic.setAttribute("fetchpriority", "high"); }
+  const hero = h("div.card.hero.rise", heroPic);
   if (now < start) {
     const cd = h("div.count"), cells = ["days", "hours", "min", "sec"].map(l => { const b = h("b", "00"); cd.append(h("div", b, h("span", l))); return b; });
     hero.append(h("span.kicker", "Wheels down at Incheon in"), cd);
@@ -750,9 +804,14 @@ function vToday() {
   row.append(wx, fx, h("div.card.stat.rise", { id: "todostat", style: "--i:3" }, h("small", "Still to do"), h("b", ""), h("span", "")));
   v.append(row); weather(wx); rate(fx); queueMicrotask(progress);
 
+  const zones = D.meta.zones || [["Seoul", "Asia/Seoul"]], zrow = h("div.zones.card.rise", { style: "--i:3" }, zones.map(([name]) => h("div", h("small", name), h("b", ""), h("span", ""))));
+  const ztick = () => { const t = new Date(); zones.forEach(([, tz], i) => { const c = zrow.children[i];
+    c.children[1].textContent = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(t);
+    c.children[2].textContent = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric" }).format(t); }); };
+  ztick(); clearInterval(vToday.zv); vToday.zv = setInterval(() => zrow.isConnected ? ztick() : clearInterval(vToday.zv), 15000); v.append(zrow);
   const show = day || (now < start ? D.days[0] : null);
-  if (show) v.append(h("h2", day ? "Main quest: today" : "Main quest: " + fmtDay(show.date, { weekday: "long", month: "short", day: "numeric" })), h("p.lead", show.area), timeline(show));
-  v.append(h("h2", "Side quests"), h("p.lead", "Bookings and prep, most urgent first."),
+  if (show) v.append(h("h2.sub", day ? "Main quest: today" : "Main quest: " + fmtDay(show.date, { weekday: "long", month: "short", day: "numeric" })), h("p.lead", show.area), timeline(show));
+  v.append(h("h2.sub", "Side quests"), h("p.lead", "Bookings and prep, most urgent first."),
     h("div.card.group.rise", { style: "--i:4" }, D.todo.map(t => checkRow("todo|" + t.id, t.text, null, h("span.due", t.due)))));
   return v;
 }
@@ -814,12 +873,12 @@ function vBook() {
 }
 // Hangul with picture hooks: [letter, sound, picture, hook word, spoken example]
 const HANGUL = {
-  "Consonants": [["ㄱ", "g / k", "🔫", "gun", "가"], ["ㄴ", "n", "👃", "nose", "나"], ["ㄷ", "d / t", "🚪", "door", "다"], ["ㄹ", "r / l", "🐍", "rattlesnake", "라"], ["ㅁ", "m", "👄", "mouth", "마"], ["ㅂ", "b / p", "🪣", "bucket", "바"], ["ㅅ", "s", "⛷️", "ski slope", "사"],
+  "Consonants": [["ㄱ", "g / k", "🔫", "gun", "가"], ["ㄴ", "n", "👃", "nose", "나"], ["ㄷ", "d / t", "🚪", "door", "다"], ["ㄹ", "r / l", "🐍", "rattlesnake", "라"], ["ㅁ", "m", "👄", "mouth", "마"], ["ㅂ", "b / p", "🪣", "bucket", "바"], ["ㅅ", "s (sh before ㅣ)", "⛷️", "ski slope", "사"],
     ["ㅇ", "silent first, ng last", "⭕", "zero: no sound", "아"], ["ㅈ", "j", "👖", "jeans", "자"], ["ㅊ", "ch", "🐔", "chicken", "차"], ["ㅋ", "k", "🔑", "key", "카"], ["ㅌ", "t", "🦷", "teeth", "타"], ["ㅍ", "p", "🏛️", "pillars", "파"], ["ㅎ", "h", "🎩", "hat", "하"]],
-  "Vowels": [["ㅏ", "a", "👉", "branch points right: ah, as in father", "아"], ["ㅓ", "eo", "👈", "points left: uh, as in sun", "어"], ["ㅗ", "o", "👆", "points up: oh, as in over", "오"], ["ㅜ", "u", "👇", "points down: oo, as in root", "우"],
-    ["ㅡ", "eu", "😬", "flat line: the sound you make gritting teeth", "으"], ["ㅣ", "i", "🌲", "a tree: ee", "이"], ["ㅐ", "ae", "🛏️", "eh, as in bed", "애"], ["ㅔ", "e", "✏️", "eh, as in pen", "에"],
+  "Vowels": [["ㅏ", "a", "👉", "branch points right: ah, as in father", "아"], ["ㅓ", "eo", "👈", "points left: aw/uh, between sun and saw", "어"], ["ㅗ", "o", "👆", "points up: oh, as in over", "오"], ["ㅜ", "u", "👇", "points down: oo, as in root", "우"],
+    ["ㅡ", "eu", "😬", "flat line: oo with the lips spread flat", "으"], ["ㅣ", "i", "🌲", "a tree: ee", "이"], ["ㅐ", "ae", "🛏️", "eh, as in bed. Sounds the same as ㅔ", "애"], ["ㅔ", "e", "✏️", "eh, as in pen", "에"],
     ["ㅑ", "ya", "➕", "extra stroke adds y: ya", "야"], ["ㅕ", "yeo", "➕", "yuh, as in young", "여"], ["ㅛ", "yo", "➕", "yo", "요"], ["ㅠ", "yu", "➕", "you", "유"],
-    ["ㅘ", "wa", "💧", "o + a: wa, as in water", "와"], ["ㅝ", "wo", "🌍", "u + eo: wuh, as in one", "워"], ["ㅚ", "oe", "⚖️", "weh, as in weigh", "외"], ["ㅟ", "wi", "🎮", "wee", "위"], ["ㅢ", "ui", "🤏", "eu then ee, said quickly", "의"]],
+    ["ㅘ", "wa", "💧", "o + a: wa, as in water", "와"], ["ㅝ", "wo", "🌍", "u + eo: wuh, as in one", "워"], ["ㅚ", "oe", "⚖️", "weh, as in wet", "외"], ["ㅟ", "wi", "🎮", "wee", "위"], ["ㅢ", "ui", "🤏", "eu then ee, said quickly", "의"]],
   "Doubles (said tight and sharp)": [["ㄲ", "kk", "⛸️", "skate", "까"], ["ㄸ", "tt", "⭐", "star", "따"], ["ㅃ", "pp", "🥄", "spoon", "빠"], ["ㅆ", "ss", "🌊", "sea", "싸"], ["ㅉ", "jj", "🍕", "pizza", "짜"]],
   "Read these on the trip": [["서울", "Seo-ul", "🏙️", "Seoul", "서울"], ["경주", "Gyeong-ju", "🏯", "Gyeongju", "경주"], ["역", "yeok", "🚉", "station", "역"], ["출구", "chul-gu", "🚪", "exit", "출구"], ["화장실", "hwa-jang-sil", "🚻", "toilet", "화장실"], ["약", "yak", "💊", "pharmacy sign", "약"], ["치킨", "chi-kin", "🍗", "chicken", "치킨"], ["커피", "keo-pi", "☕", "coffee", "커피"]],
 };
@@ -836,6 +895,9 @@ function vCodex() {
     hangul: () => [h("p.lead", "The whole alphabet in ten minutes. Each letter has a picture that starts with its sound. Letters stack into blocks, read left to right, top to bottom: ㅅ + ㅓ = 서 (seo), ㅇ + ㅜ + ㄹ = 울 (ul)."),
       Object.entries(HANGUL).map(([title, rows], i) => [h("h3.sect", title), h("div.hangul.rise", { style: `--i:${i}` }, rows.map(([ch, sound, pic, hook, ex]) =>
         h("button.letter" + (ch.length > 1 ? ".word" : ""), { onclick: () => can && say(ex), "aria-label": `${ch}, sounds like ${sound}. ${hook}` }, h("span.ch", { lang: "ko" }, ch), h("span.pic", { "aria-hidden": "true" }, pic), h("span.snd", sound), h("span.hook", hook))))])],
+    mine: () => { const saved = h("span.muted", "Saved on this device only. Site updates never touch it."), ta = h("textarea.mine", { rows: 12, placeholder: "Sizes, things to buy, a shop someone recommended, a door code…", "aria-label": "My notes" }); ta.value = store.get("seoul26.notes", "");
+      let timer; ta.addEventListener("input", () => { store.set("seoul26.notes", ta.value); saved.textContent = "Saving…"; clearTimeout(timer); timer = setTimeout(() => { saved.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }, 400); });
+      return [h("p.lead", "Your own scratchpad."), ta, h("div.acts", h("button", { type: "button", onclick() { navigator.clipboard && navigator.clipboard.writeText(ta.value).then(() => toast("Copied"), () => toast("Couldn't copy")); } }, "Copy all"), saved)]; },
     notes: () => [h("p.lead", "What to know before and during the trip."),
       notes.map((g, i) => fold(g.cat, g.items.length, i === 0, h("ul.tips", g.items.map(t => h("li", t))), i))],
   };
@@ -847,8 +909,8 @@ function vCodex() {
   const find = h("input.find", { type: "search", placeholder: "Search phrases and notes: exit, spicy, taxi…", "aria-label": "Search phrases and notes", enterkeyhint: "search", oninput() { paint(); } });
   const paint = () => { const q = find.value.trim().toLowerCase(); body.replaceChildren(...(q.length > 1 ? results(q) : pages[state.codex]()).flat(3).filter(Boolean)); };
   const show = k => { state.codex = k; save(); find.value = ""; paint(); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.k === k))); };
-  [["phrases", "Phrases"], ["hangul", "Hangul"], ["notes", "Field notes"]].forEach(([k, label]) => seg.append(h("button", { role: "tab", "data-k": k, onclick() { sfx.play("pick"); show(k); slideIn(body); } }, label)));
-  const tools = h("div.tools", h("a.chip", { href: "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.interpreter;end" }, "Samsung Interpreter"),
+  [["phrases", "Phrases"], ["hangul", "Hangul"], ["notes", "Field notes"], ["mine", "My notes"]].forEach(([k, label]) => seg.append(h("button", { role: "tab", "data-k": k, onclick() { sfx.play("pick"); show(k); slideIn(body); } }, label)));
+  const tools = h("div.tools", /Android/i.test(navigator.userAgent) && h("a.chip", { href: "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.interpreter;end" }, "Samsung Interpreter"),
     h("a.chip", { href: "https://papago.naver.com/?sk=en&tk=ko", target: "_blank", rel: "noopener" }, "Papago"), h("a.chip", { href: "https://map.naver.com/", target: "_blank", rel: "noopener" }, "Naver Map"));
   const v = h("section.view", h("h2", "Codex"), tools, find, seg, body); show(pages[state.codex] ? state.codex : "phrases");
   return v;
@@ -868,7 +930,7 @@ function vMap() {
     if (!box.isConnected) return; box.replaceChildren();
     if (mapInst) mapInst.remove();
     const map = mapInst = L.map(box, { scrollWheelZoom: false });
-    const tone = matchMedia("(prefers-color-scheme: dark)").matches ? "Dark" : "Light", esri = n => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${tone}_Gray_${n}/MapServer/tile/{z}/{y}/{x}`;
+    const tone = document.documentElement.classList.contains("light") ? "Light" : "Dark", esri = n => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${tone}_Gray_${n}/MapServer/tile/{z}/{y}/{x}`;
     L.tileLayer(esri("Base"), { maxZoom: 18, maxNativeZoom: 16, attribution: "Tiles © Esri" }).addTo(map);
     L.tileLayer(esri("Reference"), { maxZoom: 18, maxNativeZoom: 16 }).addTo(map); // place names in English
     const layers = D.days.map((d, i) => {
@@ -877,7 +939,7 @@ function vMap() {
         L.circleMarker([p.lat, p.lng], { radius: 8, color: "#fff", weight: 2, fillColor: DAYCOL[i], fillOpacity: 1 }).bindPopup(`<b>${p.name}</b><br>${p.ko}<br>${fmt12(s.t)} · ${d.title}<br><a href="https://map.naver.com/p/search/${encodeURIComponent(p.ko || p.name)}" target="_blank" rel="noopener">Open in Naver Map</a>`).bindTooltip(p.name, { permanent: true, className: "pin", direction: "top", offset: [0, -8] }).addTo(g); });
       L.polyline(pts, { color: DAYCOL[i], weight: 3, opacity: .7, dashArray: "6 8" }).addTo(g); return { g, pts };
     });
-    const show = idx => { layers.forEach((l, i) => (idx == null || idx === i) ? l.g.addTo(map) : l.g.remove()); box.classList.toggle("all", idx == null); const pts = (idx == null ? layers.flatMap(l => l.pts).filter(p => p[0] > 37) : layers[idx].pts); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
+    const show = idx => { layers.forEach((l, i) => (idx == null || idx === i) ? l.g.addTo(map) : l.g.remove()); box.classList.toggle("all", idx == null); const pts = (idx == null ? layers.flatMap(l => l.pts).filter(p => p[0] > 37 && p[1] > 126.8) : layers[idx].pts); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
       legend.querySelectorAll("button[data-f]").forEach((b, i) => b.setAttribute("aria-pressed", String(idx == null ? i === 0 : i === idx + 1))); };
     legend.append(h("button", { "data-f": "", onclick: () => show(null) }, "All Seoul"), ...D.days.map((d, i) => h("button", { "data-f": "", onclick: () => show(i) }, h("i", { style: "background:" + DAYCOL[i] }), fmtDay(d.date, { weekday: "short" }) + " · " + d.title)));
     let me = null;
@@ -894,11 +956,11 @@ const VIEWS = { today: vToday, days: vDays, map: vMap, food: vFood, shop: vShop,
 
 // ---- Shell
 const calmNow = () => document.visibilityState !== "visible" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-const slideIn = (el, dir = "forward") => { if (el && el.animate && !calmNow()) el.animate([{ translate: (dir === "backward" ? "-14px" : "14px") + " 0", opacity: .6 }, { translate: "0 0", opacity: 1 }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" }); };
+const slideIn = (el, dir = "forward", from) => { if (el && el.animate && !calmNow()) el.animate([{ translate: from || (dir === "backward" ? "-14px 0" : "14px 0"), opacity: .75 }, { translate: "0 0", opacity: 1 }], { duration: 170, easing: "cubic-bezier(.2,.8,.2,1)" }); };
 function swap(update, dir = "forward") {
   // A hidden page defers view-transition callbacks, so update directly there.
   if (calmNow()) return update();
-  if (!document.startViewTransition || matchMedia("(max-width: 699px)").matches) { update(); return slideIn($("#main").firstElementChild, dir); }
+  if (!document.startViewTransition || matchMedia("(max-width: 699px)").matches) { update(); const cs = getComputedStyle(document.documentElement); return slideIn($("#main").firstElementChild, dir, (cs.getPropertyValue("--ix") || "14px") + " " + (cs.getPropertyValue("--iy") || "0px")); }
   // If the browser isn't drawing frames (background tab), the transition callback
   // can stall; this makes sure the new view still appears.
   let ran = false, vt;
@@ -919,8 +981,14 @@ function go(tab, animate = true, keepScroll = false) {
   const update = () => { const v = VIEWS[tab](), n = String(to + 1).padStart(2, "0");
     v.prepend(h("header.pagehead", h("span.idx", n + " / " + String(TABS.length).padStart(2, "0")), h("span.kotitle", { lang: "ko", "aria-hidden": "true" }, KO[tab] || "")));
     $("#main").replaceChildren(v); if (!keepScroll) scrollTo({ top: 0 }); };
-  if (animate) sfx.play("tab", 6);
-  animate ? swap(update, to < from ? "backward" : "forward") : update();
+  if (!animate) return update();
+  const steps = Math.min(3, Math.abs(to - from)) || 1, sign = to < from ? -1 : 1, wide = matchMedia("(min-width:700px)").matches, far = sign * (10 + steps * 10) + "px", root = document.documentElement.style;
+  // The rail is vertical, so pages follow it up and down; the phone's bottom bar is horizontal, so pages move sideways.
+  root.setProperty("--ox", wide ? "0px" : "calc(" + far + " * -.6)"); root.setProperty("--oy", wide ? "calc(" + far + " * -.6)" : "0px");
+  root.setProperty("--ix", wide ? "0px" : far); root.setProperty("--iy", wide ? far : "0px");
+  sfx.play("tab", 6, to);
+  swap(update, sign < 0 ? "backward" : "forward");
+  const ic = document.querySelector('.tab[aria-selected="true"] svg'); if (ic && ic.animate && !calmNow()) ic.animate([{ scale: .7 }, { scale: 1.18, offset: .55 }, { scale: 1 }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
 }
 function render() {
   $("#title").textContent = D.meta.title; $("#subtitle").textContent = D.meta.subtitle; document.title = D.meta.title;
@@ -928,16 +996,18 @@ function render() {
   const tabs = $("#tabs");
   if (!tabs.querySelector(".tab")) {
     TABS.forEach(([id, label]) => tabs.append(h("button.tab", { role: "tab", "data-tab": id, "aria-label": label, onclick: () => go(id) }, icon(id), h("span.lbl", label))));
-    tabs.addEventListener("keydown", e => { const i = TABS.findIndex(t => t[0] === state.tab), k = e.key, n = k === "ArrowRight" || k === "ArrowDown" ? i + 1 : k === "ArrowLeft" || k === "ArrowUp" ? i - 1 : k === "Home" ? 0 : k === "End" ? TABS.length - 1 : -1; if (n >= 0 && n < TABS.length && n !== i) { e.preventDefault(); go(TABS[n][0]); tabs.querySelector(`[data-tab="${TABS[n][0]}"]`).focus(); } });
+    tabs.addEventListener("keydown", e => { if (e.repeat) return; const i = TABS.findIndex(t => t[0] === state.tab), k = e.key, n = k === "ArrowRight" || k === "ArrowDown" ? i + 1 : k === "ArrowLeft" || k === "ArrowUp" ? i - 1 : k === "Home" ? 0 : k === "End" ? TABS.length - 1 : -1; if (n >= 0 && n < TABS.length && n !== i) { e.preventDefault(); go(TABS[n][0]); tabs.querySelector(`[data-tab="${TABS[n][0]}"]`).focus(); } });
     new ResizeObserver(moveGlide).observe(tabs);
     // Folding or unfolding changes the layout; re-place the highlight when that happens.
     for (const q of ["(min-width:700px)", "(horizontal-viewport-segments: 2)"]) matchMedia(q).addEventListener("change", () => requestAnimationFrame(moveGlide));
-    document.addEventListener("keydown", e => { if (!D || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(), i = TABS.findIndex(t => t[0] === state.tab);
+    document.addEventListener("keydown", e => { if (!D || driverCard || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(), i = TABS.findIndex(t => t[0] === state.tab);
       if (k === "q" && i > 0) go(TABS[i - 1][0]); else if (k === "e" && i < TABS.length - 1) go(TABS[i + 1][0]); });
     const clock = () => { const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", weekday: "short" }).format(new Date()); $("#clock").replaceChildren(h("small", "SEOUL"), t); };
     clock(); setInterval(clock, 30000);
   }
+  carryOver();
   const first = $("#app").hidden; // false when new data arrives while the app is already open
+  if (first && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // ask the browser not to evict ticks and notes
   $("#app").hidden = false; $("#lock").classList.add("open");
   if (first) { $("#app").classList.add("enter"); setTimeout(() => $("#app").classList.remove("enter"), 1500); }
   go(VIEWS[state.tab] ? state.tab : "today", false, !first);
@@ -949,11 +1019,12 @@ function render() {
 $("#lockform").addEventListener("submit", async e => {
   e.preventDefault(); const btn = $("#unlock"), msg = $("#lockmsg"), p = $("#pass").value;
   btn.disabled = true; btn.textContent = "Opening…"; msg.textContent = "";
-  try { await open(p); sfx.play("open", 20); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); $("#keep").checked ? store.set(K_PASS, p) : store.del(K_PASS); $("#pass").value = ""; }
+  sfx.play("pick"); // also wakes the audio engine while the tap is still fresh
+  try { await open(p, { silent: true }); sfx.play("open", 20); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); $("#keep").checked ? store.set(K_PASS, p) : store.del(K_PASS); $("#pass").value = ""; }
   catch (err) { msg.textContent = err instanceof TypeError || /HTTP/.test(err.message) ? "Couldn't load the trip. Check your connection." : "That passphrase didn't work."; sfx.play("error", [30, 40, 30]); }
   btn.disabled = false; btn.textContent = "Open";
 });
-$("#lockagain").addEventListener("click", e => { e.preventDefault(); store.del(K_PASS); epoch++; D = null; pass = null; loadedIv = null; keyCache = null; clearInterval(vToday.iv); if (mapInst) { mapInst.remove(); mapInst = null; } $("#main").replaceChildren(); $("#title").textContent = $("#subtitle").textContent = $("#xplabel").textContent = ""; document.documentElement.classList.remove("saved"); $("#app").hidden = true; $("#lock").classList.remove("open"); $("#pass").focus(); });
+$("#lockagain").addEventListener("click", e => { e.preventDefault(); store.del(K_PASS); epoch++; D = null; pass = null; loadedIv = null; keyCache = null; clearInterval(vToday.iv); clearInterval(vToday.zv); if (mapInst) { mapInst.remove(); mapInst = null; } $("#main").replaceChildren(); $("#title").textContent = $("#subtitle").textContent = $("#xplabel").textContent = ""; document.documentElement.classList.remove("saved"); $("#app").hidden = true; $("#lock").classList.remove("open"); $("#pass").focus(); });
 { const sl = $("#sound"), label = () => { sl.textContent = sfx.on ? "Sound on" : "Sound off"; }; label(); sl.addEventListener("click", () => { sfx.set(!sfx.on); label(); sfx.play("pick"); }); }
 document.addEventListener("click", e => { const el = e.target.closest && !e.target.closest(".acts") && e.target.closest("li.stop, .item"); if (!el) return; requestAnimationFrame(() => { if (!el.classList.contains("done")) return; el.classList.add("just"); setTimeout(() => el.classList.remove("just"), 600); }); });
 const reload = silent => inflight ||= open(pass, { silent }).finally(() => { inflight = null; });
@@ -961,6 +1032,7 @@ $("#refresh").addEventListener("click", async e => { const b = e.currentTarget; 
 document.addEventListener("visibilitychange", () => { if (!document.hidden && pass) reload(true).catch(() => {}); });
 
 { const want = new URLSearchParams(location.search).get("tab"); if (VIEWS[want]) { state.tab = want; history.replaceState(null, "", location.pathname); } }
+addEventListener("storage", e => { if (e.key === K_STATE && D) { const tab = state.tab, day = state.day, codex = state.codex; state = Object.assign(store.get(K_STATE, state), { tab, day, codex }); progress(); } });
 const saved = store.get(K_PASS, null);
 if (saved) open(saved, { silent: true }).catch(() => { store.del(K_PASS); document.documentElement.classList.remove("saved"); $("#pass").focus(); }); else $("#pass").focus();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
