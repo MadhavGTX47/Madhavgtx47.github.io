@@ -198,6 +198,73 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:0 16px 4
 #toast { position:fixed; left:50%; bottom:22px; translate:-50% 80px; background:var(--text); color:var(--bg); padding:10px 16px; border-radius:999px; font-size:14px; font-weight:600; transition:translate .45s var(--spring); z-index:20; pointer-events:none; }
 #toast.show { translate:-50% 0; }
 
+/* ---- Game-menu shell: banner on top, menu rail on the left; bottom bar on narrow screens.
+   Breakpoints are fluid so a folding phone works closed (narrow, tall) and open (wide, near square). */
+:root { --r:12px; }
+.hud { display:flex; align-items:center; gap:14px; max-width:1180px; margin:12px auto 10px; padding:14px 16px; padding-top:max(14px, env(safe-area-inset-top));
+  background:linear-gradient(100deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface) 55%); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
+.hud::after { content:""; position:absolute; left:0; right:0; bottom:0; height:2px; background:linear-gradient(90deg, var(--accent), var(--gold), transparent 75%); }
+@media (max-width:1212px) { .hud { margin-left:var(--pad); margin-right:var(--pad); } }
+.crest { width:52px; height:52px; flex:none; border-radius:14px; display:grid; place-items:center; background:var(--accent); color:#fff; font:600 26px/1 var(--serif); box-shadow:0 8px 22px color-mix(in srgb, var(--accent) 40%, transparent); }
+.hud .grow { flex:1; min-width:0; }
+.hud h1 { font-size:clamp(20px,4.6vw,30px); line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hud .sub { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:0 0 3px; }
+.xp { height:6px; border-radius:3px; background:var(--line); overflow:hidden; margin-top:9px; max-width:360px; }
+.xp i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--jade),var(--gold)); transition:width .6s var(--ease); }
+.xplabel { font-size:10px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.clock { font:600 14px/1.3 ui-monospace,Consolas,monospace; color:var(--gold); text-align:right; white-space:nowrap; }
+.clock small { display:block; color:var(--muted); font-size:10px; letter-spacing:.14em; }
+.shell { max-width:1180px; margin:0 auto; }
+.tab { display:flex; align-items:center; gap:12px; text-transform:uppercase; letter-spacing:.09em; font-size:12px; }
+.tab svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.tab .lbl { transition:translate .3s var(--ease); }
+.glide { top:0; border-radius:10px; }
+@media (prefers-reduced-motion: no-preference) { .glide { transition:translate .42s var(--spring), width .36s var(--ease), height .36s var(--ease); } }
+.keys { display:none; }
+kbd { font:600 11px/1 ui-monospace,Consolas,monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:3px 6px; color:var(--text); }
+section.view > h2::before { content:"\25C6"; color:var(--accent); font-size:.6em; margin-right:8px; vertical-align:middle; }
+.tick { border-radius:5px; rotate:45deg; font-size:0; width:20px; height:20px; margin:3px; }
+.done .tick { scale:1.12; }
+.dot { border-radius:3px; rotate:45deg; }
+.hero { min-height:240px; border-radius:16px; }
+.hero::after { background:linear-gradient(180deg, rgba(8,9,18,.05) 0%, rgba(8,9,18,.55) 55%, rgba(8,9,18,.92) 100%); }
+.hero h2 { font-size:clamp(24px,5vw,34px); }
+
+/* Wide: open foldable, tablet, desktop. Menu rail on the left. */
+@media (min-width:700px) {
+  .shell { display:grid; grid-template-columns:clamp(176px,22vw,230px) minmax(0,1fr); align-items:start; }
+  nav.tabs { position:sticky; top:12px; background:none; border:0; backdrop-filter:none; -webkit-backdrop-filter:none; padding:4px 0 0 var(--pad); }
+  .tabscroll { flex-direction:column; overflow:visible; padding:0; gap:2px; max-width:none; }
+  .tab { width:100%; padding:13px 14px; border-radius:10px; }
+  .tab[aria-selected="true"] .lbl { translate:6px 0; }
+  main { padding-top:2px; }
+  main.wrap { margin:0; max-width:900px; padding-left:22px; }
+  @media (hover:hover) { .keys { display:block; margin:16px 0 0 14px; font-size:11px; color:var(--muted); letter-spacing:.06em; } }
+}
+/* Narrow: closed foldable and ordinary phones. Bottom bar, every tab visible without scrolling. */
+@media (max-width:699px) {
+  nav.tabs { position:fixed; top:auto; bottom:0; left:0; right:0; border-bottom:0; border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+  .tabscroll { padding:6px 4px; gap:0; overflow:visible; }
+  .tab { flex:1 1 0; min-width:0; flex-direction:column; gap:3px; font-size:9px; letter-spacing:.02em; padding:7px 2px; border-radius:10px; }
+  .tab .lbl { max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+  .clock small, .crest { display:none; }
+  .hud h1 { white-space:normal; }
+  .hud { gap:10px; }
+  #toast { bottom:calc(88px + env(safe-area-inset-bottom)); }
+  .grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); }
+}
+@media (max-width:340px) { .tab .lbl { display:none; } .tab { padding:10px 2px; } .stop { grid-template-columns:40px 18px 1fr; } .tl::before { left:48px; } }
+/* A device that reports a vertical fold down the middle: menu on the left screen, content on the right. */
+@media (horizontal-viewport-segments: 2) {
+  .shell { max-width:none; grid-template-columns:env(viewport-segment-width 0 0, 50vw) minmax(0,1fr); column-gap:calc(env(viewport-segment-left 1 0, 50vw) - env(viewport-segment-right 0 0, 50vw)); }
+  .tab { padding:18px 16px; font-size:14px; }
+}
+/* Half-folded like a laptop: keep content clear of the hinge by ending it at the fold. */
+@media (vertical-viewport-segments: 2) {
+  main { min-height:env(viewport-segment-height 0 0, 50vh); }
+}
+
 /* Tab change: asymmetric, direction-aware view transition */
 @media (prefers-reduced-motion: no-preference) {
   #main { view-transition-name:main; }
@@ -233,16 +300,26 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:0 16px 4
 </div>
 
 <div id="app" hidden>
-  <header class="top wrap">
-    <div class="titleRow">
-      <div><h1 id="title"></h1><div class="sub" id="subtitle"></div></div>
-      <button class="iconbtn" id="refresh" aria-label="Check for updates">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-      </button>
+  <header class="hud">
+    <div class="crest" aria-hidden="true">서</div>
+    <div class="grow">
+      <div class="sub" id="subtitle"></div>
+      <h1 id="title"></h1>
+      <div class="xp" role="progressbar" aria-label="Trip progress" aria-valuemin="0" aria-valuemax="100" id="xp"><i></i></div>
+      <div class="xplabel" id="xplabel"></div>
     </div>
+    <div class="clock" id="clock" aria-label="Time in Seoul"></div>
+    <button class="iconbtn" id="refresh" aria-label="Check for updates">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
   </header>
-  <nav class="tabs" aria-label="Sections"><div class="tabscroll" role="tablist" id="tabs"><span class="glide" id="glide" aria-hidden="true"></span></div></nav>
-  <main class="wrap" id="main"></main>
+  <div class="shell">
+    <nav class="tabs" aria-label="Menu">
+      <div class="tabscroll" role="tablist" id="tabs"><span class="glide" id="glide" aria-hidden="true"></span></div>
+      <div class="keys" aria-hidden="true"><kbd>Q</kbd> previous <kbd>E</kbd> next</div>
+    </nav>
+    <main class="wrap" id="main"></main>
+  </div>
   <footer><span id="updated"></span> · <a href="#" id="motion">Pause background</a> · <a href="#" id="lockagain">Lock</a> · <a href="mexicocity.html">Mexico City</a> · <a href="hawaii.html">Oahu</a></footer>
 </div>
 <div id="toast" role="status"></div>
@@ -342,7 +419,25 @@ const fmt12 = t => { const [H, M] = t.split(":").map(Number); return `${((H + 11
 const seoulToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
 
 // ---- Views
-const TABS = [["today", "Today"], ["days", "Days"], ["map", "Map"], ["food", "Food"], ["shop", "Shopping"], ["book", "Bookings"], ["phrases", "Phrases"], ["prep", "To do"]];
+const TABS = [["today", "Quest"], ["days", "Journal"], ["map", "Map"], ["food", "Food"], ["shop", "Items"], ["book", "Papers"], ["phrases", "Codex"]];
+const ICONS = {
+  today: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  days: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  food: '<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3"/>',
+  shop: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  book: '<path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/><path d="M14 8v10" stroke-dasharray="2 3"/>',
+  phrases: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+};
+function icon(id) { const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.innerHTML = ICONS[id]; return svg; }
+function progress() {
+  let total = 0, done = 0;
+  for (const d of D.days) for (const st of d.stops) { total++; if (state.done[d.date + "|" + st.t + "|" + st.name]) done++; }
+  const pct = total ? Math.round(done / total * 100) : 0;
+  $("#xp i").style.width = pct + "%"; $("#xp").setAttribute("aria-valuenow", pct);
+  $("#xplabel").textContent = "Journey " + pct + "% · " + done + " of " + total + " objectives";
+}
+const dayCount = d => d.stops.filter(st => state.done[d.date + "|" + st.t + "|" + st.name]).length + "/" + d.stops.length;
 const DAYCOL = ["#ef5b43", "#e6b450", "#45b596", "#6aa6ff", "#b48cf2"];
 
 function stopRow(day, s, i) {
@@ -351,7 +446,7 @@ function stopRow(day, s, i) {
   const li = h("li.stop.rise", { style: `--i:${i}` });
   const paint = () => { li.classList.toggle("done", !!state.done[id]); li.classList.toggle("now", !state.done[id] && now >= start && now < end); };
   li.append(h("time", { datetime: s.t }, fmt12(s.t).replace(" ", " ")), h("span.dot"),
-    h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); } },
+    h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); } },
       img(p && p.img), h("span.body", h("strong", s.name),
         (s.note || (p && p.note)) && h("span.note", s.note || p.note),
         h("span", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, s.tag && h("span.chip." + s.tag, s.tag), p && h("span.chip", p.area), s.optional && h("span.chip.opt", "optional: " + s.optional))),
@@ -381,7 +476,9 @@ function vToday() {
   v.append(row); weather(wx); rate(fx);
 
   const show = day || (now < start ? D.days[0] : null);
-  if (show) v.append(h("h2", day ? "Today" : "First up: " + fmtDay(show.date, { weekday: "long", month: "short", day: "numeric" })), h("p.lead", show.area), timeline(show));
+  if (show) v.append(h("h2", day ? "Main quest: today" : "Main quest: " + fmtDay(show.date, { weekday: "long", month: "short", day: "numeric" })), h("p.lead", show.area), timeline(show));
+  v.append(h("h2", { style: "margin-top:24px" }, "Side quests"), h("p.lead", "Bookings and prep, most urgent first."),
+    h("div.card.group.rise", { style: "--i:4" }, D.todo.map(t => checkRow("todo|" + t.id, t.text, null, h("span.due", t.due)))));
   return v;
 }
 async function weather(card) {
@@ -400,17 +497,17 @@ async function rate(card) {
 }
 
 function vDays() {
-  const v = h("section.view", h("h2", "Day by day"), h("p.lead", "Tap a stop to tick it off."));
+  const v = h("section.view", h("h2", "Journal"), h("p.lead", "Five chapters. Tap an objective to complete it."));
   const today = seoulToday(); if (!state.day || !D.days.some(d => d.date === state.day)) state.day = (D.days.find(d => d.date === today) || D.days[0]).date;
   const pick = h("div.daypick"), body = h("div");
   const draw = () => { const d = D.days.find(x => x.date === state.day); body.replaceChildren(h("p.lead", { style: "margin-bottom:10px" }, h("strong", d.title), " · ", d.area), timeline(d)); };
   D.days.forEach(d => pick.append(h("button.daybtn", { "aria-pressed": String(d.date === state.day), onclick(e) { state.day = d.date; save(); pick.querySelectorAll(".daybtn").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); swap(draw); } },
-    h("small", fmtDay(d.date, { weekday: "short", month: "short", day: "numeric" })), h("b", d.title))));
+    h("small", "Ch. " + (D.days.indexOf(d) + 1) + " · " + fmtDay(d.date, { weekday: "short", month: "short", day: "numeric" })), h("b", d.title), h("small", dayCount(d) + " done"))));
   draw(); v.append(pick, body); return v;
 }
 
 function vFood() {
-  return h("section.view", h("h2", "Food to hunt down"), h("p.lead", "Fourteen things worth eating, in the order you'll meet them."),
+  return h("section.view", h("h2", "Food"), h("p.lead", "Fourteen things worth eating, in the order you'll meet them."),
     h("div.grid", D.food.map((f, i) => h("article.card.tile.rise", { style: `--i:${i}` }, img(f.img, f.name), h("div.tx", h("strong", f.name), h("span.ko", f.ko), h("p", f.desc), h("p", h("span.chip.food", f.day), " ", f.where))))));
 }
 
@@ -420,7 +517,7 @@ function checkRow(key, text, sub, extra) {
   b.classList.toggle("done", !!state.done[key]); return b;
 }
 function vShop() {
-  return h("section.view", h("h2", "Shopping"), h("p.lead", "Bring your passport: many shops refund tax at the till."),
+  return h("section.view", h("h2", "Items"), h("p.lead", "Things to collect. Tap one when you have it. Bring your passport for tax refunds."),
     D.shopping.map((g, i) => h("div.card.group.rise", { style: `--i:${i}` }, h("h3", g.group), h("div.when", g.when), g.items.map(it => checkRow("shop|" + it.id, it.text, it.where)))));
 }
 function vPrep() {
@@ -429,7 +526,7 @@ function vPrep() {
     h("h2", { style: "margin-top:22px" }, "Good to know"), h("div.card.rise", { style: "--i:2" }, h("ul.tips", D.tips.map(t => h("li", t)))));
 }
 function vBook() {
-  const v = h("section.view", h("h2", "Bookings"), h("p.lead", "Flights and stays. This page is encrypted, so references are safe here."));
+  const v = h("section.view", h("h2", "Papers"), h("p.lead", "Flights and stays, with booking references."));
   D.flights.forEach((f, i) => v.append(h("div.card.bk.rise", { style: `--i:${i}` }, h("h3", h("span", f.no), h("span.chip.travel", fmtDay(f.date, { weekday: "short", month: "short", day: "numeric" }))),
     h("dl.kv", h("dt", "From"), h("dd", `${f.from}, ${f.dep}`), h("dt", "To"), h("dd", `${f.to}, ${f.arr}`), h("dt", "Notes"), h("dd", f.note)))));
   D.stays.forEach((s, i) => v.append(h("div.card.bk.rise" + (s.pending ? ".pending" : ""), { style: `--i:${i + 4}` }, h("h3", h("span", s.name), s.pending && h("span.chip.opt", "not final")),
@@ -439,7 +536,7 @@ function vBook() {
 function vPhrases() {
   const can = "speechSynthesis" in window;
   const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "ko-KR"; u.rate = .85; speechSynthesis.speak(u); } catch {} };
-  return h("section.view", h("h2", "Phrases"), h("p.lead", can ? "Tap a phrase to hear it, or just show the screen." : "Show the screen to whoever you're talking to."),
+  return h("section.view", h("h2", "Codex"), h("p.lead", can ? "Tap a phrase to hear it, or just show the screen." : "Show the screen to whoever you're talking to."),
     D.phrases.map((g, i) => h("div.card.group.rise", { style: `--i:${i}` }, h("h3", g.cat), g.items.map(([en, ko, rom]) =>
       h("button.phr", { onclick: () => can && say(ko), "aria-label": `${en}. ${rom}` }, h("span.en", en), h("span.ko", { lang: "ko" }, ko), h("span.rom", rom), can && h("span.say.chip", "play"))))));
 }
@@ -471,7 +568,8 @@ function vMap() {
   }).catch(() => box.replaceChildren(h("p.muted", { style: "padding:16px" }, "The map needs a connection.")));
   return v;
 }
-const VIEWS = { today: vToday, days: vDays, map: vMap, food: vFood, shop: vShop, book: vBook, phrases: vPhrases, prep: vPrep };
+const vCodex = () => { const v = vPhrases(); v.append(h("h2", { style: "margin-top:24px" }, "Field notes"), h("div.card.rise", { style: "--i:6" }, h("ul.tips", D.tips.map(t => h("li", t))))); return v; };
+const VIEWS = { today: vToday, days: vDays, map: vMap, food: vFood, shop: vShop, book: vBook, phrases: vCodex };
 
 // ---- Shell
 function swap(update, dir = "forward") {
@@ -487,8 +585,8 @@ function swap(update, dir = "forward") {
 }
 function moveGlide() {
   const t = $(`.tab[aria-selected="true"]`), g = $("#glide"); if (!t) return;
-  g.style.translate = t.offsetLeft + "px 0"; g.style.width = t.offsetWidth + "px";
-  t.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  g.style.translate = t.offsetLeft + "px " + t.offsetTop + "px"; g.style.width = t.offsetWidth + "px"; g.style.height = t.offsetHeight + "px";
+
 }
 function go(tab, animate = true) {
   const from = TABS.findIndex(t => t[0] === state.tab), to = TABS.findIndex(t => t[0] === tab);
@@ -503,10 +601,17 @@ function render() {
   $("#updated").textContent = "Updated " + new Date(D.meta.updated).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const tabs = $("#tabs");
   if (!tabs.querySelector(".tab")) {
-    TABS.forEach(([id, label]) => tabs.append(h("button.tab", { role: "tab", "data-tab": id, onclick: () => go(id) }, label)));
+    TABS.forEach(([id, label]) => tabs.append(h("button.tab", { role: "tab", "data-tab": id, "aria-label": label, onclick: () => go(id) }, icon(id), h("span.lbl", label))));
     tabs.addEventListener("keydown", e => { const i = TABS.findIndex(t => t[0] === state.tab), n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : -1; if (n >= 0 && n < TABS.length) { go(TABS[n][0]); tabs.querySelector(`[data-tab="${TABS[n][0]}"]`).focus(); } });
     addEventListener("resize", moveGlide);
+    // Folding or unfolding changes the layout; re-place the highlight when that happens.
+    for (const q of ["(min-width:700px)", "(horizontal-viewport-segments: 2)"]) matchMedia(q).addEventListener("change", () => requestAnimationFrame(moveGlide));
+    document.addEventListener("keydown", e => { if (!D || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(), i = TABS.findIndex(t => t[0] === state.tab);
+      if (k === "q" && i > 0) go(TABS[i - 1][0]); else if (k === "e" && i < TABS.length - 1) go(TABS[i + 1][0]); });
+    const clock = () => { const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", weekday: "short" }).format(new Date()); $("#clock").replaceChildren(h("small", "SEOUL"), t); };
+    clock(); setInterval(clock, 30000);
   }
+  progress();
   $("#app").hidden = false; $("#lock").classList.add("open");
   go(VIEWS[state.tab] ? state.tab : "today", false);
   requestAnimationFrame(moveGlide); document.fonts && document.fonts.ready.then(moveGlide);
