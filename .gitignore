@@ -1,0 +1,6 @@
+.agents/
+.claude/
+skills-lock.json
+# plaintext trip data and the passphrase never leave this computer
+data-src/
+.trip-passphrase

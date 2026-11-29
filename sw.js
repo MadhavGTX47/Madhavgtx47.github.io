@@ -1,0 +1,20 @@
+// Offline support: the app shell is cached; the encrypted trip file is always
+// fetched fresh when online and falls back to the last saved copy.
+const CACHE = "seoul26-v1";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icon.svg"];
+self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener("fetch", e => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET") return;
+  const sameOrigin = url.origin === location.origin;
+  const isData = sameOrigin && url.pathname.endsWith("trip.enc.json");
+  const isPhoto = /wikimedia\.org$/.test(url.hostname);
+  if (!sameOrigin && !isPhoto) return; // weather, rates, map tiles: straight to network
+  if (isPhoto) { // photos: cache first
+    e.respondWith(caches.open(CACHE).then(c => c.match(e.request).then(hit => hit || fetch(e.request).then(r => { c.put(e.request, r.clone()); return r; }))));
+    return;
+  }
+  const key = isData ? "data/trip.enc.json" : e.request;
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); } return r; }).catch(() => caches.match(key).then(hit => hit || caches.match("index.html"))));
+});
