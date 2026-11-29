@@ -375,6 +375,25 @@ section.view > p.lead { font-size:15px; }
 .tile:hover { box-shadow:none !important; }
 .tile strong { font-family:var(--serif); font-size:18px; }
 .group h3, .bk h3 { font-size:20px; }
+.stopwrap { min-width:0; }
+.acts { display:flex; flex-wrap:wrap; gap:6px 16px; padding:8px 2px 2px; font:500 11px/1 var(--mono); letter-spacing:.04em; text-transform:uppercase; }
+.acts a, .acts button { color:var(--muted); text-decoration:none; padding:6px 0; border-bottom:1px solid var(--line); transition:color .2s, border-color .2s; }
+.acts a:first-child { color:var(--text); border-bottom-color:var(--accent); }
+.acts a:active, .acts button:active { color:var(--accent); }
+.bk .acts { padding:0 16px 14px; }
+.cal { display:block; margin:0 0 16px; }
+.warn { display:grid; gap:4px; padding:14px 16px; margin-bottom:14px; border-color:var(--gold); border-left:3px solid var(--gold); }
+.warn strong { font-family:var(--serif); font-size:18px; color:var(--gold); }
+.warn span { font-size:14px; }
+.driver { position:fixed; inset:0; z-index:30; background:#fff; color:#111; display:flex; flex-direction:column; justify-content:center; gap:14px; padding:max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); text-align:center; animation:driverin .35s var(--ease) both; }
+@keyframes driverin { from { opacity:0; scale:.96; } }
+@media (prefers-reduced-motion: reduce) { .driver { animation:none; } }
+.driver p { margin:0; }
+.driver .ask { font:600 clamp(20px,5vw,30px)/1.3 system-ui,sans-serif; color:#c93421; }
+.driver .big { font:700 clamp(34px,10vw,84px)/1.15 system-ui,sans-serif; word-break:keep-all; overflow-wrap:anywhere; }
+.driver .extra { font:600 20px/1.3 var(--mono); }
+.driver .en { font-size:14px; color:#666; }
+.driver .btn { align-self:center; margin-top:18px; }
 .tools { display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 12px; }
 .tools a.chip { text-decoration:none; color:var(--text); padding:8px 10px; }
 .find { width:100%; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); color:var(--text); font:inherit; padding:12px 14px; margin-bottom:4px; }
@@ -655,17 +674,46 @@ function progress() {
 const dayCount = d => d.stops.filter(st => state.done[d.date + "|" + st.t + "|" + st.name]).length + "/" + d.stops.length;
 const DAYCOL = ["#ef5b43", "#e6b450", "#45b596", "#6aa6ff", "#b48cf2"];
 
+// On Android this opens the Naver Map app with transit directions to the place; elsewhere it opens the web map.
+const naver = p => { const q = encodeURIComponent(p.ko || p.name), web = "https://map.naver.com/p/search/" + q;
+  return /Android/i.test(navigator.userAgent) && p.lat ? "intent://route/public?dlat=" + p.lat + "&dlng=" + p.lng + "&dname=" + q + "&appname=" + encodeURIComponent(location.origin) + "#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=" + encodeURIComponent(web) + ";end" : web; };
+// A full-screen card to hold up to a taxi driver. Keeps the screen on while it is showing.
+let driverCard = null, wake = null;
+function closeDriver() { if (driverCard) { driverCard.remove(); driverCard = null; } if (wake) { wake.release().catch(() => {}); wake = null; } }
+function showDriver(name, ko, extra) {
+  closeDriver(); sfx.play("pick", 8);
+  driverCard = h("div.driver", { role: "dialog", "aria-modal": "true", "aria-label": "Address for the driver", onclick: closeDriver },
+    h("p.ask", { lang: "ko" }, "여기로 가 주세요"), h("p.big", { lang: "ko" }, ko), extra && h("p.extra", extra), h("p.en", name + " · Please take me here"), h("button.btn", { type: "button" }, "Close"));
+  document.body.append(driverCard); driverCard.querySelector("button").focus();
+  if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { if (driverCard) wake = l; else l.release(); }).catch(() => {});
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDriver(); });
+// The whole timeline as a calendar file, with a 30-minute alarm before trains, flights and check-outs.
+function calendarFile() {
+  const z = n => String(n).padStart(2, "0"), utc = t => t.getUTCFullYear() + z(t.getUTCMonth() + 1) + z(t.getUTCDate()) + "T" + z(t.getUTCHours()) + z(t.getUTCMinutes()) + "00Z";
+  const esc = t => String(t || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Seoul 2026//EN", "CALSCALE:GREGORIAN"], stamp = utc(new Date());
+  for (const d of D.days) d.stops.forEach((st, i) => { const from = at(d.date, st.t), nx = d.stops[i + 1], to = nx ? at(d.date, nx.t) : new Date(from.getTime() + 36e5), p = st.place && D.places[st.place];
+    const alarm = st.tag === "travel" || /check out|ktx|leave|wake/i.test(st.name);
+    L.push("BEGIN:VEVENT", "UID:" + d.date + "-" + i + "@seoul26", "DTSTAMP:" + stamp, "DTSTART:" + utc(from), "DTEND:" + utc(to), "SUMMARY:" + esc(st.name), "DESCRIPTION:" + esc(st.note || (p && p.note) || ""));
+    if (p) L.push("LOCATION:" + esc(p.name + (p.ko ? " " + p.ko : "")));
+    if (alarm) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(st.name), "TRIGGER:-PT30M", "END:VALARM");
+    L.push("END:VEVENT"); });
+  L.push("END:VCALENDAR");
+  const url = URL.createObjectURL(new Blob([L.join("\r\n")], { type: "text/calendar" })), a = h("a", { href: url, download: "seoul-2026.ics" });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); toast("Calendar file saved. Open it to add the events.");
+}
 function stopRow(day, s, i) {
   const id = `${day.date}|${s.t}|${s.name}`, p = s.place && D.places[s.place];
   const now = Date.now(), start = at(day.date, s.t).getTime(), next = day.stops[i + 1], end = next ? at(day.date, next.t).getTime() : start + 36e5;
   const li = h("li.stop.rise", { style: `--i:${i}` });
   const paint = () => { li.classList.toggle("done", !!state.done[id]); li.classList.toggle("now", !state.done[id] && now >= start && now < end); };
   li.append(h("time", { datetime: s.t }, fmt12(s.t).replace(" ", " ")), h("span.dot"),
-    h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); sfx.play(state.done[id] ? "done" : "undo", state.done[id] ? 12 : 0); } },
+    h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); sfx.play(state.done[id] ? "done" : "undo", state.done[id] ? 12 : 0); } },
       img(p && p.img), h("span.body", h("strong", s.name),
         (s.note || (p && p.note)) && h("span.note", s.note || p.note),
         h("span", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, s.tag && h("span.chip." + s.tag, s.tag), p && h("span.chip", p.area), s.optional && h("span.chip.opt", "optional: " + s.optional))),
-      h("span.tick", { "aria-hidden": "true" }, "✓")));
+      h("span.tick", { "aria-hidden": "true" }, "✓")),
+      p && h("div.acts", h("a", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), p.ko && h("button", { type: "button", onclick: () => showDriver(p.name, p.ko) }, "Show the driver"))));
   paint(); return li;
 }
 function timeline(day) { return h("ol.tl", day.stops.map((s, i) => stopRow(day, s, i))); }
@@ -692,6 +740,9 @@ function vToday() {
     upd(); clearInterval(vToday.iv); vToday.iv = setInterval(() => hero.isConnected ? upd() : clearInterval(vToday.iv), 30000);
   }
   v.append(hero);
+  const lt = D.meta.lastTrain;
+  if (lt && now >= start && now <= end) { const hm = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit" }).format(now);
+    if (hm >= lt.from || hm < "01:30") v.append(h("div.card.warn.rise", h("strong", "Last trains soon"), h("span", lt.text))); }
 
   const row = h("div.row2"), wx = h("div.card.stat.rise", { style: "--i:1" }, h("small", "Weather"), h("b", "…"), h("span", "Seoul"));
   const out = h("output", "= $0.00"), amt = h("input", { type: "text", inputmode: "numeric", placeholder: "Price in won", "aria-label": "Price in won", oninput() { const n = parseFloat(amt.value.replace(/[^\d.]/g, "")) || 0; out.textContent = krw ? "= $" + (n / krw).toFixed(2) : "= …"; } });
@@ -756,7 +807,9 @@ function vBook() {
   D.flights.forEach((f, i) => v.append(h("div.card.bk.rise", { style: `--i:${i}` }, h("h3", h("span", f.no), h("span.chip.travel", fmtDay(f.date, { weekday: "short", month: "short", day: "numeric" }))),
     h("dl.kv", h("dt", "From"), h("dd", `${f.from}, ${f.dep}`), h("dt", "To"), h("dd", `${f.to}, ${f.arr}`), h("dt", "Notes"), h("dd", f.note)))));
   D.stays.forEach((s, i) => v.append(h("div.card.bk.rise" + (s.pending ? ".pending" : ""), { style: `--i:${i + 4}` }, h("h3", h("span", s.name), s.pending && h("span.chip.opt", "not final")),
-    h("dl.kv", h("dt", "Nights"), h("dd", s.nights), h("dt", "Address"), h("dd", s.addr, s.ko && h("div.muted", s.ko)), s.phone && [h("dt", "Phone"), h("dd", h("a", { href: "tel:" + s.phone.replace(/\s/g, "") }, s.phone))], h("dt", "Reference"), h("dd", s.ref), h("dt", "Paid"), h("dd", s.paid), h("dt", "Notes"), h("dd", s.note)))));
+    h("dl.kv", h("dt", "Nights"), h("dd", s.nights), h("dt", "Address"), h("dd", s.addr, s.ko && h("div.muted", s.ko)), s.phone && [h("dt", "Phone"), h("dd", h("a", { href: "tel:" + s.phone.replace(/\s/g, "") }, s.phone))], h("dt", "Reference"), h("dd", s.ref), h("dt", "Paid"), h("dd", s.paid), h("dt", "Notes"), h("dd", s.note)),
+    s.ko && h("div.acts", h("button", { type: "button", onclick: () => showDriver(s.name, s.ko, s.phone) }, "Show the driver"), h("a", { href: "https://map.naver.com/p/search/" + encodeURIComponent(s.ko), target: "_blank", rel: "noopener" }, "Open in Naver Map")))));
+  const lead = v.querySelector("p.lead"); (lead || v.firstElementChild).after(h("button.btn.cal", { type: "button", onclick: calendarFile }, "Add the trip to my calendar"));
   return v;
 }
 // Hangul with picture hooks: [letter, sound, picture, hook word, spoken example]
@@ -902,7 +955,7 @@ $("#lockform").addEventListener("submit", async e => {
 });
 $("#lockagain").addEventListener("click", e => { e.preventDefault(); store.del(K_PASS); epoch++; D = null; pass = null; loadedIv = null; keyCache = null; clearInterval(vToday.iv); if (mapInst) { mapInst.remove(); mapInst = null; } $("#main").replaceChildren(); $("#title").textContent = $("#subtitle").textContent = $("#xplabel").textContent = ""; document.documentElement.classList.remove("saved"); $("#app").hidden = true; $("#lock").classList.remove("open"); $("#pass").focus(); });
 { const sl = $("#sound"), label = () => { sl.textContent = sfx.on ? "Sound on" : "Sound off"; }; label(); sl.addEventListener("click", () => { sfx.set(!sfx.on); label(); sfx.play("pick"); }); }
-document.addEventListener("click", e => { const el = e.target.closest && e.target.closest("li.stop, .item"); if (!el) return; requestAnimationFrame(() => { if (!el.classList.contains("done")) return; el.classList.add("just"); setTimeout(() => el.classList.remove("just"), 600); }); });
+document.addEventListener("click", e => { const el = e.target.closest && !e.target.closest(".acts") && e.target.closest("li.stop, .item"); if (!el) return; requestAnimationFrame(() => { if (!el.classList.contains("done")) return; el.classList.add("just"); setTimeout(() => el.classList.remove("just"), 600); }); });
 const reload = silent => inflight ||= open(pass, { silent }).finally(() => { inflight = null; });
 $("#refresh").addEventListener("click", async e => { const b = e.currentTarget; b.classList.add("spin"); try { await reload(false); } catch { toast("Couldn't refresh"); } b.classList.remove("spin"); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && pass) reload(true).catch(() => {}); });
