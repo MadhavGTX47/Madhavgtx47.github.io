@@ -596,6 +596,12 @@ img.bad { visibility:hidden; }
 @keyframes sheetup { from { translate:0 40px; opacity:0; } }
 @media (min-width:700px) { .sheet { align-items:center; } .sheetcard { border:1px solid var(--line); border-radius:var(--r); } }
 @media (prefers-reduced-motion: reduce) { .sheet, .sheetcard, .gal { animation:none; } }
+
+/* ---- Skipped stops */
+.stop.skipped .stopcard { opacity:.42; } .stop.skipped strong { text-decoration:line-through; text-decoration-thickness:1px; } .stop.skipped .dot { border-style:dashed; } .stop.skipped time { opacity:.5; text-decoration:line-through; }
+.stop time.moved { color:var(--gold); }
+.acts .skipbtn { margin-left:auto; }
+.tl > .freed { list-style:none; font:500 11px/1.5 var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--gold); padding:4px 0 8px; }
 </style>
 </head>
 <body>
@@ -843,6 +849,13 @@ const ICONS = {
   phrases: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
 };
 function icon(id) { const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.innerHTML = ICONS[id]; return svg; }
+const toMin = t => { const [H, M] = t.split(":").map(Number); return H * 60 + M; }, toHM = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const isFixed = st => st.tag === "travel" || !!st.fixed; // trains, flights and check-outs keep their time
+function plan(day) { // the day's stops with skips applied: [{ st, id, t (adjusted "HH:MM"), skipped, moved (minutes earlier), len }]
+  let shift = 0;
+  return day.stops.map((st, i) => { const id = stopKey(day, st), base = toMin(st.t), next = day.stops[i + 1], len = next ? Math.max(0, toMin(next.t) - base) : 60, fixed = isFixed(st), skipped = !fixed && !!(state.skip && state.skip[id]);
+    if (fixed) shift = 0; const row = { st, id, t: toHM(base - shift), skipped, moved: skipped ? 0 : shift, len, fixed }; if (skipped) shift += len; return row; });
+}
 const stopKey = (d, st) => d.date + "|" + (st.id || st.t + "|" + st.name);
 function carryOver() { let moved = false; // ticks saved under the old time-and-name key move to the permanent id
   for (const d of D.days) for (const st of d.stops) { const old = d.date + "|" + st.t + "|" + st.name, key = stopKey(d, st); if (key !== old && old in state.done) { if (!state.done[key]) state.done[key] = state.done[old]; delete state.done[old]; moved = true; } }
@@ -850,15 +863,15 @@ function carryOver() { let moved = false; // ticks saved under the old time-and-
 function nextBar() {
   const bar = $("#nextbar"); if (!D) { bar.hidden = true; document.body.classList.remove("has-next"); return; }
   const now = window.__now ? new Date(window.__now).getTime() : Date.now(); let hit = null; // __now lets the strip be tested before the trip
-  if (now >= new Date(D.meta.start).getTime() - 864e5 && now <= new Date(D.meta.end).getTime()) for (const day of D.days) { for (const st of day.stops) { const t = at(day.date, st.t).getTime(); if (t > now) { hit = { day, st, t }; break; } } if (hit) break; }
+  if (now >= new Date(D.meta.start).getTime() - 864e5 && now <= new Date(D.meta.end).getTime()) for (const day of D.days) { for (const r of plan(day)) { if (r.skipped) continue; const t = at(day.date, r.t).getTime(); if (t > now) { hit = { day, st: r.st, t, shown: r.t }; break; } } if (hit) break; }
   bar.hidden = !hit; document.body.classList.toggle("has-next", !!hit); if (!hit) return;
   const mins = Math.max(1, Math.round((hit.t - now) / 6e4)), when = mins >= 1440 ? Math.floor(mins / 1440) + " d" : mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60) + " min" : mins + " min", p = hit.st.place && D.places[hit.st.place];
-  bar.replaceChildren(h("button.nb-main", { type: "button", onclick() { state.day = hit.day.date; save(); go("days"); } }, h("small", "Next · " + fmt12(hit.st.t) + " · in " + when), h("b", hit.st.name)),
+  bar.replaceChildren(h("button.nb-main", { type: "button", onclick() { state.day = hit.day.date; save(); go("days"); } }, h("small", "Next · " + fmt12(hit.shown) + " · in " + when), h("b", hit.st.name)),
     p && h("a", { href: naver(p), target: "_blank", rel: "noopener", "aria-label": "Directions to " + p.name }, "Go"));
 }
 function progress() {
   let total = 0, done = 0;
-  for (const d of D.days) for (const st of d.stops) { total++; if (state.done[stopKey(d, st)]) done++; }
+  for (const d of D.days) for (const r of plan(d)) { if (r.skipped) continue; total++; if (state.done[r.id]) done++; }
   const pct = total ? Math.round(done / total * 100) : 0;
   $("#xp i").style.setProperty("--p", pct / 100); $("#xp").setAttribute("aria-valuenow", pct);
   document.querySelectorAll("[data-day]").forEach(el => { el.textContent = dayCount(D.days.find(d => d.date === el.dataset.day)) + " done"; });
@@ -866,7 +879,7 @@ function progress() {
   if (ts) { ts.children[1].textContent = String(left.length); ts.children[2].textContent = left[0] ? left[0].text : "All done"; }
   $("#xplabel").textContent = pct + "% · " + done + "/" + total + " objectives";
 }
-const dayCount = d => d.stops.filter(st => state.done[stopKey(d, st)]).length + "/" + d.stops.length;
+const dayCount = d => { const rows = plan(d).filter(r => !r.skipped); return rows.filter(r => state.done[r.id]).length + "/" + rows.length; };
 const DAYCOL = ["#ef5b43", "#e6b450", "#45b596", "#6aa6ff", "#b48cf2"];
 
 // On Android this opens the Naver Map app with transit directions to the place; elsewhere it opens the web map.
@@ -905,21 +918,26 @@ function sealDay(day) {
   const m = h("div.sealmark", { "aria-hidden": "true" }, h("b", "完"), h("span", day.title)); document.body.append(m);
   m.animate([{ opacity: 0, scale: 2.2, rotate: "-14deg" }, { opacity: 1, scale: .94, rotate: "-6deg", offset: .22 }, { opacity: 1, scale: 1, rotate: "-6deg", offset: .3 }, { opacity: 1, scale: 1, rotate: "-6deg", offset: .8 }, { opacity: 0, scale: 1.04, rotate: "-6deg" }], { duration: 1500, easing: "cubic-bezier(.2,.8,.2,1)" }).finished.then(() => m.remove(), () => m.remove());
 }
-function stopRow(day, s, i) {
-  const id = stopKey(day, s), p = s.place && D.places[s.place];
-  const now = Date.now(), start = at(day.date, s.t).getTime(), next = day.stops[i + 1], end = next ? at(day.date, next.t).getTime() : start + 36e5;
-  const li = h("li.stop.rise", { style: `--i:${i}` });
-  const paint = () => { li.classList.toggle("done", !!state.done[id]); li.classList.toggle("now", !state.done[id] && now >= start && now < end); };
-  li.append(h("time", { datetime: s.t }, fmt12(s.t).replace(" ", " ")), h("span.dot"),
-    h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); const all = state.done[id] && day.stops.every(x => state.done[stopKey(day, x)]); sfx.play(all ? "sealed" : state.done[id] ? "done" : "undo"); if (all) sealDay(day); } },
+function stopRow(day, row, i, rows) {
+  const s = row.st, id = row.id, p = s.place && D.places[s.place];
+  const now = Date.now(), start = at(day.date, row.t).getTime(), nextRow = rows.slice(i + 1).find(r => !r.skipped), end = nextRow ? at(day.date, nextRow.t).getTime() : start + 36e5;
+  const li = h("li.stop.rise" + (row.skipped ? ".skipped" : ""), { style: `--i:${i}` });
+  const skip = () => { state.skip ||= {}; if (row.skipped) delete state.skip[id]; else state.skip[id] = true; save(); haptic("pick");
+    const mins = row.len, span = mins >= 60 ? Math.floor(mins / 60) + " h" + (mins % 60 ? " " + (mins % 60) + " min" : "") : mins + " min";
+    toast(row.skipped ? "Back on the plan" : "Skipped. " + span + " freed up."); li.parentNode.replaceWith(timeline(day)); progress(); nextBar(); };
+  const paint = () => { li.classList.toggle("done", !!state.done[id]); li.classList.toggle("now", !row.skipped && !state.done[id] && now >= start && now < end); };
+  li.append(h("time" + (row.moved ? ".moved" : ""), { datetime: row.t, title: row.moved ? "Moved " + row.moved + " min earlier" : null }, fmt12(row.t).replace(" ", " ")), h("span.dot"),
+    h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); const all = state.done[id] && plan(day).every(x => x.skipped || state.done[x.id]); sfx.play(all ? "sealed" : state.done[id] ? "done" : "undo"); if (all) sealDay(day); } },
       img(p && p.img, "", 250), h("span.body", h("strong", s.name),
         (s.note || (p && p.note)) && h("span.note", s.note || p.note),
         h("span", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, s.tag && h("span.chip." + s.tag, s.tag), p && h("span.chip", p.area), s.optional && h("span.chip.opt", "optional: " + s.optional))),
       h("span.tick", { "aria-hidden": "true" }, "✓")),
-      p && h("div.acts", h("a", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), p.ko && h("button", { type: "button", onclick: () => showDriver(p.name, p.ko) }, "Show the driver"), photosOf(p).length > 1 && h("button", { type: "button", onclick: () => openGallery(photosOf(p), 0, p.name) }, "Photos · " + photosOf(p).length))));
+      (p || !row.fixed) && h("div.acts", p && !row.skipped && h("a", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), p && p.ko && !row.skipped && h("button", { type: "button", onclick: () => showDriver(p.name, p.ko) }, "Show the driver"),
+        p && photosOf(p).length > 1 && h("button", { type: "button", onclick: () => openGallery(photosOf(p), 0, p.name) }, "Photos · " + photosOf(p).length), !row.fixed && h("button.skipbtn", { type: "button", onclick: skip }, row.skipped ? "Bring back" : "Skip"))));
   paint(); return li;
 }
-function timeline(day) { return h("ol.tl", day.stops.map((s, i) => stopRow(day, s, i))); }
+function timeline(day) { const rows = plan(day), out = rows.filter(r => r.skipped), freed = out.reduce((n, r) => n + r.len, 0);
+  return h("ol.tl", out.length ? h("li.freed", out.length + (out.length === 1 ? " stop" : " stops") + " skipped · " + (freed >= 60 ? Math.floor(freed / 60) + " h " + (freed % 60) + " min" : freed + " min") + " freed · later stops moved earlier") : null, rows.map((r, i) => stopRow(day, r, i, rows))); }
 
 function vToday() {
   const start = new Date(D.meta.start), end = new Date(D.meta.end), now = new Date(), today = seoulToday();
@@ -936,7 +954,7 @@ function vToday() {
   } else if (now > end) hero.append(h("span.kicker", "Trip complete"), h("h2", "Hope it was a good one."));
   else {
     const title = h("h2"), next = h("span.muted"); hero.append(h("span.kicker", "Now · " + fmtDay(today, { weekday: "long", month: "long", day: "numeric" })), title, next);
-    const upd = () => { const t = Date.now(), stops = day ? day.stops : []; let cur = null, nxt = null;
+    const upd = () => { const t = Date.now(), stops = day ? plan(day).filter(r => !r.skipped).map(r => ({ ...r.st, t: r.t })) : []; let cur = null, nxt = null;
       for (const st of stops) { if (at(day.date, st.t).getTime() <= t) cur = st; else { nxt = st; break; } }
       const mins = nxt ? Math.max(1, Math.round((at(day.date, nxt.t).getTime() - t) / 6e4)) : 0;
       title.textContent = cur ? cur.name : day ? day.title : D.meta.title;
@@ -1250,7 +1268,7 @@ function render() {
     const clock = () => { const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", weekday: "short" }).format(new Date()); $("#clock").replaceChildren(h("small", "SEOUL"), t); };
     clock(); setInterval(() => { clock(); nextBar(); }, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) nextBar(); });
   }
-  carryOver();
+  carryOver(); state.skip ||= {};
   const first = $("#app").hidden; // false when new data arrives while the app is already open
   if (first && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); // ask the browser not to evict ticks and notes
   $("#app").hidden = false; $("#lock").classList.add("open");
