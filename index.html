@@ -831,7 +831,8 @@ function h(sel, ...kids) {
 }
 const sized = (src, w) => src.replace(/\/\d+px-/, "/" + w + "px-"); // w: 250, 500 or 960, sizes Wikimedia serves
 const img = (src, alt = "", w = 500) => src ? h("img", { src: sized(src, w), alt, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", onload(e) { e.currentTarget.classList.add("ok"); }, onerror(e) { e.currentTarget.classList.add("ok", "bad"); } }) : null;
-const dayPhotos = (d, first) => [...new Set([first, ...d.stops.map(st => st.place && D.places[st.place] && D.places[st.place].img)].filter(Boolean))].slice(0, 6);
+const dayPhotos = (d, first) => { const dull = new Set(["icn", "g3", "seoulstation", "gyeongjustation", "expressbus", "gyeongjubus"]), pic = id => D.places[id] && D.places[id].img, ids = [...new Set(d.stops.map(st => st.place).filter(pic))]; // sights first, airports and stations last
+  return [...new Set([first, ...ids.filter(id => !dull.has(id)).map(pic), ...ids.filter(id => dull.has(id)).map(pic)].filter(Boolean))].slice(0, 6); };
 function slides(urls, w) { // stacked photos that cross-fade every few seconds; stops by itself once its page is gone
   const box = h("div.slides", urls.map((u, i) => { const im = img(u, "", w); if (i === 0) { im.loading = "eager"; im.setAttribute("fetchpriority", "high"); im.classList.add("on"); } return im; }));
   if (urls.length > 1) { let i = 0, seenOnPage = false; const iv = setInterval(() => { if (box.isConnected) seenOnPage = true; else if (seenOnPage) return clearInterval(iv); else return;
