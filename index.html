@@ -668,8 +668,8 @@ section.view > h2.sub { animation:none !important; }
 #bg .r1 { transform:translate3d(calc(var(--px, 0px) * -.5), 0, 0); transition:transform .3s ease-out; }
 #bg .r3 { transform:translate3d(calc(var(--px, 0px) * .7), 0, 0); transition:transform .3s ease-out; }
 #bg canvas { transform:translate3d(calc(var(--px, 0px) * .4), calc(var(--py, 0px) * .4), 0); transition:transform .3s ease-out; }
-/* Unfolded, Android draws its own grey status bar and ignores the app's colour, so the top bar fades out of that grey. */
-@media (min-width:700px) and (display-mode: standalone) and (prefers-color-scheme: dark) { :root:not(.light) .hud { background:linear-gradient(#404044 0%, rgba(64,64,68,.55) 45%, rgba(64,64,68,0) 100%); } }
+/* Unfolded, Android draws its own grey status bar and ignores the app's colour, so the top bar stays night blue and only its top edge is softened into that grey. */
+@media (min-width:700px) and (display-mode: standalone) and (prefers-color-scheme: dark) { :root:not(.light) .hud { background:linear-gradient(rgba(64,64,68,.9) 0, rgba(64,64,68,.35) 7px, rgba(64,64,68,0) 20px); } }
 </style>
 </head>
 <body>
