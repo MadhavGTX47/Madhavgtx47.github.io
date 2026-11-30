@@ -494,6 +494,10 @@ html.saved #lock { visibility:hidden; }
 .leaflet-bar a { border-color:var(--line) !important; } .leaflet-popup-content a { color:var(--gold); }
 .leaflet-tooltip::before { display:none; }
 
+/* Phone tab change: the arriving page sits above the fading old one, and its own entrance stagger is off so it does not move twice */
+.arriving { position:relative; z-index:1; will-change:clip-path; }
+.arriving .rise, .arriving > h2, .arriving .pagehead, .arriving > p.lead { animation:none !important; }
+
 /* Tab change: asymmetric, direction-aware view transition */
 @media (prefers-reduced-motion: no-preference) {
   #main { view-transition-name:main; }
@@ -623,7 +627,7 @@ const sfx = (() => {
   const drum = (at = 0, vol = .3) => { tone(150, 62, at, .2, vol); noise(at, .07, 320, 1.2, vol * .6); };            // janggu: the low side of the hand drum
   const gong = (at = 0) => { for (const [f, v] of [[196, .1], [293, .05], [407, .03]]) tone(f, f * .985, at, 1.5, v); }; // a small jing
   const SOUNDS = {
-    tab: n => pluck(2 + (n || 0), 0, .2),            // each page has its own string
+    tab: n => pluck([2, 3, 4, 5, 4, 3, 5][n || 0] ?? 3, 0, .18),            // each page has its own string
     pick: () => wood(0, .16),
     done: () => { wood(0, .2); pluck(4, .03, .2); pluck(7, .13, .17); },
     undo: () => pluck(1, 0, .16, false),
@@ -740,6 +744,7 @@ function showDriver(name, ko, extra) {
   if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { if (driverCard) wake = l; else l.release(); }).catch(() => {});
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeDriver(); });
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest("summary")) sfx.play("pick"); });
 // The whole timeline as a calendar file, with a 30-minute alarm before trains, flights and check-outs.
 function calendarFile() {
   const z = n => String(n).padStart(2, "0"), utc = t => t.getUTCFullYear() + z(t.getUTCMonth() + 1) + z(t.getUTCDate()) + "T" + z(t.getUTCHours()) + z(t.getUTCMinutes()) + "00Z";
@@ -840,7 +845,7 @@ function vDays() {
   const today = seoulToday(); if (!state.day || !D.days.some(d => d.date === state.day)) state.day = (D.days.find(d => d.date === today) || D.days[0]).date;
   const pick = h("div.daypick"), body = h("div");
   const draw = () => { const d = D.days.find(x => x.date === state.day); body.replaceChildren(h("p.lead", { style: "margin-bottom:10px" }, h("strong", d.title), " · ", d.area),
-      d.tips && d.tips.length ? h("details.card.group.fold", { ontoggle(e) { if (e.target.open) sfx.play("pick"); } }, h("summary", h("span", "Know before you go"), h("span.chip", String(d.tips.length))), h("ul.tips", d.tips.map(t => h("li", t)))) : null,
+      d.tips && d.tips.length ? h("details.card.group.fold", {  }, h("summary", h("span", "Know before you go"), h("span.chip", String(d.tips.length))), h("ul.tips", d.tips.map(t => h("li", t)))) : null,
       timeline(d)); };
   D.days.forEach(d => pick.append(h("button.daybtn", { "aria-pressed": String(d.date === state.day), onclick(e) { sfx.play("pick"); const back = d.date < state.day; state.day = d.date; save(); pick.querySelectorAll(".daybtn").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); draw(); slideIn(body, back ? "backward" : "forward"); } },
     h("small", "Ch. " + (D.days.indexOf(d) + 1) + " · " + fmtDay(d.date, { weekday: "short", month: "short", day: "numeric" })), h("b", d.title), h("small", { "data-day": d.date }, dayCount(d) + " done"))));
@@ -885,7 +890,7 @@ const HANGUL = {
 function vCodex() {
   const can = "speechSynthesis" in window;
   const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "ko-KR"; u.rate = .85; speechSynthesis.speak(u); } catch {} };
-  const fold = (title, count, open, body, i) => h("details.card.group.fold.rise", { style: `--i:${Math.min(i, 8)}`, open, ontoggle(e) { if (e.target.open) sfx.play("pick"); } },
+  const fold = (title, count, open, body, i) => h("details.card.group.fold.rise", { style: `--i:${Math.min(i, 8)}`, open },
     h("summary", h("span", title), h("span.chip", String(count))), body);
   const phrase = ([en, ko, rom, easy]) => h("button.phr", { onclick: () => can && say(ko), "aria-label": `${en}. ${easy || rom}` }, h("span.en", en), h("span.ko", { lang: "ko" }, ko), h("span.easy", easy || rom), easy && h("span.rom", rom), can && h("span.say.chip", "play"));
   const notes = (D.notes || [{ cat: "Good to know", items: D.tips || [] }]);
@@ -957,10 +962,27 @@ const VIEWS = { today: vToday, days: vDays, map: vMap, food: vFood, shop: vShop,
 // ---- Shell
 const calmNow = () => document.visibilityState !== "visible" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const slideIn = (el, dir = "forward", from) => { if (el && el.animate && !calmNow()) el.animate([{ translate: from || (dir === "backward" ? "-14px 0" : "14px 0"), opacity: .75 }, { translate: "0 0", opacity: 1 }], { duration: 170, easing: "cubic-bezier(.2,.8,.2,1)" }); };
+function expandFrom(tab, update) {
+  const main = $("#main"), old = main.firstElementChild, ease = "cubic-bezier(.2,.8,.2,1)";
+  document.querySelectorAll(".ghost").forEach(g => g.remove()); // a tap during the last change
+  if (old && old.animate) { // pin the old page where it is on screen, so jumping back to the top is not visible
+    const r = old.getBoundingClientRect();
+    old.classList.add("ghost"); old.style.cssText = "position:fixed;top:" + r.top + "px;left:" + r.left + "px;width:" + r.width + "px;margin:0;pointer-events:none;z-index:0";
+    old.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+    document.body.append(old);
+    old.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .97 }], { duration: 200, easing: "ease-out", fill: "forwards" }).finished.then(() => old.remove(), () => old.remove());
+  }
+  update();
+  const page = main.firstElementChild; if (!page || !page.animate || !tab) return;
+  const t = tab.getBoundingClientRect(), p = page.getBoundingClientRect(), x = t.left + t.width / 2 - p.left, y = t.top + t.height / 2 - p.top, far = Math.hypot(innerWidth, innerHeight) + 40;
+  page.classList.add("arriving");
+  page.animate([{ clipPath: "circle(24px at " + x + "px " + y + "px)", opacity: .5 }, { clipPath: "circle(" + far * .55 + "px at " + x + "px " + y + "px)", opacity: 1, offset: .45 }, { clipPath: "circle(" + far + "px at " + x + "px " + y + "px)", opacity: 1 }], { duration: 420, easing: ease })
+    .finished.then(() => page.classList.remove("arriving"), () => page.classList.remove("arriving"));
+}
 function swap(update, dir = "forward") {
   // A hidden page defers view-transition callbacks, so update directly there.
   if (calmNow()) return update();
-  if (!document.startViewTransition || matchMedia("(max-width: 699px)").matches) { update(); const cs = getComputedStyle(document.documentElement); return slideIn($("#main").firstElementChild, dir, (cs.getPropertyValue("--ix") || "14px") + " " + (cs.getPropertyValue("--iy") || "0px")); }
+  if (!document.startViewTransition || matchMedia("(max-width: 699px)").matches) return expandFrom(document.querySelector('.tab[aria-selected="true"]'), update);
   // If the browser isn't drawing frames (background tab), the transition callback
   // can stall; this makes sure the new view still appears.
   let ran = false, vt;
