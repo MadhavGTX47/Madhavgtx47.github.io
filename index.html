@@ -496,21 +496,15 @@ html.saved #lock { visibility:hidden; }
 
 /* Phone tab change: the arriving page sits above the fading old one, and its own entrance stagger is off so it does not move twice */
 .arriving { position:relative; z-index:1; will-change:clip-path; }
-.arriving .rise, .arriving > h2, .arriving .pagehead, .arriving > p.lead { animation:none !important; }
+.arriving .rise, .arriving > h2, .arriving .pagehead, .arriving > p.lead { animation-name:none !important; }
 
-/* Tab change: asymmetric, direction-aware view transition */
-@media (prefers-reduced-motion: no-preference) {
-  #main { view-transition-name:main; }
-  ::view-transition-old(root) { display:none; }
-  ::view-transition-new(root) { animation:none; }
-  ::view-transition-group(main) { animation-duration:.2s; }
-  ::view-transition-old(main) { animation:vt-out .14s cubic-bezier(.4,0,1,1) both; }
-  ::view-transition-new(main) { animation:vt-in .22s var(--ease) both; }
-  @media (max-width:699px) { .glide { transition:translate .3s var(--ease), width .2s var(--ease), height .2s var(--ease); } }
-  @keyframes vt-out { to { opacity:0; translate:var(--ox,0) var(--oy,-12px); } }
-  @keyframes vt-in { from { opacity:0; translate:var(--ix,0) var(--iy,20px); } }
-}
-@media (prefers-reduced-motion: reduce) { ::view-transition-group(*) { animation:none !important; } }
+/* Tab change: see expandFrom() */
+.pagehead { justify-content:flex-start; align-items:center; gap:10px; }
+.pagehead .kotitle { margin-left:auto; }
+.pgicon { display:grid; place-items:center; width:26px; height:26px; color:var(--accent); flex:none; }
+.pgicon svg, .flyicon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.pgicon svg { width:24px; height:24px; }
+.flyicon { position:fixed; z-index:40; pointer-events:none; color:var(--accent); will-change:translate, scale; }
 </style>
 </head>
 <body>
@@ -964,7 +958,8 @@ const calmNow = () => document.visibilityState !== "visible" || matchMedia("(pre
 const slideIn = (el, dir = "forward", from) => { if (el && el.animate && !calmNow()) el.animate([{ translate: from || (dir === "backward" ? "-14px 0" : "14px 0"), opacity: .75 }, { translate: "0 0", opacity: 1 }], { duration: 170, easing: "cubic-bezier(.2,.8,.2,1)" }); };
 function expandFrom(tab, update) {
   const main = $("#main"), old = main.firstElementChild, ease = "cubic-bezier(.2,.8,.2,1)";
-  document.querySelectorAll(".ghost").forEach(g => g.remove()); // a tap during the last change
+  const tidy = () => { document.querySelectorAll(".ghost, .flyicon").forEach(g => g.remove()); const pg = main.firstElementChild; if (pg) { pg.classList.remove("arriving"); pg.getAnimations({ subtree: true }).forEach(a => a.finish()); const ic = pg.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } };
+  clearTimeout(expandFrom.timer); tidy(); // also clears a change that was still running
   if (old && old.animate) { // pin the old page where it is on screen, so jumping back to the top is not visible
     const r = old.getBoundingClientRect();
     old.classList.add("ghost"); old.style.cssText = "position:fixed;top:" + r.top + "px;left:" + r.left + "px;width:" + r.width + "px;margin:0;pointer-events:none;z-index:0";
@@ -974,22 +969,28 @@ function expandFrom(tab, update) {
   }
   update();
   const page = main.firstElementChild; if (!page || !page.animate || !tab) return;
+  expandFrom.timer = setTimeout(tidy, 1200);
+  // 1. The page opens as a circle growing out of the tab.
   const t = tab.getBoundingClientRect(), p = page.getBoundingClientRect(), x = t.left + t.width / 2 - p.left, y = t.top + t.height / 2 - p.top, far = Math.hypot(innerWidth, innerHeight) + 40;
   page.classList.add("arriving");
-  page.animate([{ clipPath: "circle(24px at " + x + "px " + y + "px)", opacity: .5 }, { clipPath: "circle(" + far * .55 + "px at " + x + "px " + y + "px)", opacity: 1, offset: .45 }, { clipPath: "circle(" + far + "px at " + x + "px " + y + "px)", opacity: 1 }], { duration: 420, easing: ease })
-    .finished.then(() => page.classList.remove("arriving"), () => page.classList.remove("arriving"));
+  const settle = () => page.classList.remove("arriving");
+  page.animate([{ clipPath: "circle(24px at " + x + "px " + y + "px)" }, { clipPath: "circle(" + far + "px at " + x + "px " + y + "px)" }], { duration: 460, easing: ease }).finished.then(settle, settle);
+  // 2. What is on the page rises into place a beat behind the circle, top to bottom.
+  const parts = [...page.querySelectorAll(":scope > *, :scope .rise")].filter(el => !el.classList.contains("pagehead") && el.getBoundingClientRect().top < innerHeight).slice(0, 9);
+  parts.forEach((el, i) => el.animate([{ opacity: 0, translate: "0 22px" }, { opacity: 1, translate: "0 0" }], { duration: 360, delay: 110 + i * 38, easing: ease, fill: "backwards" }));
+  // 3. The tab's icon lifts off the bar, arcs up and lands in the page heading.
+  const from = tab.querySelector("svg"), to = page.querySelector(".pgicon");
+  if (from && to) {
+    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), fly = from.cloneNode(true), dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), k = b.width / a.width;
+    fly.setAttribute("class", "flyicon"); fly.style.left = a.left + "px"; fly.style.top = a.top + "px"; fly.style.width = a.width + "px"; fly.style.height = a.height + "px";
+    document.body.append(fly); to.style.opacity = "0";
+    const land = () => { fly.remove(); to.style.opacity = ""; if (to.isConnected) to.animate([{ scale: 1.45 }, { scale: 1 }], { duration: 380, easing: ease }); };
+    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.5, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 520, easing: ease }).finished.then(land, land);
+  }
 }
-function swap(update, dir = "forward") {
-  // A hidden page defers view-transition callbacks, so update directly there.
+function swap(update) { // a hidden page or a reduced-motion setting gets the new page with no animation
   if (calmNow()) return update();
-  if (!document.startViewTransition || matchMedia("(max-width: 699px)").matches) return expandFrom(document.querySelector('.tab[aria-selected="true"]'), update);
-  // If the browser isn't drawing frames (background tab), the transition callback
-  // can stall; this makes sure the new view still appears.
-  let ran = false, vt;
-  const run = () => { if (!ran) { ran = true; update(); } };
-  try { vt = document.startViewTransition({ update: run, types: [dir] }); } catch { vt = document.startViewTransition(run); }
-  for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p && p.catch(() => {}); // a skipped transition is fine
-  setTimeout(() => { if (!ran) { run(); try { vt.skipTransition(); } catch {} } }, 200);
+  expandFrom(document.querySelector('.tab[aria-selected="true"]'), update);
 }
 function moveGlide() {
   const t = $(`.tab[aria-selected="true"]`), g = $("#glide"); if (!t) return;
@@ -1001,15 +1002,11 @@ function go(tab, animate = true, keepScroll = false) {
   document.querySelectorAll(".tab").forEach(b => { const on = b.dataset.tab === tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
   moveGlide();
   const update = () => { const v = VIEWS[tab](), n = String(to + 1).padStart(2, "0");
-    v.prepend(h("header.pagehead", h("span.idx", n + " / " + String(TABS.length).padStart(2, "0")), h("span.kotitle", { lang: "ko", "aria-hidden": "true" }, KO[tab] || "")));
+    v.prepend(h("header.pagehead", h("span.pgicon", { "aria-hidden": "true" }, icon(tab)), h("span.idx", n + " / " + String(TABS.length).padStart(2, "0")), h("span.kotitle", { lang: "ko", "aria-hidden": "true" }, KO[tab] || "")));
     $("#main").replaceChildren(v); if (!keepScroll) scrollTo({ top: 0 }); };
   if (!animate) return update();
-  const steps = Math.min(3, Math.abs(to - from)) || 1, sign = to < from ? -1 : 1, wide = matchMedia("(min-width:700px)").matches, far = sign * (10 + steps * 10) + "px", root = document.documentElement.style;
-  // The rail is vertical, so pages follow it up and down; the phone's bottom bar is horizontal, so pages move sideways.
-  root.setProperty("--ox", wide ? "0px" : "calc(" + far + " * -.6)"); root.setProperty("--oy", wide ? "calc(" + far + " * -.6)" : "0px");
-  root.setProperty("--ix", wide ? "0px" : far); root.setProperty("--iy", wide ? far : "0px");
   sfx.play("tab", 6, to);
-  swap(update, sign < 0 ? "backward" : "forward");
+  swap(update);
   const ic = document.querySelector('.tab[aria-selected="true"] svg'); if (ic && ic.animate && !calmNow()) ic.animate([{ scale: .7 }, { scale: 1.18, offset: .55 }, { scale: 1 }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
 }
 function render() {
