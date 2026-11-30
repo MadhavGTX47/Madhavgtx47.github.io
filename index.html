@@ -505,6 +505,7 @@ html.saved #lock { visibility:hidden; }
 .pgicon svg, .flyicon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .pgicon svg { width:24px; height:24px; }
 .discwrap { position:fixed; right:0; bottom:0; overflow:hidden; z-index:0; pointer-events:none; contain:strict; }
+.ghost { pointer-events:none; }
 .disc { position:absolute; border-radius:50%; background:var(--raised); box-shadow:inset 0 0 0 3px var(--accent); will-change:scale; }
 .flyicon { position:fixed; z-index:40; pointer-events:none; color:var(--accent); will-change:translate, scale; }
 </style>
@@ -958,54 +959,62 @@ const VIEWS = { today: vToday, days: vDays, map: vMap, food: vFood, shop: vShop,
 // ---- Shell
 const calmNow = () => document.visibilityState !== "visible" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const slideIn = (el, dir = "forward", from) => { if (el && el.animate && !calmNow()) el.animate([{ translate: from || (dir === "backward" ? "-14px 0" : "14px 0"), opacity: .75 }, { translate: "0 0", opacity: 1 }], { duration: 170, easing: "cubic-bezier(.2,.8,.2,1)" }); };
-// Tab change, in three overlapping beats. Every animation here is scale, translate or opacity only,
-// so the phone's compositor runs it at the screen's full refresh rate without repainting the page.
-//   0 ms    a disc in the page colour grows out of the tapped tab and covers the old page; the tab's icon lifts off
-//   240 ms  the new page's parts rise into place on the disc, top to bottom
-//   380 ms  the disc has covered everything: the old page is dropped and the disc melts away
-//   460 ms  the icon lands in the page heading
+// Tab change. Every animation is scale, translate or opacity only, so the compositor runs it at the screen's full refresh rate.
+// The order matters for smoothness:
+//   at the tap    cheap work only: park the old page where it is, return to the top, start the disc and the flying icon
+//   two frames on build the new page (the slow part) while those animations are already running off the main thread
+//   then          the new page's blocks rise in reading order; the disc finishes, the old page is dropped, the disc melts
 function expandFrom(tab, update) {
-  const main = $("#main"), old = main.firstElementChild, std = "cubic-bezier(.4,0,.2,1)", out = "cubic-bezier(.2,.8,.2,1)";
-  const tidy = () => { document.querySelectorAll(".ghost, .flyicon, .discwrap").forEach(g => g.remove()); const pg = main.firstElementChild;
+  const main = $("#main"), old = main.firstElementChild, std = "cubic-bezier(.4,0,.2,1)", out = "cubic-bezier(.2,.8,.2,1)", run = expandFrom.run = (expandFrom.run || 0) + 1, t0 = performance.now();
+  const tidy = () => { clearTimeout(expandFrom.timer); document.querySelectorAll(".flyicon, .discwrap").forEach(g => g.remove()); main.style.minHeight = ""; const pg = main.firstElementChild;
     if (pg) { pg.classList.remove("arriving"); pg.getAnimations({ subtree: true }).forEach(x => x.finish()); const ic = pg.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } };
-  clearTimeout(expandFrom.timer); tidy(); // also ends a change that was still running
-  if (old) { // pin the old page exactly where it is on screen; it waits there until the disc has covered it
-    const r = old.getBoundingClientRect();
-    old.classList.add("ghost"); old.style.cssText = "position:fixed;top:" + r.top + "px;left:" + r.left + "px;width:" + r.width + "px;margin:0;pointer-events:none;z-index:0";
-    old.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
-    document.body.append(old);
-  }
-  update();
-  const page = main.firstElementChild; if (!page || !page.animate || !tab) return tidy();
-  expandFrom.timer = setTimeout(tidy, 1500); // if the screen stops drawing mid-change, finish it anyway
-  page.classList.add("arriving", "arrived");
+  tidy(); // also ends a change that was still running
+  if (!tab || !main.animate) return update();
+  expandFrom.timer = setTimeout(tidy, 1600); // if the screen stops drawing mid-change, finish it anyway
 
-  // Beat 1: the disc. It lives in a box that covers only the page area, so the masthead and the menu stay untouched.
+  // Measure the old page while it is still in place: where it sits on screen, and where its heading icon sits inside the page area.
+  const m0 = main.getBoundingClientRect(), y0 = scrollY, r = old && old.getBoundingClientRect(), c0 = old && old.firstElementChild && old.firstElementChild.getBoundingClientRect(), oi = old && old.querySelector(".pgicon svg"), i0 = oi && oi.getBoundingClientRect();
+  // Return to the top with the page area held open, so nothing below it jumps up.
+  main.style.minHeight = "100vh"; if (old) old.remove(); scrollTo({ top: 0, left: 0, behavior: "instant" });
   const m = main.getBoundingClientRect(), t = tab.getBoundingClientRect(), top = Math.max(0, m.top), left = Math.max(0, m.left), W = innerWidth - left, H = innerHeight - top;
+  if (y0 > 0) $(".hud").animate([{ translate: "0 " + -Math.min(y0, m.top) + "px" }, { translate: "0 0" }], { duration: 300, easing: out }); // the banner slides back instead of popping in
+
+  // The disc and the old page share one box that covers only the page area, so neither can spill over the banner or the menu.
   const ox = t.left + t.width / 2 - left, oy = t.top + t.height / 2 - top, R = Math.max(Math.hypot(ox, oy), Math.hypot(W - ox, oy), Math.hypot(ox, H - oy), Math.hypot(W - ox, H - oy)) + 8;
-  const disc = h("div.disc"), wrap = h("div.discwrap", { "aria-hidden": "true" }, disc);
+  const disc = h("div.disc"), wrap = h("div.discwrap", { "aria-hidden": "true" });
   wrap.style.top = top + "px"; wrap.style.left = left + "px";
+  if (old) { old.classList.add("ghost"); old.style.cssText = "position:absolute;top:" + (r.top - top) + "px;left:" + (r.left - left) + "px;width:" + r.width + "px;margin:0"; old.querySelectorAll("[id]").forEach(el => el.removeAttribute("id")); wrap.append(old); }
   disc.style.left = ox - R + "px"; disc.style.top = oy - R + "px"; disc.style.width = disc.style.height = 2 * R + "px";
-  document.body.append(wrap);
-  disc.animate([{ scale: 22 / R }, { scale: 1 }], { duration: 420, easing: std, fill: "forwards" }).finished.then(() => {
-    document.querySelectorAll(".ghost").forEach(g => g.remove());
-    wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 40, easing: "linear", fill: "forwards" }).finished.then(() => { wrap.remove(); page.classList.remove("arriving"); }, () => {});
-  }, () => {});
+  wrap.append(disc); document.body.append(wrap);
+  if (old && c0) { const c1 = old.firstElementChild.getBoundingClientRect(); old.style.top = parseFloat(old.style.top) + (c0.top - c1.top) + "px"; old.style.left = parseFloat(old.style.left) + (c0.left - c1.left) + "px"; }
+  const settle = () => { if (run !== expandFrom.run) return; if (old) old.remove();
+    wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 40, easing: "linear", fill: "forwards" }).finished.then(() => { if (run === expandFrom.run) tidy(); }, () => {}); };
+  disc.animate([{ scale: 22 / R }, { scale: 1 }], { duration: 420, easing: std, fill: "forwards" }).finished.then(settle, () => {});
 
-  // Beat 2: the page's parts. Where a part is a list or grid, its items rise one by one instead of the whole block.
-  const blocks = (el, depth) => depth < 3 && !el.classList.contains("rise") && el.children.length > 1 && el.querySelector(".rise") ? [...el.children].flatMap(c => blocks(c, depth + 1)) : [el];
-  const parts = [...page.children].flatMap(el => blocks(el, 0)).filter(el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight; }).slice(0, 12);
-  parts.forEach((el, i) => el.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 0" }], { duration: 320, delay: 220 + i * 30, easing: out, fill: "backwards" }));
-
-  // Beat 3: the tab's icon arcs up and becomes the icon in the page heading. It lands once and stays.
-  const from = tab.querySelector("svg"), to = page.querySelector(".pgicon");
-  if (from && to) {
-    const f = from.getBoundingClientRect(), g = (to.querySelector("svg") || to).getBoundingClientRect(), fly = from.cloneNode(true), dx = g.left + g.width / 2 - (f.left + f.width / 2), dy = g.top + g.height / 2 - (f.top + f.height / 2), k = g.width / f.width;
+  // The tab's icon flies to where the heading icon will be. Every page lays its heading out the same way, so the old page's icon gives the exact spot.
+  const from = tab.querySelector("svg");
+  if (from && i0) {
+    const f = from.getBoundingClientRect(), gx = i0.left - m0.left + m.left + i0.width / 2, gy = i0.top - m0.top + m.top + i0.height / 2, dx = gx - (f.left + f.width / 2), dy = gy - (f.top + f.height / 2), k = i0.width / f.width, fly = from.cloneNode(true);
     fly.setAttribute("class", "flyicon"); fly.style.left = f.left + "px"; fly.style.top = f.top + "px"; fly.style.width = f.width + "px"; fly.style.height = f.height + "px";
-    document.body.append(fly); to.style.opacity = "0";
-    const land = () => { to.style.opacity = ""; fly.remove(); };
-    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.2, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 460, easing: std }).finished.then(land, land);
+    document.body.append(fly);
+    const land = () => { const ic = main.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; fly.remove(); };
+    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.2, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 460, easing: std, fill: "forwards" }).finished.then(land, land);
   }
+
+  // Two frames later, with those animations under way, build the new page and let its blocks rise.
+  let built = false;
+  const build = () => {
+    if (built || run !== expandFrom.run) return; built = true;
+    update(false);
+    const page = main.firstElementChild; if (!page) return;
+    page.classList.add("arriving", "arrived");
+    const ic = page.querySelector(".pgicon"); if (ic && document.querySelector(".flyicon")) ic.style.opacity = "0";
+    const blocks = (el, depth) => depth < 3 && !el.classList.contains("rise") && el.children.length > 1 && el.querySelector(".rise") ? [...el.children].flatMap(c => blocks(c, depth + 1)) : [el];
+    const parts = [...page.children].flatMap(el => blocks(el, 0)).filter(el => { const q = el.getBoundingClientRect(); return q.height > 0 && q.top < innerHeight; }).slice(0, 12);
+    const wait = Math.max(0, 200 - (performance.now() - t0));
+    parts.forEach((el, i) => el.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 0" }], { duration: 320, delay: wait + i * 30, easing: out, fill: "backwards" }));
+  };
+  requestAnimationFrame(() => requestAnimationFrame(build)); setTimeout(build, 90);
 }
 function swap(update) { // a hidden page or a reduced-motion setting gets the new page with no animation
   if (calmNow()) return update();
@@ -1020,9 +1029,9 @@ function go(tab, animate = true, keepScroll = false) {
   state.tab = tab; save();
   document.querySelectorAll(".tab").forEach(b => { const on = b.dataset.tab === tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
   moveGlide();
-  const update = () => { const v = VIEWS[tab](), n = String(to + 1).padStart(2, "0");
+  const update = (toTop = true) => { const v = VIEWS[tab](), n = String(to + 1).padStart(2, "0");
     v.prepend(h("header.pagehead", h("span.pgicon", { "aria-hidden": "true" }, icon(tab)), h("span.idx", n + " / " + String(TABS.length).padStart(2, "0")), h("span.kotitle", { lang: "ko", "aria-hidden": "true" }, KO[tab] || "")));
-    $("#main").replaceChildren(v); if (!keepScroll) scrollTo({ top: 0 }); };
+    $("#main").replaceChildren(v); if (toTop && !keepScroll) scrollTo({ top: 0, left: 0, behavior: "instant" }); };
   if (!animate) return update();
   sfx.play("tab", 6, to);
   swap(update);
