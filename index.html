@@ -594,6 +594,8 @@ img.bad { visibility:hidden; }
 .sheetcard { background:var(--surface); border-top:1px solid var(--line); padding:18px 16px calc(18px + env(safe-area-inset-bottom)); display:grid; gap:12px; max-width:640px; width:100%; margin:0 auto; animation:sheetup .3s var(--ease) both; }
 .sheetcard h3 { font-size:22px; } .sheetcard p { margin:0; font-size:13px; } .sheetcard .mine { min-height:96px; }
 .sheetcard .tools { margin:0; } .sheetcard .chip { text-transform:none; font:500 12px/1.3 system-ui, sans-serif; letter-spacing:0; text-align:left; color:var(--text); padding:8px 10px; }
+.mic { margin-right:auto; padding:10px 14px; border:1px solid var(--line); border-radius:var(--r); font-weight:600; }
+.mic[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
 .sheetacts { display:flex; justify-content:flex-end; align-items:center; gap:16px; }
 @keyframes sheetup { from { translate:0 40px; opacity:0; } }
 @media (min-width:700px) { .sheet { align-items:center; } .sheetcard { border:1px solid var(--line); border-radius:var(--r); } }
@@ -617,6 +619,38 @@ section.view > h2.sub { animation:none !important; }
 :root.light { --jade:#17755b; }
 @media (min-width:700px) { #nextbar small, #nextbar b { white-space:normal; } }
 .galcount:empty { display:none; }
+
+/* ---- Tickets, what to wear, peek, split map */
+.wear { margin-top:6px; color:var(--text) !important; }
+.docs { padding-bottom:14px; margin-bottom:12px; } .docs .shelf { padding:0 16px; }
+.docform { display:grid; grid-template-columns:auto 1fr auto; gap:8px; padding:4px 16px 12px; align-items:center; }
+.docform select, .docform input { min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); color:var(--text); font:inherit; font-size:14px; padding:9px 10px; }
+.docform .addphoto { margin:0; }
+@media (max-width:520px) { .docform { grid-template-columns:1fr 1fr; } .docform input { grid-column:1 / -1; order:-1; } }
+.pic.doc .count { left:6px; right:6px; bottom:6px; text-transform:none; letter-spacing:0; font:500 11px/1.3 system-ui, sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.docs.today { border-color:var(--gold); } .docs.today .shelf { grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); }
+.peek .kicker2 { font:500 11px/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--gold); }
+.peekko { font:600 26px/1.25 system-ui, sans-serif; }
+.peekshots { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+.peekshots .pic { flex:none; width:96px; } .peekshots img { width:96px; height:72px; object-fit:cover; display:block; border-radius:var(--r); }
+.sheetacts a.btn { text-decoration:none; } .sheetacts { flex-wrap:wrap; }
+.stopcard { -webkit-touch-callout:none; user-select:none; -webkit-user-select:none; }
+.splitbtn { display:none; margin:0 0 12px; color:var(--text); }
+.splitbtn[aria-pressed="true"] { background:var(--text); color:var(--bg); border-color:var(--text); }
+.sidemap { display:none; }
+@media (min-width:700px) {
+  .splitbtn { display:inline-block; }
+  .daysplit.on { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr); gap:16px; align-items:start; }
+  .daysplit.on .sidemap { display:block; position:sticky; top:12px; height:calc(100dvh - 190px); min-height:320px; }
+  .daysplit.on { grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); }
+  .daysplit.on .stop { grid-template-columns:50px 16px 1fr; gap:0 4px; }
+  .daysplit.on .tl::before { left:61.5px; }
+  .daysplit.on .stop time { font-size:10px; }
+  .daysplit.on .stopcard { padding:10px 12px; gap:8px; }
+  .daysplit.on .stopcard img { display:none; }
+  .daysplit.on .stopcard strong { font-size:15px; }
+  .daysplit.on .acts { gap:4px 12px; font-size:10px; }
+}
 </style>
 </head>
 <body>
@@ -796,11 +830,27 @@ async function shrink(file) { // phone photos are several megabytes; keep a 1400
   c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
   return new Promise(res => c.toBlob(res, "image/jpeg", .82));
 }
+function docShelf() { // photos of tickets and bookings, each tied to a day of the trip
+  const grid = h("div.shelf"), pick = h("input.vh", { type: "file", accept: "image/*" }), label = h("input", { type: "text", placeholder: "What is it? Bus ticket, hotel voucher…", "aria-label": "Label" });
+  const when = h("select", { "aria-label": "Day" }, h("option", { value: "" }, "Any day"), D.days.map(x => h("option", { value: x.date }, fmtDay(x.date, { weekday: "short", month: "short", day: "numeric" }))));
+  const draw = async () => { let list = []; try { list = (await photoDB.all()).filter(p => p.doc).sort((a, b) => (a.date || "z").localeCompare(b.date || "z")); } catch { grid.replaceChildren(h("p.muted", "Photos can't be saved in this browser.")); return; }
+    docShelf.urls = docShelf.urls || []; docShelf.urls.forEach(u => URL.revokeObjectURL(u)); docShelf.urls = list.map(p => URL.createObjectURL(p.blob));
+    const items = list.map((p, i) => ({ src: docShelf.urls[i], blob: true, id: p.id, caption: [p.label, p.date ? fmtDay(p.date, { weekday: "long", month: "short", day: "numeric" }) : "Any day"].filter(Boolean).join(" · ") }));
+    grid.replaceChildren(...(items.length ? items.map((it, i) => h("button.pic.doc", { type: "button", "aria-label": it.caption, onclick: () => openGallery(items, i, "Tickets", { label: "Delete", run: async (cur, close) => { if (!confirm("Delete this photo? It only exists on this device.")) return; await photoDB.del(cur.id); close(); toast("Deleted"); draw(); } }) }, h("img", { src: it.src, alt: "", class: "ok" }), h("span.count", it.caption))) : [h("p.muted", "Nothing saved yet. A ticket saved for a day shows at the top of Quest on that day.")])); };
+  pick.addEventListener("change", async () => { const f = pick.files[0]; if (!f) return; try { await photoDB.put({ id: Date.now(), blob: await shrink(f), doc: true, date: when.value, label: label.value.trim() }); toast("Saved"); sfx.play("done"); label.value = ""; } catch { toast("Couldn't save that photo"); } pick.value = ""; draw(); });
+  draw(); return h("div.card.group.docs", h("h3", "Tickets and confirmations"), h("div.when", "Photograph or screenshot a ticket, pick its day, and it appears on Quest that day. Stored on this phone only."), h("div.docform", when, label, h("label.btn.addphoto", "Add photo", pick)), grid);
+}
+async function pinDocs(after) { // on the day, today's tickets sit at the top of Quest
+  try { const today = seoulToday(), list = (await photoDB.all()).filter(p => p.doc && p.date === today); if (!list.length || !after.isConnected) return;
+    const urls = list.map(p => URL.createObjectURL(p.blob)), items = list.map((p, i) => ({ src: urls[i], blob: true, caption: p.label || "Ticket" }));
+    after.after(h("div.card.group.docs.today", h("h3", "For today"), h("div.shelf", items.map((it, i) => h("button.pic.doc", { type: "button", "aria-label": it.caption, onclick: () => openGallery(items, i, "For today") }, h("img", { src: it.src, alt: "", class: "ok" }), h("span.count", it.caption))))));
+  } catch {}
+}
 function photoShelf() {
   const grid = h("div.shelf"), pick = h("input.vh", { type: "file", accept: "image/*", multiple: true }), box = h("div.photos", h("h3.sect", "My photos"), h("label.btn.addphoto", "Add a photo", pick), grid);
   photoShelf.urls = photoShelf.urls || []; photoShelf.urls.forEach(u => URL.revokeObjectURL(u)); photoShelf.urls = [];
   let urls = photoShelf.urls;
-  const draw = async () => { let list = []; try { list = (await photoDB.all()).sort((a, b) => b.id - a.id); } catch { grid.replaceChildren(h("p.muted", "Photos can't be saved in this browser.")); return; }
+  const draw = async () => { let list = []; try { list = (await photoDB.all()).filter(p => !p.doc).sort((a, b) => b.id - a.id); } catch { grid.replaceChildren(h("p.muted", "Photos can't be saved in this browser.")); return; }
     urls.forEach(u => URL.revokeObjectURL(u)); urls = photoShelf.urls = list.map(p => URL.createObjectURL(p.blob));
     const items = list.map((p, i) => ({ src: urls[i], blob: true, id: p.id, caption: new Date(p.id).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }));
     grid.replaceChildren(...(items.length ? items.map((it, i) => h("button.pic", { type: "button", "aria-label": "Photo from " + it.caption, onclick: () => openGallery(items, i, "My photos", { label: "Delete", run: async (cur, close) => { if (!confirm("Delete this photo? It only exists on this device.")) return; await photoDB.del(cur.id); close(); toast("Photo deleted"); draw(); } }) }, h("img", { src: it.src, alt: "", class: "ok" }))) : [h("p.muted", "Nothing yet. Snap a menu, a shop front or a receipt.")])); };
@@ -851,7 +901,7 @@ const KST = "+09:00";
 const at = (date, t) => new Date(`${date}T${t}:00${KST}`);
 const fmtDay = (date, opts) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", ...opts }).format(new Date(date + "T12:00:00" + KST));
 const fmt12 = t => { const [H, M] = t.split(":").map(Number); return `${((H + 11) % 12) + 1}:${String(M).padStart(2, "0")}${H < 12 ? " AM" : " PM"}`; };
-const seoulToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+const seoulToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date(window.__now || Date.now()));
 
 // ---- Views
 const TABS = [["today", "Quest"], ["days", "Journal"], ["map", "Map"], ["food", "Food"], ["shop", "Items"], ["book", "Papers"], ["phrases", "Codex"]];
@@ -941,17 +991,35 @@ function stopRow(day, row, i, rows) {
   const li = h("li.stop.rise" + (row.skipped ? ".skipped" : ""), { style: `--i:${i}` });
   const skip = () => { state.skip ||= {}; if (row.skipped) delete state.skip[id]; else state.skip[id] = true; save(); haptic("pick");
     const span = dur(row.len);
-    toast(row.skipped ? "Back on the plan" : "Skipped. " + span + " freed up."); const ol = timeline(day); li.parentNode.replaceWith(ol); const again = ol.querySelectorAll("li.stop")[i]; if (again && again.querySelector(".skipbtn")) again.querySelector(".skipbtn").focus({ preventScroll: true }); progress(); nextBar(); };
+    toast(row.skipped ? "Back on the plan" : "Skipped. " + span + " freed up."); const ol = timeline(day); li.parentNode.replaceWith(ol); if (sideRedraw && sideMap) sideRedraw(); const again = ol.querySelectorAll("li.stop")[i]; if (again && again.querySelector(".skipbtn")) again.querySelector(".skipbtn").focus({ preventScroll: true }); progress(); nextBar(); };
   const paint = () => { li.classList.toggle("done", !!state.done[id]); li.classList.toggle("now", !row.skipped && !state.done[id] && now >= start && now < end); };
   li.append(h("time" + (row.moved ? ".moved" : ""), { datetime: row.t, title: row.moved ? "Moved " + row.moved + " min earlier" : null }, fmt12(row.t).replace(" ", " ")), h("span.dot"),
-    h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); const all = state.done[id] && plan(day).every(x => x.skipped || state.done[x.id]); sfx.play(all ? "sealed" : state.done[id] ? "done" : "undo"); if (all) sealDay(day); } },
+    h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { if (li.dataset.held) { delete li.dataset.held; return; } state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); const all = state.done[id] && plan(day).every(x => x.skipped || state.done[x.id]); sfx.play(all ? "sealed" : state.done[id] ? "done" : "undo"); if (all) sealDay(day); } },
       img(p && p.img, "", 250), h("span.body", h("strong", s.name),
         (s.note || (p && p.note)) && h("span.note", s.note || p.note),
         h("span", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, s.tag && h("span.chip." + s.tag, s.tag), p && h("span.chip", p.area), s.optional && h("span.chip.opt", "optional: " + s.optional))),
       h("span.tick", { "aria-hidden": "true" }, "✓")),
       (p || !row.fixed) && h("div.acts", p && !row.skipped && h("a", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), p && p.ko && !row.skipped && h("button", { type: "button", onclick: () => showDriver(p.name, p.ko) }, "Show the driver"),
         p && photosOf(p).length > 1 && h("button", { type: "button", onclick: () => openGallery(photosOf(p), 0, p.name) }, "Photos · " + photosOf(p).length), !row.fixed && h("button.skipbtn", { type: "button", onclick: skip }, row.skipped ? "Bring back" : "Skip"))));
+  hold(li.querySelector(".stopcard"), () => { li.dataset.held = "1"; setTimeout(() => delete li.dataset.held, 1200); peek(day, row, skip); });
   paint(); return li;
+}
+function hold(el, fn) { // fires after 450 ms of holding still
+  let timer = 0, x = 0, y = 0; const stop = () => { clearTimeout(timer); timer = 0; };
+  el.addEventListener("pointerdown", e => { if (e.button !== 0) return; x = e.clientX; y = e.clientY; stop(); timer = setTimeout(() => { timer = 0; fn(); }, 450); });
+  el.addEventListener("pointermove", e => { if (timer && Math.hypot(e.clientX - x, e.clientY - y) > 10) stop(); });
+  for (const type of ["pointerup", "pointercancel", "pointerleave"]) el.addEventListener(type, stop);
+  el.addEventListener("contextmenu", e => e.preventDefault());
+}
+function peek(day, row, skip) {
+  const st = row.st, p = st.place && D.places[st.place], shots = p ? photosOf(p) : [], back = document.activeElement;
+  const close = () => { sheet.remove(); document.removeEventListener("keydown", key); if (back && back.isConnected) back.focus({ preventScroll: true }); }, key = e => { if (e.key === "Escape") close(); };
+  const sheet = h("div.sheet", { role: "dialog", "aria-modal": "true", "aria-label": st.name, onclick(e) { if (e.target === sheet) close(); } }, h("div.sheetcard.peek",
+    h("span.kicker2", fmtDay(day.date, { weekday: "short" }) + " · " + fmt12(row.t) + (p ? " · " + p.area : "")), h("h3", st.name), p && p.ko && h("p.peekko", { lang: "ko" }, p.ko),
+    (st.note || (p && p.note)) && h("p", st.note || p.note),
+    shots.length ? h("div.peekshots", shots.slice(0, 5).map((it, i) => h("button.pic", { type: "button", "aria-label": "Photo " + (i + 1), onclick: () => { close(); openGallery(shots, i, p.name); } }, img(it.src, "", 250)))) : null,
+    h("div.sheetacts", !row.fixed && h("button", { type: "button", onclick: () => { close(); skip(); } }, row.skipped ? "Bring back" : "Skip"), p && p.ko && h("button", { type: "button", onclick: () => { close(); showDriver(p.name, p.ko); } }, "Show the driver"), p && h("a.btn", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), !p && h("button.btn", { type: "button", onclick: close }, "Close"))));
+  document.body.append(sheet); document.addEventListener("keydown", key); haptic("tab");
 }
 function timeline(day) { const rows = plan(day), out = rows.filter(r => r.skipped), freed = out.reduce((n, r) => n + r.len, 0);
   return h("ol.tl", out.length ? h("li.freed", out.length + (out.length === 1 ? " stop" : " stops") + " skipped · " + dur(freed) + " freed · later stops moved earlier") : null, rows.map((r, i) => stopRow(day, r, i, rows))); }
@@ -966,9 +1034,10 @@ function vToday() {
     const cd = h("div.count"), cells = ["days", "hours", "min", "sec"].map(l => { const b = h("b", "00"); cd.append(h("div", b, h("span", l))); return b; });
     hero.append(h("span.kicker", "Wheels down at Incheon in"), cd);
     const tick = () => { const ms = Math.max(0, start - new Date()), d = Math.floor(ms / 864e5), hr = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
-      [d, hr, m, s].forEach((n, i) => { const t = String(n).padStart(2, "0"); if (cells[i].textContent !== t) cells[i].textContent = t; }); };
+      [d, hr, m, s].forEach((n, i) => { const t = String(n).padStart(2, "0"); if (cells[i].textContent !== t) { const was = cells[i].textContent; cells[i].textContent = t; if (was !== "00" || i < 3) { if (cells[i].animate && !calmNow() && was) cells[i].animate([{ translate: "0 -.28em", opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" }); } } }); };
     tick(); clearInterval(vToday.iv); vToday.iv = setInterval(() => cd.isConnected ? tick() : clearInterval(vToday.iv), 1000);
-  } else if (now > end) hero.append(h("span.kicker", "Trip complete"), h("h2", "Hope it was a good one."));
+  } else if (now > end) { const rows = D.days.flatMap(x => plan(x)).filter(r => !r.skipped), seen = rows.filter(r => state.done[r.id]).length, bought = D.shopping.flatMap(g => g.items).filter(it => state.done["shop|" + it.id]).length;
+    hero.append(h("span.kicker", "Trip complete"), h("h2", "Hope it was a good one."), h("span.muted", seen + " of " + rows.length + " stops ticked, " + bought + " things bought, " + D.days.length + " days.")); }
   else {
     const title = h("h2"), next = h("span.muted"); hero.append(h("span.kicker", "Now · " + fmtDay(today, { weekday: "long", month: "long", day: "numeric" })), title, next);
     const upd = () => { const t = Date.now(), stops = day ? plan(day).filter(r => !r.skipped).map(r => ({ ...r.st, t: r.t })) : []; let cur = null, nxt = null;
@@ -978,12 +1047,12 @@ function vToday() {
       next.textContent = nxt ? `Next: ${nxt.name} at ${fmt12(nxt.t)}, in ${dur(mins)}` : day ? "Last stop of the day." : ""; };
     upd(); clearInterval(vToday.iv); vToday.iv = setInterval(() => hero.isConnected ? upd() : clearInterval(vToday.iv), 30000);
   }
-  v.append(hero);
+  v.append(hero); pinDocs(hero);
   const lt = D.meta.lastTrain;
   if (lt && now >= start && now <= end) { const hm = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit" }).format(now);
     if (hm >= lt.from || hm < "01:30") v.append(h("div.card.warn.rise", h("strong", "Last trains soon"), h("span", lt.text))); }
 
-  const row = h("div.row2"), wx = h("div.card.stat.rise", { style: "--i:1" }, h("small", "Weather"), h("b", "…"), h("span", "Seoul"));
+  const row = h("div.row2"), wx = h("div.card.stat.rise", { style: "--i:1" }, h("small", "Weather"), h("b", "…"), h("span", "Seoul"), h("span.wear", ""));
   const out = h("output", "= $0.00"), amt = h("input", { type: "text", inputmode: "numeric", placeholder: "Price in won", "aria-label": "Price in won", oninput() { const n = parseFloat(amt.value.replace(/[^\d.]/g, "")) || 0; out.textContent = krw ? "= $" + (n / krw).toFixed(2) : "= …"; } });
   const fx = h("div.card.stat.rise", { style: "--i:2" }, h("small", "Exchange rate"), h("b", "…"), h("span", "won per US dollar"), h("label.conv", amt, out));
   row.append(wx, fx, h("div.card.stat.rise", { id: "todostat", style: "--i:3" }, h("small", "Still to do"), h("b", ""), h("span", "")));
@@ -1004,7 +1073,7 @@ const memo = {}; let krw = 0;
 const cached = (key, load, ttl = 18e5) => { const m = memo[key]; if (m && Date.now() - m.t < ttl) return m.p; const p = load(); memo[key] = { t: Date.now(), p }; p.catch(() => { delete memo[key]; }); return p; };
 async function weather(card) {
   try {
-    const w = D.meta.weather[0], u = `https://api.open-meteo.com/v1/forecast?latitude=${w.lat}&longitude=${w.lng}&current=temperature_2m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=16`;
+    const w = D.meta.weather[0], u = `https://api.open-meteo.com/v1/forecast?latitude=${w.lat}&longitude=${w.lng}&current=temperature_2m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,apparent_temperature_min,wind_speed_10m_max&timezone=Asia%2FSeoul&forecast_days=16`;
     const j = await cached("weather", async () => (await fetch(u)).json(), 6e5), today = seoulToday(), first = D.days[0].date;
     let i = j.daily.time.indexOf(today >= first ? today : first), label = today >= first ? "Seoul today" : "Seoul on arrival day";
     if (i < 0) { i = 0; label = "Seoul now; trip forecast opens closer in"; }
@@ -1013,6 +1082,8 @@ async function weather(card) {
     card.children[0].textContent = c ? "Seoul right now" : "Weather";
     card.children[1].textContent = c ? `${Math.round(c.temperature_2m)}°C` : `${lo}° / ${hi}°C`;
     card.children[2].textContent = c ? `Feels like ${Math.round(c.apparent_temperature)}°. ${label.replace("Seoul ", "").replace(/^./, x => x.toUpperCase())}: ${lo}° to ${hi}°, ${wet}% rain or snow` : `${label} · ${wet}% rain or snow`;
+    { const fl = c && label === "Seoul today" ? Math.min(c.apparent_temperature, j.daily.apparent_temperature_min[i] ?? 9) : j.daily.apparent_temperature_min[i] ?? lo, wind = j.daily.wind_speed_10m_max[i] ?? 0;
+      card.children[3].textContent = (fl <= -5 ? "Wear: thermal top, sweater, down jacket, hat, gloves and scarf." : fl <= 0 ? "Wear: thermal top, sweater and the down jacket. Hat and gloves after dark." : fl <= 6 ? "Wear: sweater and jacket. Gloves for the evening." : "Wear: a light jacket is enough.") + (wind >= 20 ? " Windy, so cover your neck and ears." : "") + (wet >= 50 ? " Keep the hood or an umbrella handy." : ""); }
   } catch { card.children[1].textContent = "–"; card.children[2].textContent = "Weather needs a connection"; }
 }
 async function rate(card) {
@@ -1023,13 +1094,29 @@ async function rate(card) {
 function vDays() {
   const v = h("section.view", h("h2", "Journal"), h("p.lead", "Five chapters. Tap an objective to complete it."));
   const today = seoulToday(); if (!state.day || !D.days.some(d => d.date === state.day)) state.day = (D.days.find(d => d.date === today) || D.days[0]).date;
-  const pick = h("div.daypick"), body = h("div");
+  const pick = h("div.daypick"), body = h("div"), side = h("div.sidemap.map"), wrap = h("div.daysplit", body, side);
+  if (sideMap) { sideMap.remove(); sideMap = null; } sideSync = null;
+  const splitBtn = h("button.chip.splitbtn", { type: "button", "aria-pressed": String(!!state.split), onclick() { state.split = !state.split; save(); splitBtn.setAttribute("aria-pressed", String(state.split)); haptic("pick"); setSplit(); } }, "Map beside");
+  let marks = [];
+  const drawPins = L => { if (!sideMap) return; marks.forEach(m => m.mk.remove()); marks = []; const dy = D.days.find(x => x.date === state.day), col = DAYCOL[D.days.indexOf(dy)] || "#e5412d", pts = [];
+    plan(dy).forEach((r, i) => { const p = r.st.place && D.places[r.st.place]; if (!p || r.skipped) return; pts.push([p.lat, p.lng]);
+      const mk = L.circleMarker([p.lat, p.lng], { radius: 7, color: "#fff", weight: 2, fillColor: col, fillOpacity: 1 }).bindTooltip(p.name, { className: "pin", direction: "top", offset: [0, -8] }).addTo(sideMap);
+      mk.on("click", () => { const li = body.querySelectorAll("li.stop")[i]; if (li) li.scrollIntoView({ block: "center", behavior: "smooth" }); }); marks.push({ mk, i }); });
+    if (pts.length) sideMap.fitBounds(pts, { padding: [28, 28], maxZoom: 15 }); sideSync && sideSync(); };
+  const setSplit = () => { const on = !!state.split && matchMedia("(min-width:700px)").matches; wrap.classList.toggle("on", on);
+    if (!on) { if (sideMap) { sideMap.remove(); sideMap = null; } sideSync = null; return; }
+    loadLeaflet().then(L => { if (!side.isConnected || !wrap.classList.contains("on")) return;
+      if (!sideMap) { sideMap = L.map(side, { scrollWheelZoom: false, attributionControl: false }); const tone = document.documentElement.classList.contains("light") ? "Light" : "Dark";
+        for (const n of ["Base", "Reference"]) L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_" + tone + "_Gray_" + n + "/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, maxNativeZoom: 16 }).addTo(sideMap); }
+      sideSync = () => { const top = $("#scroll").getBoundingClientRect().top + 90, rows = [...body.querySelectorAll("li.stop")]; let cur = rows.findIndex(li => li.getBoundingClientRect().bottom > top); if (cur < 0) cur = rows.length - 1;
+        marks.forEach(m => { const hot = m.i === cur; m.mk.setStyle({ radius: hot ? 12 : 7, weight: hot ? 4 : 2 }); if (hot) { m.mk.bringToFront(); m.mk.openTooltip(); if (!sideMap.getBounds().pad(-.15).contains(m.mk.getLatLng())) sideMap.panTo(m.mk.getLatLng()); } else m.mk.closeTooltip(); }); };
+      sideRedraw = () => drawPins(L); drawPins(L); }).catch(() => toast("The map needs a connection")); };
   const draw = () => { const d = D.days.find(x => x.date === state.day); body.replaceChildren(h("p.lead", { style: "margin-bottom:10px" }, h("strong", d.title), " · ", d.area),
       d.tips && d.tips.length ? h("details.card.group.fold", {  }, h("summary", h("span", "Know before you go"), h("span.chip", String(d.tips.length))), h("ul.tips", d.tips.map(t => h("li", t)))) : null,
-      timeline(d)); };
+      timeline(d)); if (sideRedraw && sideMap) sideRedraw(); };
   D.days.forEach(d => pick.append(h("button.daybtn", { "aria-pressed": String(d.date === state.day), onclick(e) { sfx.play("pick"); state.day = d.date; save(); pick.querySelectorAll(".daybtn").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); draw(); riseIn(body); } },
     h("small", "Ch. " + (D.days.indexOf(d) + 1) + " · " + fmtDay(d.date, { weekday: "short", month: "short", day: "numeric" })), h("b", d.title), h("small", { "data-day": d.date }, dayCount(d) + " done"))));
-  draw(); v.append(pick, body); return v;
+  draw(); v.append(pick, splitBtn, wrap); setSplit(); return v;
 }
 
 function vFood() {
@@ -1059,8 +1146,15 @@ function shopTools() {
       h("div.pad", h("label.conv", amt), out, h("p.muted", "The refund is the 10% tax less a handling fee, so the amount is an estimate. Shops must be marked Tax Free. Details are in Codex, Field notes."))));
 }
 function vShop() {
-  return h("section.view", h("h2", "Items"), h("p.lead", "Things to collect. Tap one when you have it. Bring your passport for tax refunds."), shopTools(),
-    D.shopping.map((g, i) => h("div.card.group.rise", { style: `--i:${i}` }, h("h3", g.group), h("div.when", g.when), g.items.map(it => checkRow("shop|" + it.id, it.text, it.where)))));
+  const body = h("div"), seg = h("div.seg", { role: "tablist" }), groups = (list, prefix) => list.map((g, i) => h("div.card.group.rise", { style: `--i:${i}` }, h("h3", g.group), g.when && h("div.when", g.when), g.items.map(it => checkRow(prefix + it.id, it.text, it.where))));
+  const pages = {
+    buy: () => [h("p.lead", "Things to collect. Tap one when you have it. Bring your passport for tax refunds."), shopTools(), ...groups(D.shopping, "shop|")],
+    pack: () => [h("p.lead", "Tick things off as they go in the bag."), ...groups(D.packing || [], "pack|")],
+    carry: () => [h("p.lead", "What to have on you every day."), h("div.card.group", h("ul.tips", (D.carry || []).map(t => h("li", t))))],
+  };
+  const show = k => { state.items = k; save(); body.replaceChildren(...pages[k]().filter(Boolean)); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.k === k))); };
+  [["buy", "To buy"], ["pack", "To pack"], ["carry", "Carry daily"]].forEach(([k, label]) => seg.append(h("button", { role: "tab", "data-k": k, onclick() { sfx.play("pick"); show(k); riseIn(body); } }, label)));
+  const v = h("section.view", h("h2", "Items"), seg, body); show(pages[state.items] ? state.items : "buy"); return v;
 }
 function vBook() {
   const v = h("section.view", h("h2", "Papers"), h("p.lead", "Flights and stays, with booking references."));
@@ -1071,6 +1165,7 @@ function vBook() {
     s.ko && h("div.acts", h("button", { type: "button", onclick: () => showDriver(s.name, s.ko, s.phone) }, "Show the driver"), h("a", { href: "https://map.naver.com/p/search/" + encodeURIComponent(s.ko), target: "_blank", rel: "noopener" }, "Open in Naver Map")))));
   const lead = v.querySelector("p.lead"); (lead || v.firstElementChild).after(h("button.btn.cal", { type: "button", onclick: calendarFile }, "Add the trip to my calendar"),
     h("div.card.group.sos", h("h3", "Emergency"), h("div.when", "Tap a row to call. These work without a data connection."), (D.emergency || []).map(e => h("a.item", { href: "tel:" + e.tel }, h("span.body", h("span", e.label), e.note && h("small", e.note)), h("span.due", e.num)))));
+  v.append(docShelf());
   return v;
 }
 // Hangul with picture hooks: [letter, sound, picture, hook word, spoken example]
@@ -1119,7 +1214,7 @@ function vCodex() {
   return v;
 }
 
-let leaflet = null, mapInst = null;
+let leaflet = null, mapInst = null, sideMap = null, sideSync = null, sideRedraw = null;
 function loadLeaflet() {
   return leaflet ||= new Promise((res, rej) => { rej = (f => e => { leaflet = null; f(e); })(rej);
     document.head.append(h("link", { rel: "stylesheet", href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" }));
@@ -1276,7 +1371,7 @@ function render() {
     // Folding or unfolding changes the layout; re-place the highlight when that happens.
     for (const q of ["(min-width:700px)", "(horizontal-viewport-segments: 2)"]) matchMedia(q).addEventListener("change", () => requestAnimationFrame(moveGlide));
     { const sc = $("#scroll"), hud = $(".hud"); let queued = false;
-      sc.addEventListener("scroll", () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; hud.classList.toggle("inpage", sc.scrollTop > 84); }); }, { passive: true }); }
+      sc.addEventListener("scroll", () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; hud.classList.toggle("inpage", sc.scrollTop > 84); if (sideSync && sideMap) sideSync(); }); }, { passive: true }); }
     let swipe = null; const pageEl = $("#main");
     pageEl.addEventListener("touchstart", e => { const t = e.touches[0]; swipe = e.touches.length === 1 && !e.target.closest(".daypick, .legend, .seg, .tools, #map, input, textarea") ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null; }, { passive: true });
     pageEl.addEventListener("touchend", e => { if (!swipe || !D) return; const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, quick = e.timeStamp - swipe.at < 600; swipe = null;
@@ -1305,19 +1400,27 @@ $("#lockform").addEventListener("submit", async e => {
   catch (err) { msg.textContent = err instanceof TypeError || /HTTP/.test(err.message) ? "Couldn't load the trip. Check your connection." : "That passphrase didn't work."; sfx.play("error", [30, 40, 30]); }
   btn.disabled = false; btn.textContent = "Open";
 });
-$("#lockagain").addEventListener("click", e => { e.preventDefault(); store.del(K_PASS); epoch++; D = null; pass = null; loadedIv = null; keyCache = null; clearInterval(vToday.iv); clearInterval(vToday.zv); if (mapInst) { mapInst.remove(); mapInst = null; } $("#main").replaceChildren(); $("#title").textContent = $("#subtitle").textContent = $("#xplabel").textContent = ""; document.documentElement.classList.remove("saved"); $("#app").hidden = true; $("#lock").classList.remove("open"); $("#pass").focus(); });
+$("#lockagain").addEventListener("click", e => { e.preventDefault(); store.del(K_PASS); epoch++; D = null; pass = null; loadedIv = null; keyCache = null; clearInterval(vToday.iv); clearInterval(vToday.zv); if (mapInst) { mapInst.remove(); mapInst = null; } if (sideMap) { sideMap.remove(); sideMap = null; } sideSync = sideRedraw = null; $("#main").replaceChildren(); $("#title").textContent = $("#subtitle").textContent = $("#xplabel").textContent = ""; document.documentElement.classList.remove("saved"); $("#app").hidden = true; $("#lock").classList.remove("open"); $("#pass").focus(); });
 { const hb = $("#haptic"), steps = [[.6, "light"], [1, "normal"], [1.7, "strong"], [0, "off"]], label = () => { hb.textContent = "Vibration: " + (steps.find(x => x[0] === hapticLevel) || steps[0])[1]; }; label(); if (!navigator.vibrate) hb.hidden = true;
   hb.addEventListener("click", () => { hapticLevel = steps[(steps.findIndex(x => x[0] === hapticLevel) + 1) % steps.length][0]; store.set("seoul26.haptic", hapticLevel); label(); haptic("done"); }); }
 function askClaude() {
   const today = seoulToday(), day = D.days.find(x => x.date === (state.tab === "days" ? state.day : today)) || D.days.find(x => x.date === state.day) || D.days[0];
   const context = "I'm on a solo trip to Seoul, South Korea (" + D.meta.subtitle + "). I don't drink alcohol. Plan for " + fmtDay(day.date, { weekday: "long", month: "long", day: "numeric" }) + ": " + plan(day).filter(r => !r.skipped).map(r => fmt12(r.t) + " " + r.st.name).join("; ") + ".";
   const ta = h("textarea.mine", { rows: 4, placeholder: "What do you want to know?", "aria-label": "Your question" }), back = document.activeElement;
-  const close = () => { sheet.remove(); document.removeEventListener("keydown", key); if (back && back.isConnected) back.focus(); }, key = e => { if (e.key === "Escape") close(); };
+  let rec = null; const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mic = Rec ? h("button.mic", { type: "button", "aria-pressed": "false", onclick() {
+    if (rec) { rec.stop(); return; }
+    const before = ta.value ? ta.value.trim() + " " : ""; rec = new Rec(); rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false;
+    rec.onresult = e => { ta.value = before + [...e.results].map(r => r[0].transcript).join(""); };
+    rec.onerror = e => { toast(e.error === "not-allowed" || e.error === "service-not-allowed" ? "Microphone access is off for this site" : e.error === "no-speech" ? "Didn't hear anything" : "Couldn't use the microphone"); };
+    rec.onend = () => { rec = null; mic.setAttribute("aria-pressed", "false"); mic.textContent = "Speak"; haptic("pick"); };
+    try { rec.start(); mic.setAttribute("aria-pressed", "true"); mic.textContent = "Listening… tap to stop"; haptic("tab"); } catch { rec = null; toast("Couldn't use the microphone"); } } }, "Speak") : null;
+  const close = () => { if (rec) { try { rec.abort(); } catch {} } sheet.remove(); document.removeEventListener("keydown", key); if (back && back.isConnected) back.focus(); }, key = e => { if (e.key === "Escape") close(); };
   const send = q => { const text = (q || ta.value).trim(); if (!text) { ta.focus(); return; } window.open("https://claude.ai/new?q=" + encodeURIComponent(context + "\n\nMy question: " + text), "_blank", "noopener"); close(); };
   const sheet = h("div.sheet", { role: "dialog", "aria-modal": "true", "aria-label": "Ask Claude", onclick(e) { if (e.target === sheet) close(); } }, h("div.sheetcard",
-    h("h3", "Ask Claude"), h("p.muted", "Opens Claude with your question and this day's plan. Booking details and names are not included."), ta,
+    h("h3", "Ask Claude"), h("p.muted", "Type or speak your question. It opens Claude with the question and this day's plan; booking details and names are not included. For a spoken back-and-forth, use the voice button inside Claude once it opens."), ta,
     h("div.tools", ["What should I eat near my next stop?", "What's a good backup if it's too cold outside?", "How do I say this politely in Korean: "].map(q => h("button.chip", { type: "button", onclick() { q.endsWith(": ") ? (ta.value = q, ta.focus()) : send(q); } }, q))),
-    h("div.sheetacts", h("button", { type: "button", onclick: close }, "Cancel"), h("button.btn", { type: "button", onclick: () => send() }, "Ask Claude"))));
+    h("div.sheetacts", mic, h("button", { type: "button", onclick: close }, "Cancel"), h("button.btn", { type: "button", onclick: () => send() }, "Ask Claude"))));
   document.body.append(sheet); document.addEventListener("keydown", key); ta.focus(); haptic("pick");
 }
 $("#ask").addEventListener("click", () => { if (D) askClaude(); });
