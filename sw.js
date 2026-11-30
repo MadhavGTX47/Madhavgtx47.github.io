@@ -1,6 +1,6 @@
 // Offline support: the app shell is cached; the encrypted trip file is always
 // fetched fresh when online and falls back to the last saved copy.
-const CACHE = "seoul26-v21";
+const CACHE = "seoul26-v22";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
