@@ -981,11 +981,11 @@ function expandFrom(tab, update) {
   // 3. The tab's icon lifts off the bar, arcs up and lands in the page heading.
   const from = tab.querySelector("svg"), to = page.querySelector(".pgicon");
   if (from && to) {
-    const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), fly = from.cloneNode(true), dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), k = b.width / a.width;
+    const a = from.getBoundingClientRect(), b = (to.querySelector("svg") || to).getBoundingClientRect(), fly = from.cloneNode(true), dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), k = b.width / a.width;
     fly.setAttribute("class", "flyicon"); fly.style.left = a.left + "px"; fly.style.top = a.top + "px"; fly.style.width = a.width + "px"; fly.style.height = a.height + "px";
     document.body.append(fly); to.style.opacity = "0";
-    const land = () => { fly.remove(); to.style.opacity = ""; if (to.isConnected) to.animate([{ scale: 1.45 }, { scale: 1 }], { duration: 380, easing: ease }); };
-    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.5, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 520, easing: ease }).finished.then(land, land);
+    const land = () => { to.style.opacity = ""; fly.remove(); };
+    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.25, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 520, easing: ease }).finished.then(land, land);
   }
 }
 function swap(update) { // a hidden page or a reduced-motion setting gets the new page with no animation
@@ -1007,7 +1007,6 @@ function go(tab, animate = true, keepScroll = false) {
   if (!animate) return update();
   sfx.play("tab", 6, to);
   swap(update);
-  const ic = document.querySelector('.tab[aria-selected="true"] svg'); if (ic && ic.animate && !calmNow()) ic.animate([{ scale: .7 }, { scale: 1.18, offset: .55 }, { scale: 1 }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" });
 }
 function render() {
   $("#title").textContent = D.meta.title; $("#subtitle").textContent = D.meta.subtitle; document.title = D.meta.title;
