@@ -475,7 +475,7 @@ html.saved #lock { visibility:hidden; }
   .daybtn { transition:background .25s var(--ease), color .25s, border-color .25s, scale .3s var(--spring); }
   /* Cards further down the page settle into place as they scroll into view. */
   @supports (animation-timeline: view()) {
-    .tile:nth-child(n+5), li.stop:nth-child(n+6), .fold:nth-of-type(n+7), .bk:nth-of-type(n+4) { animation:reveal linear both; animation-timeline:view(); animation-range:entry 0% entry 40%; }
+    section.view .tile:nth-child(n+5), section.view li.stop:nth-child(n+6), section.view .fold:nth-of-type(n+7), section.view .bk:nth-of-type(n+4) { animation:reveal linear both !important; animation-timeline:view() !important; animation-range:entry 0% entry 40% !important; }
     @keyframes reveal { from { opacity:.2; translate:0 28px; } }
   }
 }
@@ -496,7 +496,7 @@ html.saved #lock { visibility:hidden; }
 
 /* Tab change: the arriving page sits above the disc, and its own entrance stagger is off so it does not move twice */
 .arriving { position:relative; z-index:1; }
-.arriving .rise, .arriving > h2, .arriving .pagehead, .arriving > p.lead { animation-name:none !important; }
+.arrived .rise, .arrived > h2, .arrived .pagehead, .arrived > p.lead, .arrived .count b { animation-name:none !important; }
 
 /* Tab change: see expandFrom() */
 .pagehead { justify-content:flex-start; align-items:center; gap:10px; }
@@ -978,7 +978,7 @@ function expandFrom(tab, update) {
   update();
   const page = main.firstElementChild; if (!page || !page.animate || !tab) return tidy();
   expandFrom.timer = setTimeout(tidy, 1500); // if the screen stops drawing mid-change, finish it anyway
-  page.classList.add("arriving");
+  page.classList.add("arriving", "arrived");
 
   // Beat 1: the disc. It lives in a box that covers only the page area, so the masthead and the menu stay untouched.
   const m = main.getBoundingClientRect(), t = tab.getBoundingClientRect(), top = Math.max(0, m.top), left = Math.max(0, m.left), W = innerWidth - left, H = innerHeight - top;
