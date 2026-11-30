@@ -62,7 +62,7 @@ h1,h2,h3 { font-family:var(--serif); font-weight:600; margin:0; letter-spacing:-
   #bg .moon { animation:moon 22s ease-in-out infinite alternate; }
   @keyframes drift { to { translate:-50% 0; } }
   @keyframes moon { to { translate:-14px 10px; } }
-  body.still #bg * { animation-play-state:paused; }
+  body.still #bg *, body[data-busy] #bg * { animation-play-state:paused; }
 }
 
 /* Lock screen */
@@ -473,11 +473,6 @@ html.saved #lock { visibility:hidden; }
   .fold[open]::details-content { height:auto; }
   .seg button { transition:color .2s, border-color .3s var(--ease); }
   .daybtn { transition:background .25s var(--ease), color .25s, border-color .25s, scale .3s var(--spring); }
-  /* Cards further down the page settle into place as they scroll into view. */
-  @supports (animation-timeline: view()) {
-    section.view .tile:nth-child(n+5), section.view li.stop:nth-child(n+6), section.view .fold:nth-of-type(n+7), section.view .bk:nth-of-type(n+4) { animation:reveal linear both !important; animation-timeline:view() !important; animation-range:entry 0% entry 40% !important; }
-    @keyframes reveal { from { opacity:.2; translate:0 28px; } }
-  }
 }
 
 /* Contrast per sky: brighter grey text over the coloured dawn and dusk skies, darker text and paler hills by day */
@@ -489,24 +484,23 @@ html.saved #lock { visibility:hidden; }
 #keep { accent-color:var(--accent); }
 .hero { background:#15182a; }
 .conv { flex-wrap:wrap; } .conv input { flex:1 1 8em; width:auto; }
-.daypick, .legend { mask-image:linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
 .leaflet-bar, .leaflet-bar a, .leaflet-popup-content-wrapper, .leaflet-popup-tip, .leaflet-tooltip { border-radius:var(--r) !important; background:var(--surface) !important; color:var(--text) !important; box-shadow:none !important; }
 .leaflet-bar a { border-color:var(--line) !important; } .leaflet-popup-content a { color:var(--gold); }
 .leaflet-tooltip::before { display:none; }
 
 /* Tab change: the arriving page sits above the disc, and its own entrance stagger is off so it does not move twice */
 .arriving { position:relative; z-index:1; }
-.arrived .rise, .arrived > h2, .arrived .pagehead, .arrived > p.lead, .arrived .count b { animation-name:none !important; }
+.arrived .rise, .arrived > h2, .arrived .pagehead, .arrived > p.lead, .arrived .count b, .arrived .hero img { animation-name:none !important; }
 
 /* Tab change: see expandFrom() */
 .pagehead { justify-content:flex-start; align-items:center; gap:10px; }
 .pagehead .kotitle { margin-left:auto; }
-.pgicon { display:grid; place-items:center; width:26px; height:26px; color:var(--accent); flex:none; }
+.pgicon { display:grid; place-items:center; width:26px; height:26px; color:var(--tint, var(--accent)); flex:none; }
 .pgicon svg, .flyicon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .pgicon svg { width:24px; height:24px; }
 .discwrap { position:fixed; right:0; bottom:0; overflow:hidden; z-index:0; pointer-events:none; contain:strict; }
 .ghost { pointer-events:none; }
-.disc { position:absolute; border-radius:50%; background:var(--raised); box-shadow:inset 0 0 0 3px var(--accent); will-change:scale; }
+.disc { position:absolute; width:384px; height:384px; will-change:scale; }
 .flyicon { position:fixed; z-index:40; pointer-events:none; color:var(--accent); will-change:translate, scale; }
 </style>
 </head>
@@ -591,7 +585,7 @@ const save = () => store.set(K_STATE, state);
     const n = Math.round(Math.min(56, Math.max(24, W / 22))); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.2, v: 14 + Math.random() * 34, s: Math.random() * 6.28, w: .4 + Math.random() * .9 })); draw(0); };
   const draw = dt => { ctx.clearRect(0, 0, W, H); ctx.fillStyle = flakeColor;
     ctx.beginPath(); for (const f of flakes) { f.y += f.v * dt; f.s += f.w * dt; f.x += Math.sin(f.s) * 12 * dt; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283); } ctx.fill(); };
-  const loop = t => { raf = requestAnimationFrame(loop); const dt = last ? Math.min(.08, (t - last) / 1000) : 0; last = t; draw(dt); };
+  const loop = t => { raf = requestAnimationFrame(loop); if (document.body.dataset.busy) { last = t; return; } if (last && t - last < 15) return; const dt = last ? Math.min(.08, (t - last) / 1000) : 0; last = t; draw(dt); };
   const sync = () => { cancelAnimationFrame(raf); raf = 0; last = 0; if (!document.hidden && !calm.matches && !document.body.classList.contains("still")) raf = requestAnimationFrame(loop); };
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(size, 150); });
   document.addEventListener("visibilitychange", sync); calm.addEventListener("change", sync);
@@ -626,6 +620,7 @@ const sfx = (() => {
   const SOUNDS = {
     tab: n => pluck([2, 3, 4, 5, 4, 3, 5][n || 0] ?? 3, 0, .18),            // each page has its own string
     pick: () => wood(0, .16),
+    land: () => wood(0, .06),                        // the page icon touching down
     done: () => { wood(0, .2); pluck(4, .03, .2); pluck(7, .13, .17); },
     undo: () => pluck(1, 0, .16, false),
     open: () => { gong(0); pluck(2, .05); pluck(4, .2); pluck(5, .35); pluck(7, .5, .2); },
@@ -651,7 +646,7 @@ function h(sel, ...kids) {
   }
   return e;
 }
-const img = (src, alt = "") => src ? h("img", { src, alt, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" }) : null;
+const img = (src, alt = "", w = 500) => src ? h("img", { src: src.replace(/\/\d+px-/, "/" + w + "px-"), alt, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" }) : null; // w: 250, 500 or 960, sizes Wikimedia serves
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
 
 // ---- Crypto: PBKDF2-SHA256 -> AES-256-GCM, same format as tools/encrypt.mjs and the Android app
@@ -764,7 +759,7 @@ function stopRow(day, s, i) {
   const paint = () => { li.classList.toggle("done", !!state.done[id]); li.classList.toggle("now", !state.done[id] && now >= start && now < end); };
   li.append(h("time", { datetime: s.t }, fmt12(s.t).replace(" ", " ")), h("span.dot"),
     h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); sfx.play(state.done[id] ? "done" : "undo", state.done[id] ? 12 : 0); } },
-      img(p && p.img), h("span.body", h("strong", s.name),
+      img(p && p.img, "", 250), h("span.body", h("strong", s.name),
         (s.note || (p && p.note)) && h("span.note", s.note || p.note),
         h("span", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, s.tag && h("span.chip." + s.tag, s.tag), p && h("span.chip", p.area), s.optional && h("span.chip.opt", "optional: " + s.optional))),
       h("span.tick", { "aria-hidden": "true" }, "✓")),
@@ -777,7 +772,7 @@ function vToday() {
   const start = new Date(D.meta.start), end = new Date(D.meta.end), now = new Date(), today = seoulToday();
   const day = D.days.find(d => d.date === today), v = h("section.view");
   const heroImg = D.places[day ? (day.stops.find(s => s.place && D.places[s.place].img) || {}).place : "gyeongbokgung"];
-  const heroPic = img(heroImg && heroImg.img); if (heroPic) { heroPic.loading = "eager"; heroPic.setAttribute("fetchpriority", "high"); }
+  const heroPic = img(heroImg && heroImg.img, "", 960); if (heroPic) { heroPic.loading = "eager"; heroPic.setAttribute("fetchpriority", "high"); }
   const hero = h("div.card.hero.rise", heroPic);
   if (now < start) {
     const cd = h("div.count"), cells = ["days", "hours", "min", "sec"].map(l => { const b = h("b", "00"); cd.append(h("div", b, h("span", l))); return b; });
@@ -887,13 +882,14 @@ const HANGUL = {
 function vCodex() {
   const can = "speechSynthesis" in window;
   const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "ko-KR"; u.rate = .85; speechSynthesis.speak(u); } catch {} };
-  const fold = (title, count, open, body, i) => h("details.card.group.fold.rise", { style: `--i:${Math.min(i, 8)}`, open },
-    h("summary", h("span", title), h("span.chip", String(count))), body);
+  const fold = (title, count, open, make, i) => { const d = h("details.card.group.fold.rise", { style: `--i:${Math.min(i, 8)}`, open }, h("summary", h("span", title), h("span.chip", String(count))));
+    let filled = false; const fill = () => { if (!filled) { filled = true; d.append(...[make()].flat()); } };
+    if (open) fill(); d.addEventListener("toggle", () => { if (d.open) fill(); }); return d; };
   const phrase = ([en, ko, rom, easy]) => h("button.phr", { onclick: () => can && say(ko), "aria-label": `${en}. ${easy || rom}` }, h("span.en", en), h("span.ko", { lang: "ko" }, ko), h("span.easy", easy || rom), easy && h("span.rom", rom), can && h("span.say.chip", "play"));
   const notes = (D.notes || [{ cat: "Good to know", items: D.tips || [] }]);
   const pages = {
     phrases: () => [h("p.lead", can ? "Tap a phrase to hear it. The gold line is how to say it." : "The gold line is how to say it. Or just show the screen."),
-      D.phrases.map((g, i) => fold(g.cat, g.items.length, i === 0, g.items.map(phrase), i))],
+      D.phrases.map((g, i) => fold(g.cat, g.items.length, i === 0, () => g.items.map(phrase), i))],
     hangul: () => [h("p.lead", "The whole alphabet in ten minutes. Each letter has a picture that starts with its sound. Letters stack into blocks, read left to right, top to bottom: ㅅ + ㅓ = 서 (seo), ㅇ + ㅜ + ㄹ = 울 (ul)."),
       Object.entries(HANGUL).map(([title, rows], i) => [h("h3.sect", title), h("div.hangul.rise", { style: `--i:${i}` }, rows.map(([ch, sound, pic, hook, ex]) =>
         h("button.letter" + (ch.length > 1 ? ".word" : ""), { onclick: () => can && say(ex), "aria-label": `${ch}, sounds like ${sound}. ${hook}` }, h("span.ch", { lang: "ko" }, ch), h("span.pic", { "aria-hidden": "true" }, pic), h("span.snd", sound), h("span.hook", hook))))])],
@@ -901,7 +897,7 @@ function vCodex() {
       let timer; ta.addEventListener("input", () => { store.set("seoul26.notes", ta.value); saved.textContent = "Saving…"; clearTimeout(timer); timer = setTimeout(() => { saved.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }, 400); });
       return [h("p.lead", "Your own scratchpad."), ta, h("div.acts", h("button", { type: "button", onclick() { navigator.clipboard && navigator.clipboard.writeText(ta.value).then(() => toast("Copied"), () => toast("Couldn't copy")); } }, "Copy all"), saved)]; },
     notes: () => [h("p.lead", "What to know before and during the trip."),
-      notes.map((g, i) => fold(g.cat, g.items.length, i === 0, h("ul.tips", g.items.map(t => h("li", t))), i))],
+      notes.map((g, i) => fold(g.cat, g.items.length, i === 0, () => h("ul.tips", g.items.map(t => h("li", t))), i))],
   };
   const results = q => { const has = t => t && t.toLowerCase().includes(q);
     const ph = D.phrases.flatMap(g => g.items).filter(it => it.some(has)), nt = notes.flatMap(g => g.items.filter(has).map(t => [g.cat, t]));
@@ -953,6 +949,8 @@ function vMap() {
   }).catch(() => box.replaceChildren(h("p.muted", { style: "padding:16px" }, "The map needs a connection.")));
   return v;
 }
+const TINT = { today: "#e5412d", days: "#e6b450", map: "#45b596", food: "#ef8a3c", shop: "#6aa6ff", book: "#b48cf2", phrases: "#e06aa0" };
+const scrollPos = {}; // where each tab was left, for this visit
 const KO = { today: "여정", days: "일지", map: "지도", food: "맛", shop: "쇼핑", book: "서류", phrases: "말" };
 const VIEWS = { today: vToday, days: vDays, map: vMap, food: vFood, shop: vShop, book: vBook, phrases: vCodex };
 
@@ -964,40 +962,54 @@ const slideIn = (el, dir = "forward", from) => { if (el && el.animate && !calmNo
 //   at the tap    cheap work only: park the old page where it is, return to the top, start the disc and the flying icon
 //   two frames on build the new page (the slow part) while those animations are already running off the main thread
 //   then          the new page's blocks rise in reading order; the disc finishes, the old page is dropped, the disc melts
-function expandFrom(tab, update) {
+let discEl = null, discKey = "";
+function discFor(tint) {
+  if (!discEl) { discEl = document.createElement("canvas"); discEl.width = discEl.height = 384; discEl.className = "disc"; }
+  discEl.getAnimations().forEach(x => x.cancel());
+  const key = tint + "|" + document.documentElement.className;
+  if (key !== discKey) { discKey = key; const c = discEl.getContext("2d"), cs = getComputedStyle(document.documentElement), ink = /^var/.test(tint) ? cs.getPropertyValue("--accent").trim() : tint;
+    c.clearRect(0, 0, 384, 384); c.beginPath(); c.arc(192, 192, 191, 0, 6.2832); c.fillStyle = cs.getPropertyValue("--raised").trim() || "#191d38"; c.fill();
+    c.globalAlpha = .1; c.fillStyle = ink; c.fill(); c.globalAlpha = 1; c.lineWidth = 1.4; c.strokeStyle = ink; c.beginPath(); c.arc(192, 192, 190.3, 0, 6.2832); c.stroke(); }
+  return discEl;
+}
+function expandFrom(tab, update, info = {}) {
   const main = $("#main"), old = main.firstElementChild, std = "cubic-bezier(.4,0,.2,1)", out = "cubic-bezier(.2,.8,.2,1)", run = expandFrom.run = (expandFrom.run || 0) + 1, t0 = performance.now();
-  const tidy = () => { clearTimeout(expandFrom.timer); document.querySelectorAll(".flyicon, .discwrap").forEach(g => g.remove()); main.style.minHeight = ""; const pg = main.firstElementChild;
+  const tint = info.tint || "var(--accent)";
+  const tidy = () => { clearTimeout(expandFrom.timer); delete document.body.dataset.busy; document.querySelectorAll(".flyicon, .discwrap").forEach(g => g.remove()); main.style.minHeight = ""; const pg = main.firstElementChild;
     if (pg) { pg.classList.remove("arriving"); pg.getAnimations({ subtree: true }).forEach(x => x.finish()); const ic = pg.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } };
   tidy(); // also ends a change that was still running
   if (!tab || !main.animate) return update();
   expandFrom.timer = setTimeout(tidy, 1600); // if the screen stops drawing mid-change, finish it anyway
+  document.body.dataset.busy = "1"; // pauses the snow
 
   // Measure the old page while it is still in place: where it sits on screen, and where its heading icon sits inside the page area.
   const m0 = main.getBoundingClientRect(), y0 = scrollY, r = old && old.getBoundingClientRect(), c0 = old && old.firstElementChild && old.firstElementChild.getBoundingClientRect(), oi = old && old.querySelector(".pgicon svg"), i0 = oi && oi.getBoundingClientRect();
-  // Return to the top with the page area held open, so nothing below it jumps up.
-  main.style.minHeight = "100vh"; if (old) old.remove(); scrollTo({ top: 0, left: 0, behavior: "instant" });
+  // Go to where this tab was left (the top for a first visit, or when its own tab is tapped again), with the page area held open so nothing jumps.
+  if (info.from) scrollPos[info.from] = y0;
+  const target = info.to && info.to !== info.from ? scrollPos[info.to] || 0 : 0;
+  main.style.minHeight = target + innerHeight + "px"; if (old) old.remove(); scrollTo({ top: target, left: 0, behavior: "instant" });
   const m = main.getBoundingClientRect(), t = tab.getBoundingClientRect(), top = Math.max(0, m.top), left = Math.max(0, m.left), W = innerWidth - left, H = innerHeight - top;
-  if (y0 > 0) $(".hud").animate([{ translate: "0 " + -Math.min(y0, m.top) + "px" }, { translate: "0 0" }], { duration: 300, easing: out }); // the banner slides back instead of popping in
+  if (y0 > 0 && !target) $(".hud").animate([{ translate: "0 " + -Math.min(y0, m.top) + "px" }, { translate: "0 0" }], { duration: 300, easing: out }); // the banner slides back instead of popping in
 
   // The disc and the old page share one box that covers only the page area, so neither can spill over the banner or the menu.
   const ox = t.left + t.width / 2 - left, oy = t.top + t.height / 2 - top, R = Math.max(Math.hypot(ox, oy), Math.hypot(W - ox, oy), Math.hypot(ox, H - oy), Math.hypot(W - ox, H - oy)) + 8;
-  const disc = h("div.disc"), wrap = h("div.discwrap", { "aria-hidden": "true" });
+  const disc = discFor(tint), wrap = h("div.discwrap", { "aria-hidden": "true" });
   wrap.style.top = top + "px"; wrap.style.left = left + "px";
-  if (old) { old.classList.add("ghost"); old.style.cssText = "position:absolute;top:" + (r.top - top) + "px;left:" + (r.left - left) + "px;width:" + r.width + "px;margin:0"; old.querySelectorAll("[id]").forEach(el => el.removeAttribute("id")); const gone = old.querySelector(".pgicon"); if (gone) gone.style.visibility = "hidden"; wrap.append(old); }
-  disc.style.left = ox - R + "px"; disc.style.top = oy - R + "px"; disc.style.width = disc.style.height = 2 * R + "px";
+  if (old) { old.classList.add("ghost"); old.style.cssText = "position:absolute;top:" + (r.top - top) + "px;left:" + (r.left - left) + "px;width:" + r.width + "px;margin:0"; old.querySelectorAll("[id]").forEach(el => el.removeAttribute("id")); const gone = old.querySelector(".pgicon"); if (gone) gone.style.visibility = "hidden"; wrap.append(old); old.getAnimations({ subtree: true }).forEach(x => x.pause()); }
+  disc.style.left = ox - 192 + "px"; disc.style.top = oy - 192 + "px";
   wrap.append(disc); document.body.append(wrap);
   if (old && c0) { const c1 = old.firstElementChild.getBoundingClientRect(); old.style.top = parseFloat(old.style.top) + (c0.top - c1.top) + "px"; old.style.left = parseFloat(old.style.left) + (c0.left - c1.left) + "px"; }
   const settle = () => { if (run !== expandFrom.run) return; if (old) old.remove();
     wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 40, easing: "linear", fill: "forwards" }).finished.then(() => { if (run === expandFrom.run) tidy(); }, () => {}); };
-  disc.animate([{ scale: 22 / R }, { scale: 1 }], { duration: 420, easing: std, fill: "forwards" }).finished.then(settle, () => {});
+  disc.animate([{ scale: 22 / 192 }, { scale: R / 192 }], { duration: 420, easing: std, fill: "forwards" }).finished.then(settle, () => {});
 
   // The tab's icon flies to where the heading icon will be. Every page lays its heading out the same way, so the old page's icon gives the exact spot.
   const from = tab.querySelector("svg");
   if (from && i0) {
     const f = from.getBoundingClientRect(), gx = i0.left - m0.left + m.left + i0.width / 2, gy = i0.top - m0.top + m.top + i0.height / 2, dx = gx - (f.left + f.width / 2), dy = gy - (f.top + f.height / 2), k = i0.width / f.width, fly = from.cloneNode(true);
     fly.setAttribute("class", "flyicon"); fly.style.left = f.left + "px"; fly.style.top = f.top + "px"; fly.style.width = f.width + "px"; fly.style.height = f.height + "px";
-    document.body.append(fly);
-    const land = () => { const ic = main.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; fly.remove(); };
+    fly.style.color = tint; document.body.append(fly);
+    const land = () => { const ic = main.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; if (fly.isConnected && run === expandFrom.run) { sfx.play("land"); if (navigator.vibrate) navigator.vibrate(5); } fly.remove(); };
     fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.2, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 460, easing: std, fill: "forwards" }).finished.then(land, land);
   }
 
@@ -1007,18 +1019,18 @@ function expandFrom(tab, update) {
     if (built || run !== expandFrom.run) return; built = true;
     update(false);
     const page = main.firstElementChild; if (!page) return;
-    page.classList.add("arriving", "arrived");
+    page.classList.add("arriving", "arrived"); page.style.setProperty("--tint", tint);
     const ic = page.querySelector(".pgicon"); if (ic && document.querySelector(".flyicon")) ic.style.opacity = "0";
-    const blocks = (el, depth) => depth < 3 && !el.classList.contains("rise") && el.children.length > 1 && el.querySelector(".rise") ? [...el.children].flatMap(c => blocks(c, depth + 1)) : [el];
-    const parts = [...page.children].flatMap(el => blocks(el, 0)).filter(el => { const q = el.getBoundingClientRect(); return q.height > 0 && q.top < innerHeight; }).slice(0, 12);
+    const parts = [...page.children].flatMap(el => el.tagName === "DIV" && !el.className && el.children.length ? [...el.children] : [el]) // an unnamed wrapper hands over to its children
+      .filter(el => { const q = el.getBoundingClientRect(); return q.height > 0 && q.top < innerHeight && q.bottom > 0; }).slice(0, 8);
     const wait = Math.max(0, 200 - (performance.now() - t0));
-    parts.forEach((el, i) => el.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 0" }], { duration: 320, delay: wait + i * 30, easing: out, fill: "backwards" }));
+    parts.forEach((el, i) => el.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 0" }], { duration: 300, delay: wait + i * 34, easing: out, fill: "backwards" }));
   };
   requestAnimationFrame(() => requestAnimationFrame(build)); setTimeout(build, 90);
 }
-function swap(update) { // a hidden page or a reduced-motion setting gets the new page with no animation
+function swap(update, info) { // a hidden page or a reduced-motion setting gets the new page with no animation
   if (calmNow()) return update();
-  expandFrom(document.querySelector('.tab[aria-selected="true"]'), update);
+  expandFrom(document.querySelector('.tab[aria-selected="true"]'), update, info);
 }
 function moveGlide() {
   const t = $(`.tab[aria-selected="true"]`), g = $("#glide"); if (!t) return;
@@ -1034,18 +1046,24 @@ function go(tab, animate = true, keepScroll = false) {
     $("#main").replaceChildren(v); if (toTop && !keepScroll) scrollTo({ top: 0, left: 0, behavior: "instant" }); };
   if (!animate) return update();
   sfx.play("tab", 6, to);
-  swap(update);
+  swap(update, { from: TABS[from] && TABS[from][0], to: tab, tint: TINT[tab] });
 }
 function render() {
   $("#title").textContent = D.meta.title; $("#subtitle").textContent = D.meta.subtitle; document.title = D.meta.title;
   $("#updated").textContent = "Updated " + new Date(D.meta.updated).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const tabs = $("#tabs");
   if (!tabs.querySelector(".tab")) {
-    TABS.forEach(([id, label]) => tabs.append(h("button.tab", { role: "tab", "data-tab": id, "aria-label": label, onclick: () => go(id) }, icon(id), h("span.lbl", label))));
+    TABS.forEach(([id, label]) => tabs.append(h("button.tab", { role: "tab", "data-tab": id, "aria-label": label,
+      onpointerdown(e) { if (e.button !== 0 || !e.isPrimary) return; const b = e.currentTarget; b.dataset.pd = "1"; setTimeout(() => delete b.dataset.pd, 700); go(id); }, // start as the finger lands
+      onclick(e) { const b = e.currentTarget; if (b.dataset.pd) { delete b.dataset.pd; return; } go(id); } }, icon(id), h("span.lbl", label))));
     tabs.addEventListener("keydown", e => { if (e.repeat) return; const i = TABS.findIndex(t => t[0] === state.tab), k = e.key, n = k === "ArrowRight" || k === "ArrowDown" ? i + 1 : k === "ArrowLeft" || k === "ArrowUp" ? i - 1 : k === "Home" ? 0 : k === "End" ? TABS.length - 1 : -1; if (n >= 0 && n < TABS.length && n !== i) { e.preventDefault(); go(TABS[n][0]); tabs.querySelector(`[data-tab="${TABS[n][0]}"]`).focus(); } });
     new ResizeObserver(moveGlide).observe(tabs);
     // Folding or unfolding changes the layout; re-place the highlight when that happens.
     for (const q of ["(min-width:700px)", "(horizontal-viewport-segments: 2)"]) matchMedia(q).addEventListener("change", () => requestAnimationFrame(moveGlide));
+    let swipe = null; const pageEl = $("#main");
+    pageEl.addEventListener("touchstart", e => { const t = e.touches[0]; swipe = e.touches.length === 1 && !e.target.closest(".daypick, .legend, .seg, .tools, #map, input, textarea") ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null; }, { passive: true });
+    pageEl.addEventListener("touchend", e => { if (!swipe || !D) return; const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, quick = e.timeStamp - swipe.at < 600; swipe = null;
+      if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return; const i = TABS.findIndex(x => x[0] === state.tab), n = dx < 0 ? i + 1 : i - 1; if (n >= 0 && n < TABS.length) go(TABS[n][0]); }, { passive: true });
     document.addEventListener("keydown", e => { if (!D || driverCard || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(), i = TABS.findIndex(t => t[0] === state.tab);
       if (k === "q" && i > 0) go(TABS[i - 1][0]); else if (k === "e" && i < TABS.length - 1) go(TABS[i + 1][0]); });
     const clock = () => { const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", weekday: "short" }).format(new Date()); $("#clock").replaceChildren(h("small", "SEOUL"), t); };
