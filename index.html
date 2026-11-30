@@ -443,7 +443,9 @@ footer { font-family:var(--mono); font-size:11px; }
 #lock { background-color:var(--bg); transition:translate .5s cubic-bezier(.7,0,.2,1), visibility 0s; }
 #lock.open { transition:translate .5s cubic-bezier(.7,0,.2,1), visibility 0s .5s; }
 @media (prefers-reduced-motion: reduce) { #lock, #lock .lockcard { transition:none !important; } }
-html.saved #lock { visibility:hidden; }
+html.saved .lockcard > :not(.seal):not(h1) { display:none; }
+html.saved .seal { animation:breathe 1.1s ease-in-out infinite alternate; }
+@keyframes breathe { to { scale:1.06; opacity:.8; } }
 #lock.open { opacity:1; translate:0 -102%; }
 #lock.open .lockcard { scale:1; opacity:0; translate:0 -30px; transition:opacity .3s, translate .5s var(--ease); }
 :root { interpolate-size:allow-keywords; }
@@ -499,7 +501,8 @@ html.saved #lock { visibility:hidden; }
 .pgicon svg, .flyicon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .pgicon svg { width:24px; height:24px; }
 .discwrap { position:fixed; right:0; bottom:0; overflow:hidden; z-index:0; pointer-events:none; contain:strict; }
-.ghost { pointer-events:none; }
+.ghost { pointer-events:none; isolation:isolate; z-index:0; }
+.disc { z-index:1; }
 .disc { position:absolute; width:384px; height:384px; will-change:scale; }
 .flyicon { position:fixed; z-index:40; pointer-events:none; color:var(--accent); will-change:translate, scale; }
 
@@ -533,6 +536,66 @@ main { display:flow-root; }
   .barsub .sub { display:inline; }
   main { padding-top:14px; }
 }
+
+/* ---- Next-stop strip, photo viewer, own photos, map list, shop helpers */
+#nextbar { display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid var(--line); min-width:0; }
+#nextbar[hidden] { display:none; }
+#nextbar .nb-main { flex:1; min-width:0; text-align:left; display:grid; }
+#nextbar small { font:500 10px/1.5 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--gold); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#nextbar b { font:600 15px/1.25 var(--serif); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#nextbar a { flex:none; font:600 11px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; text-decoration:none; color:var(--text); padding:10px 12px; border:1px solid var(--line); border-radius:var(--r); }
+@media (min-width:700px) { #nextbar { flex-direction:column; align-items:stretch; border:1px solid var(--line); border-radius:var(--r); margin:0 0 12px; background:var(--surface); } #nextbar a { text-align:center; } }
+@media (max-width:699px) { body.has-next footer { padding-bottom:calc(148px + env(safe-area-inset-bottom)); } body.has-next #toast { bottom:calc(144px + env(safe-area-inset-bottom)); } }
+img { background:var(--raised); }
+@media (prefers-reduced-motion: no-preference) { img:not(.ok) { animation:waiting 1s ease-in-out infinite alternate; } img.ok { animation:shown .3s var(--ease); } }
+@keyframes waiting { to { background-color:color-mix(in srgb, var(--raised) 78%, var(--text)); } }
+@keyframes shown { from { opacity:.3; } }
+img.bad { visibility:hidden; }
+.pic { display:block; position:relative; width:100%; padding:0; }
+.pic .count { position:absolute; right:8px; bottom:8px; font:600 10px/1 var(--mono); letter-spacing:.05em; text-transform:uppercase; color:#fff; background:rgba(8,9,18,.72); padding:5px 7px; border-radius:var(--r); }
+.gal { position:fixed; inset:0; z-index:35; display:flex; flex-direction:column; background:#05060d; color:#f3f1ec; animation:driverin .25s var(--ease) both; padding-bottom:env(safe-area-inset-bottom); }
+.galbar { display:flex; align-items:center; gap:12px; padding:max(10px, env(safe-area-inset-top)) 14px 10px; }
+.galbar strong { flex:1; min-width:0; font:600 17px/1.2 var(--serif); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.galcount { font:500 12px/1 var(--mono); opacity:.8; }
+.galbar button:not(.btn) { color:inherit; text-decoration:underline; font-size:13px; }
+.gal .strip { flex:1; min-height:0; display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior:contain; scrollbar-width:none; }
+.gal figure { flex:none; width:100%; height:100%; margin:0; scroll-snap-align:center; display:grid; place-items:center; }
+.gal figure img { max-width:100%; max-height:100%; object-fit:contain; background:none; animation:none; }
+.galcap { margin:0; padding:10px 14px 14px; font-size:13px; opacity:.8; min-height:1.5em; text-align:center; }
+.addphoto { display:inline-block; cursor:pointer; margin:0 0 12px; }
+.shelf { display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:6px; }
+.shelf .pic img { width:100%; aspect-ratio:1; object-fit:cover; display:block; border-radius:var(--r); }
+.mapwrap { display:grid; gap:14px; }
+@media (min-width:980px) { .mapwrap { grid-template-columns:minmax(0, 1.5fr) minmax(220px, 1fr); align-items:start; } .maplist { max-height:min(68dvh, 560px); overflow-y:auto; } }
+.maplist .sect { font-size:16px; margin:14px 0 6px; } .maplist .sect:first-child { margin-top:0; }
+.maprow { display:grid; grid-template-columns:10px 62px 1fr; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 4px; border-top:1px solid var(--line); font-size:14px; }
+.maprow i { width:10px; height:10px; } .maprow time { font:500 11px/1 var(--mono); color:var(--muted); }
+.maprow:active { background:color-mix(in srgb, var(--text) 6%, transparent); }
+.tools2 { margin-bottom:14px; } .pad { padding:0 16px 14px; }
+.sizes { width:100%; border-collapse:collapse; font:500 12px/1.4 var(--mono); margin:8px 0; }
+.sizes th, .sizes td { border:1px solid var(--line); padding:7px 4px; text-align:center; } .sizes th:first-child, .sizes td:first-child { text-align:left; padding-left:8px; color:var(--muted); font-weight:500; }
+.taxout { margin:10px 0 6px; font-size:14px; }
+.pad .conv { border-top:0; padding-top:0; margin-top:4px; } .pad .conv input { width:100%; }
+.sos .item { text-decoration:none; color:inherit; align-items:center; } .sos .due { font:600 13px/1 var(--mono); }
+
+/* ---- Pressed states: everything you can tap gives a little under the finger */
+.daybtn, .maprow, .letter, .phr, .item, .stopcard, .legend button, .seg button, .chip, .btn, .iconbtn, .acts a, .acts button, #nextbar .nb-main, .pic { transition:scale .14s var(--ease), background .2s, color .2s, border-color .2s, opacity .3s; }
+.daybtn:active, .maprow:active, .letter:active, .phr:active, .item:active, .stopcard:active, .legend button:active, .pic:active, #nextbar .nb-main:active { scale:.975; }
+.btn:active, .iconbtn:active, .chip:active, .seg button:active, .acts a:active, .acts button:active { scale:.94; }
+.sealmark { position:fixed; left:50%; top:42%; z-index:45; translate:-50% -50%; display:grid; justify-items:center; gap:8px; pointer-events:none; }
+.sealmark b { display:grid; place-items:center; width:132px; height:132px; background:var(--accent); color:#fff; font:700 84px/1 system-ui, sans-serif; border-radius:6px; outline:3px solid var(--accent); outline-offset:5px; }
+.sealmark span { font:600 16px/1.2 var(--serif); background:var(--surface); border:1px solid var(--line); padding:6px 12px; border-radius:var(--r); }
+#map { height:clamp(320px, calc(100dvh - 310px), 720px); }
+.maprow i { width:20px; height:20px; display:grid; place-items:center; font:700 10px/1 var(--mono); font-style:normal; color:#10121f; border-radius:2px; }
+.maprow { grid-template-columns:20px 62px 1fr; }
+.sheet { position:fixed; inset:0; z-index:34; background:rgba(5,6,13,.6); display:grid; align-items:end; animation:fadein .2s both; }
+.sheetcard { background:var(--surface); border-top:1px solid var(--line); padding:18px 16px calc(18px + env(safe-area-inset-bottom)); display:grid; gap:12px; max-width:640px; width:100%; margin:0 auto; animation:sheetup .3s var(--ease) both; }
+.sheetcard h3 { font-size:22px; } .sheetcard p { margin:0; font-size:13px; } .sheetcard .mine { min-height:96px; }
+.sheetcard .tools { margin:0; } .sheetcard .chip { text-transform:none; font:500 12px/1.3 system-ui, sans-serif; letter-spacing:0; text-align:left; color:var(--text); padding:8px 10px; }
+.sheetacts { display:flex; justify-content:flex-end; align-items:center; gap:16px; }
+@keyframes sheetup { from { translate:0 40px; opacity:0; } }
+@media (min-width:700px) { .sheet { align-items:center; } .sheetcard { border:1px solid var(--line); border-radius:var(--r); } }
+@media (prefers-reduced-motion: reduce) { .sheet, .sheetcard, .gal { animation:none; } }
 </style>
 </head>
 <body>
@@ -563,6 +626,9 @@ main { display:flow-root; }
       <div class="barsub"><span id="xplabel"></span><span class="sub" id="subtitle"></span></div>
     </div>
     <div class="clock" id="clock" aria-label="Time in Seoul"></div>
+    <button class="iconbtn" id="ask" aria-label="Ask Claude">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>
+    </button>
     <button class="iconbtn" id="refresh" aria-label="Check for updates">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
     </button>
@@ -570,12 +636,13 @@ main { display:flow-root; }
   </header>
   <div class="shell">
     <nav class="tabs" aria-label="Menu">
+      <div id="nextbar" hidden></div>
       <div class="tabscroll" role="tablist" id="tabs" aria-controls="main"><span class="glide" id="glide" aria-hidden="true"></span></div>
       <div class="keys" aria-hidden="true"><kbd>Q</kbd> previous <kbd>E</kbd> next</div>
     </nav>
     <div id="scroll">
     <main class="wrap" id="main" role="tabpanel" aria-label="Current page"></main>
-  <footer><span id="updated"></span> · <button type="button" id="sound">Sound on</button> · <button type="button" id="haptic">Vibration: normal</button> · <button type="button" id="motion">Pause background</button> · <a href="#" id="lockagain">Lock</a> · <a href="mexicocity.html">Mexico City</a> · <a href="hawaii.html">Oahu</a></footer>
+  <footer><span id="updated"></span> · <button type="button" id="sound">Sound on</button> · <button type="button" id="haptic">Vibration: light</button> · <button type="button" id="motion">Pause background</button> · <button type="button" id="sos">Emergency</button> · <a href="#" id="lockagain">Lock</a> · <a href="mexicocity.html">Mexico City</a> · <a href="hawaii.html">Oahu</a></footer>
     </div>
   </div>
 </div>
@@ -627,8 +694,8 @@ const save = () => store.set(K_STATE, state);
 })();
 
 // ---- Interface sounds, synthesised to suggest Korean instruments. Nothing plays until the first tap, and "Sound off" silences it.
-const HAPTIC = { tab: 12, pick: 8, land: 8, done: [14, 45, 22], undo: 16, open: [18, 50, 18, 50, 34], error: [45, 60, 45] }; // milliseconds; in a list the odd places are pauses
-let hapticLevel = store.get("seoul26.haptic", 1); // 0 off, .6 light, 1 normal, 1.7 strong
+const HAPTIC = { tab: 12, pick: 8, land: 8, sealed: [16, 70, 16, 70, 30], done: [14, 45, 22], undo: 16, open: [18, 50, 18, 50, 34], error: [45, 60, 45] }; // milliseconds; in a list the odd places are pauses
+let hapticLevel = store.get("seoul26.haptic", .6); // 0 off, .6 light, 1 normal, 1.7 strong
 const haptic = name => { const p = HAPTIC[name]; if (!p || !hapticLevel || !navigator.vibrate) return; try { navigator.vibrate([].concat(p).map((ms, i) => i % 2 ? ms : Math.max(5, Math.round(ms * hapticLevel)))); } catch {} };
 const sfx = (() => {
   let ctx = null, out = null, on = store.get("seoul26.sound", true);
@@ -654,8 +721,9 @@ const sfx = (() => {
   const gong = (at = 0) => { for (const [f, v] of [[196, .1], [293, .05], [407, .03]]) tone(f, f * .985, at, 1.5, v); }; // a small jing
   const SOUNDS = {
     tab: n => pluck([2, 3, 4, 5, 4, 3, 5][n || 0] ?? 3, 0, .18),            // each page has its own string
-    pick: () => wood(0, .16),
-    land: () => wood(0, .06),                        // the page icon touching down
+    pick: () => {},                                  // small taps: vibration only
+    land: () => {},                                  // the page icon touching down: vibration only
+    sealed: () => { gong(0); pluck(2, .04); pluck(4, .14); pluck(7, .26, .2); }, // the last stop of a day
     done: () => { wood(0, .2); pluck(4, .03, .2); pluck(7, .13, .17); },
     undo: () => pluck(1, 0, .16, false),
     open: () => { gong(0); pluck(2, .05); pluck(4, .2); pluck(5, .35); pluck(7, .5, .2); },
@@ -681,7 +749,42 @@ function h(sel, ...kids) {
   }
   return e;
 }
-const img = (src, alt = "", w = 500) => src ? h("img", { src: src.replace(/\/\d+px-/, "/" + w + "px-"), alt, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer" }) : null; // w: 250, 500 or 960, sizes Wikimedia serves
+const sized = (src, w) => src.replace(/\/\d+px-/, "/" + w + "px-"); // w: 250, 500 or 960, sizes Wikimedia serves
+const img = (src, alt = "", w = 500) => src ? h("img", { src: sized(src, w), alt, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", onload(e) { e.currentTarget.classList.add("ok"); }, onerror(e) { e.currentTarget.classList.add("ok", "bad"); } }) : null;
+const photosOf = x => [x.img && { src: x.img }, ...(x.imgs || []).map(i => ({ src: i.url || i, caption: i.caption, credit: i.credit }))].filter(Boolean);
+// Full-screen photo viewer: swipe sideways through the set.
+function openGallery(items, start = 0, title = "", extra) {
+  if (!items.length) return; const back = document.activeElement, count = h("span.galcount", ""), cap = h("p.galcap", "");
+  const strip = h("div.strip", items.map(it => h("figure", h("img", { src: it.blob ? it.src : sized(it.src, 960), alt: it.caption || title, decoding: "async", referrerpolicy: "no-referrer" }))));
+  const close = () => { g.remove(); document.removeEventListener("keydown", key); if (back && back.isConnected) back.focus(); };
+  const key = e => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") strip.scrollBy({ left: strip.clientWidth, behavior: "smooth" }); if (e.key === "ArrowLeft") strip.scrollBy({ left: -strip.clientWidth, behavior: "smooth" }); };
+  const at = () => Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth));
+  const label = () => { const i = Math.min(items.length - 1, at()), it = items[i]; count.textContent = (i + 1) + " / " + items.length; cap.textContent = [it.caption, it.credit].filter(Boolean).join(" · "); };
+  const g = h("div.gal", { role: "dialog", "aria-modal": "true", "aria-label": title || "Photos" },
+    h("div.galbar", h("strong", title), count, extra && h("button", { type: "button", onclick: () => extra.run(items[at()], close) }, extra.label), h("button.btn", { type: "button", onclick: close }, "Close")), strip, cap);
+  document.body.append(g); strip.scrollTo({ left: start * strip.clientWidth, behavior: "instant" }); label();
+  let q = false; strip.addEventListener("scroll", () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; label(); }); }, { passive: true });
+  document.addEventListener("keydown", key); g.querySelector(".btn").focus(); haptic("pick");
+}
+// The traveller's own photos live in the browser's database on this device (they are too big for ordinary storage).
+const photoDB = { open() { return this.p ||= new Promise((res, rej) => { const r = indexedDB.open("seoul26", 1); r.onupgradeneeded = () => r.result.createObjectStore("photos", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async run(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("photos", mode), q = fn(t.objectStore("photos")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); },
+  all() { return this.run("readonly", st => st.getAll()); }, put(x) { return this.run("readwrite", st => st.put(x)); }, del(id) { return this.run("readwrite", st => st.delete(id)); } };
+async function shrink(file) { // phone photos are several megabytes; keep a 1400-pixel copy
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(res => c.toBlob(res, "image/jpeg", .82));
+}
+function photoShelf() {
+  const grid = h("div.shelf"), pick = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true }), box = h("div.photos", h("h3.sect", "My photos"), h("label.btn.addphoto", "Add a photo", pick), grid);
+  let urls = [];
+  const draw = async () => { let list = []; try { list = (await photoDB.all()).sort((a, b) => b.id - a.id); } catch { grid.replaceChildren(h("p.muted", "Photos can't be saved in this browser.")); return; }
+    urls.forEach(u => URL.revokeObjectURL(u)); urls = list.map(p => URL.createObjectURL(p.blob));
+    const items = list.map((p, i) => ({ src: urls[i], blob: true, id: p.id, caption: new Date(p.id).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }));
+    grid.replaceChildren(...(items.length ? items.map((it, i) => h("button.pic", { type: "button", "aria-label": "Photo from " + it.caption, onclick: () => openGallery(items, i, "My photos", { label: "Delete", run: async (cur, close) => { await photoDB.del(cur.id); close(); toast("Photo deleted"); draw(); } }) }, h("img", { src: it.src, alt: "", class: "ok" }))) : [h("p.muted", "Nothing yet. Snap a menu, a shop front or a receipt.")])); };
+  pick.addEventListener("change", async () => { let n = 0; for (const f of pick.files) { try { await photoDB.put({ id: Date.now() + n, blob: await shrink(f) }); n++; } catch {} } pick.value = ""; toast(n ? (n === 1 ? "Photo saved" : n + " photos saved") : "Couldn't save that photo"); if (n) sfx.play("done"); draw(); });
+  draw(); return box;
+}
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
 
 // ---- Crypto: PBKDF2-SHA256 -> AES-256-GCM, same format as tools/encrypt.mjs and the Android app
@@ -744,6 +847,15 @@ const stopKey = (d, st) => d.date + "|" + (st.id || st.t + "|" + st.name);
 function carryOver() { let moved = false; // ticks saved under the old time-and-name key move to the permanent id
   for (const d of D.days) for (const st of d.stops) { const old = d.date + "|" + st.t + "|" + st.name, key = stopKey(d, st); if (key !== old && old in state.done) { if (!state.done[key]) state.done[key] = state.done[old]; delete state.done[old]; moved = true; } }
   if (moved) save(); }
+function nextBar() {
+  const bar = $("#nextbar"); if (!D) { bar.hidden = true; document.body.classList.remove("has-next"); return; }
+  const now = window.__now ? new Date(window.__now).getTime() : Date.now(); let hit = null; // __now lets the strip be tested before the trip
+  if (now >= new Date(D.meta.start).getTime() - 864e5 && now <= new Date(D.meta.end).getTime()) for (const day of D.days) { for (const st of day.stops) { const t = at(day.date, st.t).getTime(); if (t > now) { hit = { day, st, t }; break; } } if (hit) break; }
+  bar.hidden = !hit; document.body.classList.toggle("has-next", !!hit); if (!hit) return;
+  const mins = Math.max(1, Math.round((hit.t - now) / 6e4)), when = mins >= 1440 ? Math.floor(mins / 1440) + " d" : mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60) + " min" : mins + " min", p = hit.st.place && D.places[hit.st.place];
+  bar.replaceChildren(h("button.nb-main", { type: "button", onclick() { state.day = hit.day.date; save(); go("days"); } }, h("small", "Next · " + fmt12(hit.st.t) + " · in " + when), h("b", hit.st.name)),
+    p && h("a", { href: naver(p), target: "_blank", rel: "noopener", "aria-label": "Directions to " + p.name }, "Go"));
+}
 function progress() {
   let total = 0, done = 0;
   for (const d of D.days) for (const st of d.stops) { total++; if (state.done[stopKey(d, st)]) done++; }
@@ -787,18 +899,24 @@ function calendarFile() {
   const url = URL.createObjectURL(new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" })), a = h("a", { href: url, download: "seoul-2026.ics" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); toast("Calendar file saved. Open it to add the events.");
 }
+// The one celebration in the app: a seal pressed on screen when the last stop of a day is ticked.
+function sealDay(day) {
+  toast("Day complete: " + day.title); if (calmNow()) return;
+  const m = h("div.sealmark", { "aria-hidden": "true" }, h("b", "完"), h("span", day.title)); document.body.append(m);
+  m.animate([{ opacity: 0, scale: 2.2, rotate: "-14deg" }, { opacity: 1, scale: .94, rotate: "-6deg", offset: .22 }, { opacity: 1, scale: 1, rotate: "-6deg", offset: .3 }, { opacity: 1, scale: 1, rotate: "-6deg", offset: .8 }, { opacity: 0, scale: 1.04, rotate: "-6deg" }], { duration: 1500, easing: "cubic-bezier(.2,.8,.2,1)" }).finished.then(() => m.remove(), () => m.remove());
+}
 function stopRow(day, s, i) {
   const id = stopKey(day, s), p = s.place && D.places[s.place];
   const now = Date.now(), start = at(day.date, s.t).getTime(), next = day.stops[i + 1], end = next ? at(day.date, next.t).getTime() : start + 36e5;
   const li = h("li.stop.rise", { style: `--i:${i}` });
   const paint = () => { li.classList.toggle("done", !!state.done[id]); li.classList.toggle("now", !state.done[id] && now >= start && now < end); };
   li.append(h("time", { datetime: s.t }, fmt12(s.t).replace(" ", " ")), h("span.dot"),
-    h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); sfx.play(state.done[id] ? "done" : "undo", state.done[id] ? 12 : 0); } },
+    h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); const all = state.done[id] && day.stops.every(x => state.done[stopKey(day, x)]); sfx.play(all ? "sealed" : state.done[id] ? "done" : "undo"); if (all) sealDay(day); } },
       img(p && p.img, "", 250), h("span.body", h("strong", s.name),
         (s.note || (p && p.note)) && h("span.note", s.note || p.note),
         h("span", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, s.tag && h("span.chip." + s.tag, s.tag), p && h("span.chip", p.area), s.optional && h("span.chip.opt", "optional: " + s.optional))),
       h("span.tick", { "aria-hidden": "true" }, "✓")),
-      p && h("div.acts", h("a", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), p.ko && h("button", { type: "button", onclick: () => showDriver(p.name, p.ko) }, "Show the driver"))));
+      p && h("div.acts", h("a", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), p.ko && h("button", { type: "button", onclick: () => showDriver(p.name, p.ko) }, "Show the driver"), photosOf(p).length > 1 && h("button", { type: "button", onclick: () => openGallery(photosOf(p), 0, p.name) }, "Photos · " + photosOf(p).length))));
   paint(); return li;
 }
 function timeline(day) { return h("ol.tl", day.stops.map((s, i) => stopRow(day, s, i))); }
@@ -874,14 +992,14 @@ function vDays() {
   const draw = () => { const d = D.days.find(x => x.date === state.day); body.replaceChildren(h("p.lead", { style: "margin-bottom:10px" }, h("strong", d.title), " · ", d.area),
       d.tips && d.tips.length ? h("details.card.group.fold", {  }, h("summary", h("span", "Know before you go"), h("span.chip", String(d.tips.length))), h("ul.tips", d.tips.map(t => h("li", t)))) : null,
       timeline(d)); };
-  D.days.forEach(d => pick.append(h("button.daybtn", { "aria-pressed": String(d.date === state.day), onclick(e) { sfx.play("pick"); const back = d.date < state.day; state.day = d.date; save(); pick.querySelectorAll(".daybtn").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); draw(); slideIn(body, back ? "backward" : "forward"); } },
+  D.days.forEach(d => pick.append(h("button.daybtn", { "aria-pressed": String(d.date === state.day), onclick(e) { sfx.play("pick"); state.day = d.date; save(); pick.querySelectorAll(".daybtn").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); draw(); riseIn(body); } },
     h("small", "Ch. " + (D.days.indexOf(d) + 1) + " · " + fmtDay(d.date, { weekday: "short", month: "short", day: "numeric" })), h("b", d.title), h("small", { "data-day": d.date }, dayCount(d) + " done"))));
   draw(); v.append(pick, body); return v;
 }
 
 function vFood() {
   return h("section.view", h("h2", "Food"), h("p.lead", "Fourteen things worth eating, in the order you'll meet them."),
-    h("div.grid", D.food.map((f, i) => h("article.card.tile.rise", { style: `--i:${i}` }, img(f.img, f.name), h("div.tx", h("strong", f.name), h("span.ko", f.ko), h("p", f.desc), h("p", h("span.chip.food", f.day), " ", f.where))))));
+    h("div.grid", D.food.map((f, i) => h("article.card.tile.rise", { style: `--i:${i}` }, h("button.pic", { type: "button", "aria-label": "Photos of " + f.name, onclick: () => openGallery(photosOf(f), 0, f.name) }, img(f.img, f.name), photosOf(f).length > 1 && h("span.count", photosOf(f).length + " photos")), h("div.tx", h("strong", f.name), h("span.ko", f.ko), h("p", f.desc), h("p", h("span.chip.food", f.day), " ", f.where))))));
 }
 
 function checkRow(key, text, sub, extra) {
@@ -889,8 +1007,24 @@ function checkRow(key, text, sub, extra) {
     h("span.tick", { "aria-hidden": "true" }, "✓"), h("span.body", h("span", text), sub && h("small", sub)), extra);
   b.classList.toggle("done", !!state.done[key]); return b;
 }
+function shopTools() {
+  const table = (head, rows) => h("table.sizes", h("thead", h("tr", head.map(x => h("th", x)))), h("tbody", rows.map(r => h("tr", r.map(x => h("td", x))))));
+  const out = h("p.taxout", "Enter a price to check."), amt = h("input", { type: "text", inputmode: "numeric", placeholder: "Price on the receipt, in won", "aria-label": "Price in won",
+    oninput() { const n = parseFloat(amt.value.replace(/[^\d.]/g, "")) || 0, won = v => "₩" + Math.round(v).toLocaleString();
+      out.textContent = !n ? "Enter a price to check." : n < 15000 ? "Below the ₩15,000 minimum per receipt, so no refund. Combine items on one receipt if you can."
+        : n > 1000000 ? "Eligible, about " + won(n * .05) + " to " + won(n * .07) + " back. Over ₩1,000,000 on one receipt it is not taken off at the till: get the refund slip and claim at the airport."
+        : "Eligible. Expect about " + won(n * .05) + " to " + won(n * .07) + " back. Ask for the instant refund at the till and show your passport."; } });
+  return h("div.tools2",
+    h("details.card.group.fold", h("summary", h("span", "Size guide"), h("span.chip", "US to Korea")),
+      h("div.pad", h("p.muted", "Approximate. Korean cuts run slim and short in the sleeve, and \"Free\" means one size, usually a medium. Try things on."),
+        table(["Tops, US", "XS", "S", "M", "L", "XL", "XXL"], [["Korea", "85", "90", "95", "100", "105", "110"]]),
+        table(["Shoes, US men", "7", "8", "9", "10", "11", "12"], [["Korea, mm", "250", "260", "270", "280", "290", "300"]]),
+        h("p.muted", "Half sizes add 5 mm. Trouser waists use the same inch numbers as in the US."))),
+    h("details.card.group.fold", h("summary", h("span", "Tax refund check"), h("span.chip", "5 to 7%")),
+      h("div.pad", h("label.conv", amt), out, h("p.muted", "The refund is the 10% tax less a handling fee, so the amount is an estimate. Shops must be marked Tax Free. Details are in Codex, Field notes."))));
+}
 function vShop() {
-  return h("section.view", h("h2", "Items"), h("p.lead", "Things to collect. Tap one when you have it. Bring your passport for tax refunds."),
+  return h("section.view", h("h2", "Items"), h("p.lead", "Things to collect. Tap one when you have it. Bring your passport for tax refunds."), shopTools(),
     D.shopping.map((g, i) => h("div.card.group.rise", { style: `--i:${i}` }, h("h3", g.group), h("div.when", g.when), g.items.map(it => checkRow("shop|" + it.id, it.text, it.where)))));
 }
 function vBook() {
@@ -900,7 +1034,8 @@ function vBook() {
   D.stays.forEach((s, i) => v.append(h("div.card.bk.rise" + (s.pending ? ".pending" : ""), { style: `--i:${i + 4}` }, h("h3", h("span", s.name), s.pending && h("span.chip.opt", "not final")),
     h("dl.kv", h("dt", "Nights"), h("dd", s.nights), h("dt", "Address"), h("dd", s.addr, s.ko && h("div.muted", s.ko)), s.phone && [h("dt", "Phone"), h("dd", h("a", { href: "tel:" + s.phone.replace(/\s/g, "") }, s.phone))], h("dt", "Reference"), h("dd", s.ref), h("dt", "Paid"), h("dd", s.paid), h("dt", "Notes"), h("dd", s.note)),
     s.ko && h("div.acts", h("button", { type: "button", onclick: () => showDriver(s.name, s.ko, s.phone) }, "Show the driver"), h("a", { href: "https://map.naver.com/p/search/" + encodeURIComponent(s.ko), target: "_blank", rel: "noopener" }, "Open in Naver Map")))));
-  const lead = v.querySelector("p.lead"); (lead || v.firstElementChild).after(h("button.btn.cal", { type: "button", onclick: calendarFile }, "Add the trip to my calendar"));
+  const lead = v.querySelector("p.lead"); (lead || v.firstElementChild).after(h("button.btn.cal", { type: "button", onclick: calendarFile }, "Add the trip to my calendar"),
+    h("div.card.group.sos", h("h3", "Emergency"), h("div.when", "Tap a row to call. These work without a data connection."), (D.emergency || []).map(e => h("a.item", { href: "tel:" + e.tel }, h("span.body", h("span", e.label), e.note && h("small", e.note)), h("span.due", e.num)))));
   return v;
 }
 // Hangul with picture hooks: [letter, sound, picture, hook word, spoken example]
@@ -930,7 +1065,7 @@ function vCodex() {
         h("button.letter" + (ch.length > 1 ? ".word" : ""), { onclick: () => can && say(ex), "aria-label": `${ch}, sounds like ${sound}. ${hook}` }, h("span.ch", { lang: "ko" }, ch), h("span.pic", { "aria-hidden": "true" }, pic), h("span.snd", sound), h("span.hook", hook))))])],
     mine: () => { const saved = h("span.muted", "Saved on this device only. Site updates never touch it."), ta = h("textarea.mine", { rows: 12, placeholder: "Sizes, things to buy, a shop someone recommended, a door code…", "aria-label": "My notes" }); ta.value = store.get("seoul26.notes", "");
       let timer; ta.addEventListener("input", () => { store.set("seoul26.notes", ta.value); saved.textContent = "Saving…"; clearTimeout(timer); timer = setTimeout(() => { saved.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }, 400); });
-      return [h("p.lead", "Your own scratchpad."), ta, h("div.acts", h("button", { type: "button", onclick() { navigator.clipboard && navigator.clipboard.writeText(ta.value).then(() => toast("Copied"), () => toast("Couldn't copy")); } }, "Copy all"), saved)]; },
+      return [h("p.lead", "Your own scratchpad."), ta, h("div.acts", h("button", { type: "button", onclick() { navigator.clipboard && navigator.clipboard.writeText(ta.value).then(() => toast("Copied"), () => toast("Couldn't copy")); } }, "Copy all"), saved), photoShelf()]; },
     notes: () => [h("p.lead", "What to know before and during the trip."),
       notes.map((g, i) => fold(g.cat, g.items.length, i === 0, () => h("ul.tips", g.items.map(t => h("li", t))), i))],
   };
@@ -942,7 +1077,7 @@ function vCodex() {
   const find = h("input.find", { type: "search", placeholder: "Search phrases and notes: exit, spicy, taxi…", "aria-label": "Search phrases and notes", enterkeyhint: "search", oninput() { paint(); } });
   const paint = () => { const q = find.value.trim().toLowerCase(); body.replaceChildren(...(q.length > 1 ? results(q) : pages[state.codex]()).flat(3).filter(Boolean)); };
   const show = k => { state.codex = k; save(); find.value = ""; paint(); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.k === k))); };
-  [["phrases", "Phrases"], ["hangul", "Hangul"], ["notes", "Field notes"], ["mine", "My notes"]].forEach(([k, label]) => seg.append(h("button", { role: "tab", "data-k": k, onclick() { sfx.play("pick"); show(k); slideIn(body); } }, label)));
+  [["phrases", "Phrases"], ["hangul", "Hangul"], ["notes", "Field notes"], ["mine", "My notes"]].forEach(([k, label]) => seg.append(h("button", { role: "tab", "data-k": k, onclick() { sfx.play("pick"); show(k); riseIn(body); } }, label)));
   const tools = h("div.tools", /Android/i.test(navigator.userAgent) && h("a.chip", { href: "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.interpreter;end" }, "Samsung Interpreter"),
     h("a.chip", { href: "https://papago.naver.com/?sk=en&tk=ko", target: "_blank", rel: "noopener" }, "Papago"), h("a.chip", { href: "https://map.naver.com/", target: "_blank", rel: "noopener" }, "Naver Map"));
   const v = h("section.view", h("h2", "Codex"), tools, find, seg, body); show(pages[state.codex] ? state.codex : "phrases");
@@ -957,24 +1092,29 @@ function loadLeaflet() {
   });
 }
 function vMap() {
-  const box = h("div.rise", { id: "map" }, h("p.muted", { style: "padding:16px" }, "Loading the map…")), legend = h("div.legend");
-  const v = h("section.view", h("h2", "Map"), h("p.lead", "Every stop, coloured by day. Pins are approximate; use Naver Map for directions."), legend, box);
+  const box = h("div.rise", { id: "map" }, h("p.muted", { style: "padding:16px" }, "Loading the map…")), legend = h("div.legend"), list = h("div.maplist");
+  const v = h("section.view", h("h2", "Map"), h("p.lead", "Every stop, coloured by day. Tap a stop in the list to find its pin."), legend, h("div.mapwrap", box, list));
   loadLeaflet().then(L => {
     if (!box.isConnected) return; box.replaceChildren();
     if (mapInst) mapInst.remove();
     const map = mapInst = L.map(box, { scrollWheelZoom: false });
     const tone = document.documentElement.classList.contains("light") ? "Light" : "Dark", esri = n => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${tone}_Gray_${n}/MapServer/tile/{z}/{y}/{x}`;
-    L.tileLayer(esri("Base"), { maxZoom: 18, maxNativeZoom: 16, attribution: "Tiles © Esri" }).addTo(map);
-    L.tileLayer(esri("Reference"), { maxZoom: 18, maxNativeZoom: 16 }).addTo(map); // place names in English
+    const plain = [L.tileLayer(esri("Base"), { maxZoom: 18, maxNativeZoom: 16, attribution: "Tiles © Esri" }), L.tileLayer(esri("Reference"), { maxZoom: 18, maxNativeZoom: 16 })]; // quiet map, place names in English
+    const streets = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }); // every street and shop, labels in Korean
+    plain.forEach(l => l.addTo(map));
     const layers = D.days.map((d, i) => {
-      const pts = [], g = L.layerGroup();
+      const pts = [], g = L.layerGroup(), marks = [];
       d.stops.forEach(s => { const p = s.place && D.places[s.place]; if (!p) return; pts.push([p.lat, p.lng]);
-        L.circleMarker([p.lat, p.lng], { radius: 8, color: "#fff", weight: 2, fillColor: DAYCOL[i], fillOpacity: 1 }).bindPopup(`<b>${p.name}</b><br>${p.ko}<br>${fmt12(s.t)} · ${d.title}<br><a href="https://map.naver.com/p/search/${encodeURIComponent(p.ko || p.name)}" target="_blank" rel="noopener">Open in Naver Map</a>`).bindTooltip(p.name, { permanent: true, className: "pin", direction: "top", offset: [0, -8] }).addTo(g); });
-      L.polyline(pts, { color: DAYCOL[i], weight: 3, opacity: .7, dashArray: "6 8" }).addTo(g); return { g, pts };
+        const mk = L.circleMarker([p.lat, p.lng], { radius: 8, color: "#fff", weight: 2, fillColor: DAYCOL[i], fillOpacity: 1 }); marks.push({ s, p, mk }); mk.bindPopup(`<b>${p.name}</b><br>${p.ko}<br>${fmt12(s.t)} · ${d.title}<br><a href="https://map.naver.com/p/search/${encodeURIComponent(p.ko || p.name)}" target="_blank" rel="noopener">Open in Naver Map</a>`).bindTooltip(marks.length + " · " + p.name, { permanent: true, className: "pin", direction: "top", offset: [0, -8] }).addTo(g); });
+      L.polyline(pts, { color: DAYCOL[i], weight: 3, opacity: .7, dashArray: "6 8" }).addTo(g); return { g, pts, marks };
     });
     const show = idx => { layers.forEach((l, i) => (idx == null || idx === i) ? l.g.addTo(map) : l.g.remove()); box.classList.toggle("all", idx == null); const pts = (idx == null ? layers.flatMap(l => l.pts).filter(p => p[0] > 37 && p[1] > 126.8) : layers[idx].pts); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
-      legend.querySelectorAll("button[data-f]").forEach((b, i) => b.setAttribute("aria-pressed", String(idx == null ? i === 0 : i === idx + 1))); };
+      legend.querySelectorAll("button[data-f]").forEach((b, i) => b.setAttribute("aria-pressed", String(idx == null ? i === 0 : i === idx + 1)));
+      list.replaceChildren(...(idx == null ? D.days.map((_, i) => i) : [idx]).flatMap(i => [h("h3.sect", fmtDay(D.days[i].date, { weekday: "long" }) + " · " + D.days[i].title),
+        ...layers[i].marks.map(({ s, p, mk }) => h("button.maprow", { type: "button", onclick() { if (!map.hasLayer(layers[i].g)) show(i); map.setView(mk.getLatLng(), Math.max(map.getZoom(), 15)); mk.openPopup(); box.scrollIntoView({ block: "nearest", behavior: "smooth" }); } },
+          h("i", { style: "background:" + DAYCOL[i] }, String(layers[i].marks.findIndex(x => x.mk === mk) + 1)), h("time", fmt12(s.t)), h("span", s.name)))])); };
     legend.append(h("button", { "data-f": "", onclick: () => show(null) }, "All Seoul"), ...D.days.map((d, i) => h("button", { "data-f": "", onclick: () => show(i) }, h("i", { style: "background:" + DAYCOL[i] }), fmtDay(d.date, { weekday: "short" }) + " · " + d.title)));
+    legend.append(h("button", { "aria-pressed": "false", onclick(e) { const on = !map.hasLayer(streets); plain.forEach(l => on ? l.remove() : l.addTo(map)); on ? streets.addTo(map) : streets.remove(); e.currentTarget.setAttribute("aria-pressed", String(on)); } }, "Street detail"));
     let me = null;
     legend.append(h("button", { onclick() { if (!navigator.geolocation) return toast("Location isn't available here");
       navigator.geolocation.getCurrentPosition(pos => { const ll = [pos.coords.latitude, pos.coords.longitude]; if (me) me.remove();
@@ -991,7 +1131,7 @@ const VIEWS = { today: vToday, days: vDays, map: vMap, food: vFood, shop: vShop,
 
 // ---- Shell
 const calmNow = () => document.visibilityState !== "visible" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-const slideIn = (el, dir = "forward", from) => { if (el && el.animate && !calmNow()) el.animate([{ translate: from || (dir === "backward" ? "-14px 0" : "14px 0"), opacity: .75 }, { translate: "0 0", opacity: 1 }], { duration: 170, easing: "cubic-bezier(.2,.8,.2,1)" }); };
+const riseIn = el => { if (!el || !el.animate || calmNow()) return; [...el.children].slice(0, 8).forEach((c, i) => c.animate([{ opacity: 0, translate: "0 14px" }, { opacity: 1, translate: "0 0" }], { duration: 260, delay: i * 26, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" })); };
 // Tab change. Every animation is scale, translate or opacity only, so the compositor runs it at the screen's full refresh rate.
 // The order matters for smoothness:
 //   at the tap    cheap work only: park the old page where it is, return to the top, start the disc and the flying icon
@@ -1011,9 +1151,12 @@ function expandFrom(tab, update, info = {}) {
   const main = $("#main"), old = main.firstElementChild, std = "cubic-bezier(.4,0,.2,1)", out = "cubic-bezier(.2,.8,.2,1)", run = expandFrom.run = (expandFrom.run || 0) + 1, t0 = performance.now();
   const tint = info.tint || "var(--accent)";
   const tidy = () => { clearTimeout(expandFrom.timer); delete document.body.dataset.busy; document.querySelectorAll(".flyicon, .discwrap").forEach(g => g.remove()); main.style.minHeight = ""; const pg = main.firstElementChild;
-    if (pg) { pg.classList.remove("arriving"); pg.getAnimations({ subtree: true }).forEach(x => x.finish()); const ic = pg.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } };
-  tidy(); // also ends a change that was still running
-  if (!tab || !main.animate) return update();
+    if (pg) { pg.classList.remove("arriving"); pg.getAnimations({ subtree: true }).forEach(x => { try { if (!(x instanceof CSSAnimation)) x.finish(); } catch {} }); const ic = pg.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } };
+  clearTimeout(expandFrom.timer);
+  const stale = [...document.querySelectorAll(".discwrap")]; // a change still under way: left in place until the new disc has covered it
+  if (stale.length) { document.querySelectorAll(".flyicon").forEach(g => g.remove()); main.style.minHeight = "";
+    if (old) { old.getAnimations({ subtree: true }).forEach(x => { try { x.pause(); } catch {} }); old.classList.remove("arriving"); const ic = old.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } }
+  if (!tab || !main.animate) { tidy(); return update(); }
   expandFrom.timer = setTimeout(tidy, 1600); // if the screen stops drawing mid-change, finish it anyway
   document.body.dataset.busy = "1"; // pauses the snow
 
@@ -1033,7 +1176,7 @@ function expandFrom(tab, update, info = {}) {
   disc.style.left = ox - 192 + "px"; disc.style.top = oy - 192 + "px";
   wrap.append(disc); document.body.append(wrap);
   if (old && c0) { const c1 = old.firstElementChild.getBoundingClientRect(); old.style.top = parseFloat(old.style.top) + (c0.top - c1.top) + "px"; old.style.left = parseFloat(old.style.left) + (c0.left - c1.left) + "px"; }
-  const settle = () => { if (run !== expandFrom.run) return; if (old) old.remove();
+  const settle = () => { if (run !== expandFrom.run) return; if (old) old.remove(); stale.forEach(g => g.remove());
     wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 40, easing: "linear", fill: "forwards" }).finished.then(() => { if (run === expandFrom.run) tidy(); }, () => {}); };
   disc.animate([{ scale: 22 / 192 }, { scale: R / 192 }], { duration: 420, easing: std, fill: "forwards" }).finished.then(settle, () => {});
 
@@ -1057,8 +1200,9 @@ function expandFrom(tab, update, info = {}) {
     const ic = page.querySelector(".pgicon"); if (ic && document.querySelector(".flyicon")) ic.style.opacity = "0";
     const parts = [...page.children].flatMap(el => el.tagName === "DIV" && !el.className && el.children.length ? [...el.children] : [el]) // an unnamed wrapper hands over to its children
       .filter(el => { const q = el.getBoundingClientRect(); return q.height > 0 && q.top < innerHeight && q.bottom > 0; }).slice(0, 8);
-    const wait = Math.max(0, 200 - (performance.now() - t0));
-    parts.forEach((el, i) => el.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 0" }], { duration: 300, delay: wait + i * 34, easing: out, fill: "backwards" }));
+    const gone = performance.now() - t0, cx = t.left + t.width / 2, cy = t.top + t.height / 2;
+    parts.forEach(el => { const q = el.getBoundingClientRect(), far = Math.hypot(Math.min(Math.max(cx, q.left), q.right) - cx, q.bottom - cy); // distance from the tab to the block's nearest lower edge
+      el.animate([{ opacity: 0, translate: "0 16px" }, { opacity: 1, translate: "0 0" }], { duration: 280, delay: Math.max(0, 420 * Math.min(1, far / R) * .92 - gone), easing: out, fill: "backwards" }); });
   };
   requestAnimationFrame(() => requestAnimationFrame(build)); setTimeout(build, 90);
 }
@@ -1101,10 +1245,10 @@ function render() {
     pageEl.addEventListener("touchstart", e => { const t = e.touches[0]; swipe = e.touches.length === 1 && !e.target.closest(".daypick, .legend, .seg, .tools, #map, input, textarea") ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null; }, { passive: true });
     pageEl.addEventListener("touchend", e => { if (!swipe || !D) return; const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, quick = e.timeStamp - swipe.at < 600; swipe = null;
       if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return; const i = TABS.findIndex(x => x[0] === state.tab), n = dx < 0 ? i + 1 : i - 1; if (n >= 0 && n < TABS.length) go(TABS[n][0]); }, { passive: true });
-    document.addEventListener("keydown", e => { if (!D || driverCard || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(), i = TABS.findIndex(t => t[0] === state.tab);
+    document.addEventListener("keydown", e => { if (!D || driverCard || document.querySelector(".gal, .sheet") || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(), i = TABS.findIndex(t => t[0] === state.tab);
       if (k === "q" && i > 0) go(TABS[i - 1][0]); else if (k === "e" && i < TABS.length - 1) go(TABS[i + 1][0]); });
     const clock = () => { const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", weekday: "short" }).format(new Date()); $("#clock").replaceChildren(h("small", "SEOUL"), t); };
-    clock(); setInterval(clock, 30000);
+    clock(); setInterval(() => { clock(); nextBar(); }, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) nextBar(); });
   }
   carryOver();
   const first = $("#app").hidden; // false when new data arrives while the app is already open
@@ -1112,7 +1256,7 @@ function render() {
   $("#app").hidden = false; $("#lock").classList.add("open");
   if (first) { $("#app").classList.add("enter"); setTimeout(() => $("#app").classList.remove("enter"), 1500); }
   go(VIEWS[state.tab] ? state.tab : "today", false, !first);
-  progress();
+  progress(); nextBar(); requestAnimationFrame(moveGlide);
   requestAnimationFrame(moveGlide); document.fonts && document.fonts.ready.then(moveGlide);
 }
 
@@ -1126,8 +1270,22 @@ $("#lockform").addEventListener("submit", async e => {
   btn.disabled = false; btn.textContent = "Open";
 });
 $("#lockagain").addEventListener("click", e => { e.preventDefault(); store.del(K_PASS); epoch++; D = null; pass = null; loadedIv = null; keyCache = null; clearInterval(vToday.iv); clearInterval(vToday.zv); if (mapInst) { mapInst.remove(); mapInst = null; } $("#main").replaceChildren(); $("#title").textContent = $("#subtitle").textContent = $("#xplabel").textContent = ""; document.documentElement.classList.remove("saved"); $("#app").hidden = true; $("#lock").classList.remove("open"); $("#pass").focus(); });
-{ const hb = $("#haptic"), steps = [[1, "normal"], [1.7, "strong"], [0, "off"], [.6, "light"]], label = () => { hb.textContent = "Vibration: " + (steps.find(x => x[0] === hapticLevel) || steps[0])[1]; }; label(); if (!navigator.vibrate) hb.hidden = true;
+{ const hb = $("#haptic"), steps = [[.6, "light"], [1, "normal"], [1.7, "strong"], [0, "off"]], label = () => { hb.textContent = "Vibration: " + (steps.find(x => x[0] === hapticLevel) || steps[0])[1]; }; label(); if (!navigator.vibrate) hb.hidden = true;
   hb.addEventListener("click", () => { hapticLevel = steps[(steps.findIndex(x => x[0] === hapticLevel) + 1) % steps.length][0]; store.set("seoul26.haptic", hapticLevel); label(); haptic("done"); }); }
+function askClaude() {
+  const today = seoulToday(), day = D.days.find(x => x.date === (state.tab === "days" ? state.day : today)) || D.days.find(x => x.date === state.day) || D.days[0];
+  const context = "I'm on a solo trip to Seoul, South Korea (" + D.meta.subtitle + "). I don't drink alcohol. Plan for " + fmtDay(day.date, { weekday: "long", month: "long", day: "numeric" }) + ": " + day.stops.map(x => fmt12(x.t) + " " + x.name).join("; ") + ".";
+  const ta = h("textarea.mine", { rows: 4, placeholder: "What do you want to know?", "aria-label": "Your question" }), back = document.activeElement;
+  const close = () => { sheet.remove(); document.removeEventListener("keydown", key); if (back && back.isConnected) back.focus(); }, key = e => { if (e.key === "Escape") close(); };
+  const send = q => { const text = (q || ta.value).trim(); if (!text) { ta.focus(); return; } window.open("https://claude.ai/new?q=" + encodeURIComponent(context + "\n\nMy question: " + text), "_blank", "noopener"); close(); };
+  const sheet = h("div.sheet", { role: "dialog", "aria-modal": "true", "aria-label": "Ask Claude", onclick(e) { if (e.target === sheet) close(); } }, h("div.sheetcard",
+    h("h3", "Ask Claude"), h("p.muted", "Opens Claude with your question and this day's plan. Booking details and names are not included."), ta,
+    h("div.tools", ["What should I eat near my next stop?", "What's a good backup if it's too cold outside?", "How do I say this politely in Korean: "].map(q => h("button.chip", { type: "button", onclick() { q.endsWith(": ") ? (ta.value = q, ta.focus()) : send(q); } }, q))),
+    h("div.sheetacts", h("button", { type: "button", onclick: close }, "Cancel"), h("button.btn", { type: "button", onclick: () => send() }, "Ask Claude"))));
+  document.body.append(sheet); document.addEventListener("keydown", key); ta.focus(); haptic("pick");
+}
+$("#ask").addEventListener("click", () => { if (D) askClaude(); });
+$("#sos").addEventListener("click", () => { go("book"); setTimeout(() => { const el = $("#main .sos"); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); }, 700); });
 { const sl = $("#sound"), label = () => { sl.textContent = sfx.on ? "Sound on" : "Sound off"; }; label(); sl.addEventListener("click", () => { sfx.set(!sfx.on); label(); sfx.play("pick"); }); }
 document.addEventListener("click", e => { const el = e.target.closest && !e.target.closest(".acts") && e.target.closest("li.stop, .item"); if (!el) return; requestAnimationFrame(() => { if (!el.classList.contains("done")) return; el.classList.add("just"); setTimeout(() => el.classList.remove("just"), 600); }); });
 async function appUpdate() { // true when a newer version of the app was found and a reload is on its way
