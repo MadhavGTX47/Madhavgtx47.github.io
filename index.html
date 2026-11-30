@@ -92,8 +92,7 @@ h1,h2,h3 { font-family:var(--serif); font-weight:600; margin:0; letter-spacing:-
 
 /* Tabs with a gliding pill */
 nav.tabs { position:sticky; top:0; z-index:5; background:color-mix(in srgb, var(--bg) 94%, transparent); border-bottom:1px solid var(--line); }
-.tabscroll { position:relative; display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; padding:10px var(--pad); max-width:860px; margin:0 auto; }
-.tabscroll::-webkit-scrollbar { display:none; }
+.tabscroll { position:relative; display:flex; gap:4px; padding:10px var(--pad); max-width:860px; margin:0 auto; }
 .tab { position:relative; z-index:1; padding:8px 14px; border-radius:999px; font-size:14px; font-weight:600; color:var(--muted); white-space:nowrap; transition:color .2s; }
 
 main { padding:18px 0 90px; }
@@ -199,9 +198,6 @@ button, a, summary { -webkit-tap-highlight-color:transparent; touch-action:manip
 .phr .easy { font-size:15px; font-weight:600; color:var(--gold); grid-column:1; }
 .phr .rom { font-size:12px; color:var(--muted); grid-column:1; }
 .phr .say { grid-row:1 / span 4; grid-column:2; align-self:center; }
-.seg { display:inline-flex; gap:4px; padding:4px; margin:4px 0 14px; border:1px solid var(--line); border-radius:999px; background:var(--surface); }
-.seg button { padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600; letter-spacing:.04em; color:var(--muted); transition:background .2s var(--ease), color .2s var(--ease); }
-.seg button[aria-selected="true"] { background:var(--accent); color:#fff; }
 .fold { padding:0; margin-bottom:10px; overflow:hidden; }
 .fold summary { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; cursor:pointer; list-style:none; font-weight:700; font-size:15px; }
 .fold summary::-webkit-details-marker { display:none; }
@@ -229,14 +225,12 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:0 16px 4
 @supports (transition-timing-function: linear(0, 1)) { :root { --spring:linear(0, .009, .035 2.1%, .141 4.4%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1); } }
 .hud { display:flex; align-items:center; gap:14px; max-width:1180px; margin:12px auto 10px; padding:14px 16px; padding-top:max(14px, env(safe-area-inset-top));
   background:linear-gradient(100deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface) 55%); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); position:relative; overflow:hidden; }
-@media (max-width:1212px) { .hud { margin-left:var(--pad); margin-right:var(--pad); } }
 .crest { width:52px; height:52px; flex:none; border-radius:14px; display:grid; place-items:center; background:var(--accent); color:#fff; font:600 26px/1 var(--serif); box-shadow:0 8px 22px color-mix(in srgb, var(--accent) 40%, transparent); }
 .hud .grow { flex:1; min-width:0; }
 .hud h1 { font-size:clamp(20px,4.6vw,30px); line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hud .sub { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin:0 0 3px; }
 .xp { height:6px; border-radius:3px; background:var(--line); overflow:hidden; margin-top:9px; max-width:360px; }
 .xp i { display:block; height:100%; transform-origin:0 50%; scale:var(--p,0) 1; transition:scale .45s var(--ease); }
-.xplabel { font-size:10px; color:var(--muted); letter-spacing:.1em; text-transform:uppercase; margin-top:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .clock { font:600 14px/1.3 ui-monospace,Consolas,monospace; color:var(--gold); text-align:right; white-space:nowrap; }
 .clock small { display:block; color:var(--muted); font-size:10px; letter-spacing:.14em; }
 .shell { max-width:1180px; margin:0 auto; }
@@ -310,13 +304,11 @@ kbd { font:600 11px/1 ui-monospace,Consolas,monospace; border:1px solid var(--li
 
 /* Masthead */
 .hud { background:none; border:0; border-bottom:1px solid var(--line); border-radius:0; box-shadow:none; overflow:visible; padding:max(18px, env(safe-area-inset-top)) 0 16px; margin-top:6px; align-items:flex-end; }
-@media (max-width:1212px) { .hud { margin-left:var(--pad); margin-right:var(--pad); } }
 .crest { width:46px; height:46px; border-radius:3px; align-self:center; }
 .hud h1 { font-size:clamp(26px,5.4vw,46px); letter-spacing:-.025em; line-height:1; }
 .hud .sub { font-family:var(--mono); font-size:11px; letter-spacing:.08em; color:var(--muted); margin-bottom:8px; }
 .xp { height:2px; border-radius:0; max-width:none; margin-top:14px; background:var(--line); }
 .xp i { background:var(--accent); }
-.xplabel { font-family:var(--mono); font-size:10px; letter-spacing:.06em; margin-top:7px; }
 .clock { font-family:var(--mono); color:var(--text); align-self:center; }
 .iconbtn { background:none; align-self:center; }
 
@@ -651,6 +643,13 @@ section.view > h2.sub { animation:none !important; }
   .daysplit.on .stopcard strong { font-size:15px; }
   .daysplit.on .acts { gap:4px 12px; font-size:10px; }
 }
+
+/* ---- Context cards, progress notches, finger-follow swipe */
+.ctx { padding:12px 0 6px; margin-bottom:14px; border-left:3px solid var(--gold); }
+.ctx h3 { font-size:20px; padding:2px 16px 4px; } .ctx .peekko { padding:0 16px; margin:0; } .ctx .acts { padding:8px 16px 8px; } .ctx .kv { padding-top:6px; }
+.hud .xp { overflow:visible; }
+.hud .xp b { position:absolute; top:-2px; width:1px; height:6px; background:var(--muted); opacity:.7; }
+#scroll { touch-action:pan-y pinch-zoom; }
 </style>
 </head>
 <body>
@@ -784,7 +783,7 @@ const sfx = (() => {
     open: () => { gong(0); pluck(2, .05); pluck(4, .2); pluck(5, .35); pluck(7, .5, .2); },
     error: () => { drum(0); drum(.16, .22); },
   };
-  const play = (name, _old, n) => { // every sound has a matching vibration
+  const play = (name, n) => { // every sound has a matching vibration
     haptic(name); if (!on) return;
     try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination); }
       if (ctx.state !== "running") ctx.resume().catch(() => {}); SOUNDS[name](n); } catch {}
@@ -941,6 +940,8 @@ function progress() {
   for (const d of D.days) for (const r of plan(d)) { if (r.skipped) continue; total++; if (state.done[r.id]) done++; }
   const pct = total ? Math.round(done / total * 100) : 0;
   $("#xp i").style.setProperty("--p", pct / 100); $("#xp").setAttribute("aria-valuenow", pct);
+  { const xp = $("#xp"), sizes = D.days.map(x => plan(x).filter(r => !r.skipped).length); let run = 0; xp.querySelectorAll("b").forEach(x => x.remove());
+    if (total) sizes.slice(0, -1).forEach(n => { run += n; xp.append(h("b", { style: "left:" + (run / total * 100).toFixed(2) + "%" })); }); }
   document.querySelectorAll("[data-day]").forEach(el => { el.textContent = dayCount(D.days.find(d => d.date === el.dataset.day)) + " done"; });
   const left = D.todo.filter(t => !state.done["todo|" + t.id]), ts = $("#todostat");
   if (ts) { ts.children[1].textContent = String(left.length); ts.children[2].textContent = left[0] ? left[0].text : "All done"; }
@@ -956,7 +957,7 @@ const naver = p => { const q = encodeURIComponent(p.ko || p.name), web = "https:
 let driverCard = null, wake = null, driverBack = null;
 function closeDriver() { if (driverCard) { driverCard.remove(); driverCard = null; if (driverBack && driverBack.isConnected) driverBack.focus(); driverBack = null; } if (wake) { wake.release().catch(() => {}); wake = null; } }
 function showDriver(name, ko, extra) {
-  closeDriver(); sfx.play("pick", 8); driverBack = document.activeElement;
+  closeDriver(); sfx.play("pick"); driverBack = document.activeElement;
   driverCard = h("div.driver", { role: "dialog", "aria-modal": "true", "aria-label": "Address for the driver", onclick: closeDriver },
     h("p.ask", { lang: "ko" }, "여기로 가 주세요"), h("p.big", { lang: "ko" }, ko), extra && h("p.extra", extra), h("p.en", name + " · Please take me here"), h("button.btn", { type: "button" }, "Close"));
   document.body.append(driverCard); driverCard.querySelector("button").focus();
@@ -1048,6 +1049,12 @@ function vToday() {
     upd(); clearInterval(vToday.iv); vToday.iv = setInterval(() => hero.isConnected ? upd() : clearInterval(vToday.iv), 30000);
   }
   v.append(hero); pinDocs(hero);
+  { const local = new Intl.DateTimeFormat("en-CA").format(new Date(window.__now || Date.now())); // a flight is listed under the date where it departs
+    for (const f of D.flights) if (f.date === today || f.date === local) v.append(h("div.card.group.ctx", h("div.when", "Flying today"), h("h3", f.no + " · " + f.from + " to " + f.to),
+      h("dl.kv", h("dt", "Departs"), h("dd", f.dep), h("dt", "Arrives"), h("dd", f.arr), f.note && h("dt", "Notes"), f.note && h("dd", f.note))));
+    const stay = D.stays.find(x => x.from && x.from <= today && today < x.to);
+    if (stay) v.append(h("div.card.group.ctx", h("div.when", "Tonight"), h("h3", stay.name), stay.ko && h("p.peekko", { lang: "ko" }, stay.ko), h("div.when", stay.addr),
+      stay.ko && h("div.acts", h("button", { type: "button", onclick: () => showDriver(stay.name, stay.ko, stay.phone) }, "Show the driver"), h("a", { href: "https://map.naver.com/p/search/" + encodeURIComponent(stay.ko), target: "_blank", rel: "noopener" }, "Open in Naver Map")))); }
   const lt = D.meta.lastTrain;
   if (lt && now >= start && now <= end) { const hm = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit" }).format(now);
     if (hm >= lt.from || hm < "01:30") v.append(h("div.card.warn.rise", h("strong", "Last trains soon"), h("span", lt.text))); }
@@ -1125,7 +1132,7 @@ function vFood() {
 }
 
 function checkRow(key, text, sub, extra) {
-  const b = h("button.item", { "aria-pressed": String(!!state.done[key]), onclick() { state.done[key] = !state.done[key]; save(); b.classList.toggle("done", state.done[key]); b.setAttribute("aria-pressed", String(state.done[key])); progress(); sfx.play(state.done[key] ? "done" : "undo", state.done[key] ? 12 : 0); } },
+  const b = h("button.item", { "aria-pressed": String(!!state.done[key]), onclick() { state.done[key] = !state.done[key]; save(); b.classList.toggle("done", state.done[key]); b.setAttribute("aria-pressed", String(state.done[key])); progress(); sfx.play(state.done[key] ? "done" : "undo"); } },
     h("span.tick", { "aria-hidden": "true" }, "✓"), h("span.body", h("span", text), sub && h("small", sub)), extra);
   b.classList.toggle("done", !!state.done[key]); return b;
 }
@@ -1283,9 +1290,9 @@ function expandFrom(tab, update, info = {}) {
   const tidy = () => { clearTimeout(expandFrom.timer); delete document.body.dataset.busy; document.querySelectorAll(".flyicon, .discwrap").forEach(g => g.remove()); main.style.minHeight = ""; const pg = main.firstElementChild;
     if (pg) { pg.classList.remove("arriving"); pg.getAnimations({ subtree: true }).forEach(x => { try { if (!(x instanceof CSSAnimation)) x.finish(); } catch {} }); const ic = pg.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } };
   clearTimeout(expandFrom.timer);
-  const stale = [...document.querySelectorAll(".discwrap")]; // a change still under way: left in place until the new disc has covered it
-  if (stale.length) { document.querySelectorAll(".flyicon").forEach(g => g.remove()); main.style.minHeight = "";
-    if (old) { old.getAnimations({ subtree: true }).forEach(x => { try { x.pause(); } catch {} }); old.classList.remove("arriving"); const ic = old.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } }
+  const stale = [...document.querySelectorAll(".discwrap")]; // a change still under way
+  if (stale.length) { stale.forEach(g => g.remove()); document.querySelectorAll(".flyicon").forEach(g => g.remove()); main.style.minHeight = "";
+    if (old) { old.getAnimations({ subtree: true }).forEach(x => { try { if (!(x instanceof CSSAnimation)) x.finish(); } catch {} }); old.classList.remove("arriving"); old.style.translate = ""; const ic = old.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } }
   if (!tab || !main.animate) { tidy(); return update(); }
   expandFrom.timer = setTimeout(tidy, 1600); // if the screen stops drawing mid-change, finish it anyway
   document.body.dataset.busy = "1"; // pauses the snow
@@ -1306,7 +1313,7 @@ function expandFrom(tab, update, info = {}) {
   disc.style.left = ox - 192 + "px"; disc.style.top = oy - 192 + "px";
   wrap.append(disc); document.body.append(wrap);
   if (old && c0) { const c1 = old.firstElementChild.getBoundingClientRect(); old.style.top = parseFloat(old.style.top) + (c0.top - c1.top) + "px"; old.style.left = parseFloat(old.style.left) + (c0.left - c1.left) + "px"; }
-  const settle = () => { if (run !== expandFrom.run) return; if (old) old.remove(); stale.forEach(g => g.remove());
+  const settle = () => { if (run !== expandFrom.run) return; if (old) old.remove();
     wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 40, easing: "linear", fill: "forwards" }).finished.then(() => { if (run === expandFrom.run) tidy(); }, () => {}); };
   disc.animate([{ scale: 22 / 192 }, { scale: R / 192 }], { duration: 420, easing: std, fill: "forwards" }).finished.then(settle, () => {});
 
@@ -1337,6 +1344,23 @@ function expandFrom(tab, update, info = {}) {
   };
   requestAnimationFrame(() => requestAnimationFrame(build)); setTimeout(build, 90);
 }
+// Finishing a swipe: the page under your finger carries on out of view and the next one follows it in. No disc, no flying icon.
+function slideFrom(update, info, dx, dir) {
+  const main = $("#main"), sc = $("#scroll"), old = main.firstElementChild, W = sc.clientWidth, ease = "cubic-bezier(.2,.8,.2,1)";
+  if (!old || !old.animate || calmNow()) { if (old) old.style.translate = ""; return swap(update, info); }
+  clearTimeout(expandFrom.timer); expandFrom.run = (expandFrom.run || 0) + 1; document.querySelectorAll(".flyicon, .discwrap").forEach(g => g.remove()); delete document.body.dataset.busy;
+  const y0 = sc.scrollTop, r = old.getBoundingClientRect(), c0 = old.firstElementChild && old.firstElementChild.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+  if (info.from) scrollPos[info.from] = y0; const target = info.to !== info.from ? scrollPos[info.to] || 0 : 0;
+  const wrap = h("div.discwrap", { "aria-hidden": "true" }); wrap.style.top = sr.top + "px"; wrap.style.left = sr.left + "px";
+  main.style.minHeight = target + sc.clientHeight + "px"; old.remove(); sc.scrollTo({ top: target, left: 0, behavior: "instant" });
+  old.classList.add("ghost"); old.style.cssText = "position:absolute;top:" + (r.top - sr.top) + "px;left:" + (r.left - dx - sr.left) + "px;width:" + r.width + "px;margin:0;translate:" + dx + "px 0";
+  old.querySelectorAll("[id]").forEach(el => el.removeAttribute("id")); wrap.append(old); document.body.append(wrap);
+  if (c0) { const c1 = old.firstElementChild.getBoundingClientRect(); old.style.top = parseFloat(old.style.top) + (c0.top - c1.top) + "px"; }
+  update(false); const page = main.firstElementChild; if (page) { page.classList.add("arrived"); page.animate([{ translate: dx + dir * W + "px 0" }, { translate: "0 0" }], { duration: 240, easing: ease }); }
+  const done = () => { clearTimeout(expandFrom.timer); wrap.remove(); main.style.minHeight = ""; };
+  old.animate([{ translate: dx + "px 0" }, { translate: -dir * W + "px 0" }], { duration: 240, easing: ease, fill: "forwards" }).finished.then(done, done);
+  expandFrom.timer = setTimeout(done, 900);
+}
 function swap(update, info) { // a hidden page or a reduced-motion setting gets the new page with no animation
   if (calmNow()) { const sc = $("#scroll"), i = info || {}; if (i.from) scrollPos[i.from] = sc.scrollTop; update(false); sc.scrollTo({ top: i.to && i.to !== i.from ? scrollPos[i.to] || 0 : 0, left: 0, behavior: "instant" }); return; }
   expandFrom(document.querySelector('.tab[aria-selected="true"]'), update, info);
@@ -1345,7 +1369,7 @@ function moveGlide() {
   const t = $(`.tab[aria-selected="true"]`), g = $("#glide"); if (!t) return;
   g.style.translate = t.offsetLeft + "px " + t.offsetTop + "px"; g.style.width = t.offsetWidth + "px"; g.style.height = t.offsetHeight + "px";
 }
-function go(tab, animate = true, keepScroll = false) {
+function go(tab, animate = true, keepScroll = false, drag = null) {
   const from = TABS.findIndex(t => t[0] === state.tab), to = TABS.findIndex(t => t[0] === tab);
   state.tab = tab; save();
   document.querySelectorAll(".tab").forEach(b => { const on = b.dataset.tab === tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
@@ -1355,8 +1379,9 @@ function go(tab, animate = true, keepScroll = false) {
     v.prepend(h("header.pagehead", h("span.pgicon", { "aria-hidden": "true" }, icon(tab)), h("span.idx", n + " / " + String(TABS.length).padStart(2, "0")), h("span.kotitle", { lang: "ko", "aria-hidden": "true" }, KO[tab] || "")));
     $("#main").replaceChildren(v); if (toTop && !keepScroll) $("#scroll").scrollTo({ top: 0, left: 0, behavior: "instant" }); };
   if (!animate) return update();
-  sfx.play("tab", 6, to);
-  swap(update, { from: TABS[from] && TABS[from][0], to: tab, tint: TINT[tab] });
+  sfx.play("tab", to);
+  const info = { from: TABS[from] && TABS[from][0], to: tab, tint: TINT[tab] };
+  drag ? slideFrom(update, info, drag.dx, to > from ? 1 : -1) : swap(update, info);
 }
 function render() {
   $("#title").textContent = D.meta.title; $("#subtitle").textContent = D.meta.subtitle; document.title = D.meta.title;
@@ -1372,10 +1397,18 @@ function render() {
     for (const q of ["(min-width:700px)", "(horizontal-viewport-segments: 2)"]) matchMedia(q).addEventListener("change", () => requestAnimationFrame(moveGlide));
     { const sc = $("#scroll"), hud = $(".hud"); let queued = false;
       sc.addEventListener("scroll", () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; hud.classList.toggle("inpage", sc.scrollTop > 84); if (sideSync && sideMap) sideSync(); }); }, { passive: true }); }
-    let swipe = null; const pageEl = $("#main");
-    pageEl.addEventListener("touchstart", e => { const t = e.touches[0]; swipe = e.touches.length === 1 && !e.target.closest(".daypick, .legend, .seg, .tools, #map, input, textarea") ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null; }, { passive: true });
-    pageEl.addEventListener("touchend", e => { if (!swipe || !D) return; const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, quick = e.timeStamp - swipe.at < 600; swipe = null;
-      if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2) return; const i = TABS.findIndex(x => x[0] === state.tab), n = dx < 0 ? i + 1 : i - 1; if (n >= 0 && n < TABS.length) go(TABS[n][0]); }, { passive: true });
+    { const pageEl = $("#main"), sc = $("#scroll"), blocked = ".daypick, .legend, .seg, .tools, .map, .peekshots, .shelf, .hangul, input, textarea, select"; let sw = null;
+      pageEl.addEventListener("touchstart", e => { sw = null; if (e.touches.length !== 1 || !D || document.body.dataset.busy || e.target.closest(blocked)) return; const t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, at: e.timeStamp, dx: 0, lock: false }; }, { passive: true });
+      pageEl.addEventListener("touchmove", e => { if (!sw) return; const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+        if (!sw.lock) { if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.5) return; sw.lock = true; } // decide once whether this is a sideways drag
+        if (e.cancelable) e.preventDefault();
+        const i = TABS.findIndex(x => x[0] === state.tab), edge = (dx > 0 && i === 0) || (dx < 0 && i === TABS.length - 1); sw.dx = edge ? dx * .25 : dx; // the first and last tabs resist
+        const p = pageEl.firstElementChild; if (p) p.style.translate = sw.dx + "px 0"; }, { passive: false });
+      const end = e => { if (!sw) return; const g = sw; sw = null; if (!g.lock) return;
+        const p = pageEl.firstElementChild, i = TABS.findIndex(x => x[0] === state.tab), n = g.dx < 0 ? i + 1 : i - 1, quick = Math.abs(g.dx) / Math.max(1, e.timeStamp - g.at) > .45;
+        if ((Math.abs(g.dx) > sc.clientWidth * .28 || (quick && Math.abs(g.dx) > 30)) && n >= 0 && n < TABS.length) return go(TABS[n][0], true, false, { dx: g.dx });
+        if (p) { p.style.translate = ""; if (p.animate) p.animate([{ translate: g.dx + "px 0" }, { translate: "0 0" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" }); } }; // not far enough: spring back
+      pageEl.addEventListener("touchend", end, { passive: true }); pageEl.addEventListener("touchcancel", end, { passive: true }); }
     document.addEventListener("keydown", e => { if (!D || driverCard || document.querySelector(".gal, .sheet") || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(), i = TABS.findIndex(t => t[0] === state.tab);
       if (k === "q" && i > 0) go(TABS[i - 1][0]); else if (k === "e" && i < TABS.length - 1) go(TABS[i + 1][0]); });
     const clock = () => { const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", weekday: "short" }).format(new Date()); $("#clock").replaceChildren(h("small", "SEOUL"), t); };
@@ -1396,8 +1429,8 @@ $("#lockform").addEventListener("submit", async e => {
   e.preventDefault(); const btn = $("#unlock"), msg = $("#lockmsg"), p = $("#pass").value;
   btn.disabled = true; btn.textContent = "Opening…"; msg.textContent = "";
   sfx.play("pick"); // also wakes the audio engine while the tap is still fresh
-  try { await open(p, { silent: true }); sfx.play("open", 20); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); $("#keep").checked ? store.set(K_PASS, p) : store.del(K_PASS); $("#pass").value = ""; }
-  catch (err) { msg.textContent = err instanceof TypeError || /HTTP/.test(err.message) ? "Couldn't load the trip. Check your connection." : "That passphrase didn't work."; sfx.play("error", [30, 40, 30]); }
+  try { await open(p, { silent: true }); sfx.play("open"); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); $("#keep").checked ? store.set(K_PASS, p) : store.del(K_PASS); $("#pass").value = ""; }
+  catch (err) { msg.textContent = err instanceof TypeError || /HTTP/.test(err.message) ? "Couldn't load the trip. Check your connection." : "That passphrase didn't work."; sfx.play("error"); }
   btn.disabled = false; btn.textContent = "Open";
 });
 $("#lockagain").addEventListener("click", e => { e.preventDefault(); store.del(K_PASS); epoch++; D = null; pass = null; loadedIv = null; keyCache = null; clearInterval(vToday.iv); clearInterval(vToday.zv); if (mapInst) { mapInst.remove(); mapInst = null; } if (sideMap) { sideMap.remove(); sideMap = null; } sideSync = sideRedraw = null; $("#main").replaceChildren(); $("#title").textContent = $("#subtitle").textContent = $("#xplabel").textContent = ""; document.documentElement.classList.remove("saved"); $("#app").hidden = true; $("#lock").classList.remove("open"); $("#pass").focus(); });
