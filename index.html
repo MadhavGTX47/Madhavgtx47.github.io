@@ -208,10 +208,10 @@ button, a, summary { -webkit-tap-highlight-color:transparent; touch-action:manip
 .fold summary::after { content:""; width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); rotate:45deg; transition:rotate .25s var(--ease); margin-left:4px; }
 .fold[open] summary::after { rotate:225deg; }
 .fold summary .chip { margin-left:auto; }
-#map { height:min(68dvh,560px); border-radius:var(--r); overflow:hidden; border:1px solid var(--line); background:var(--surface); }
-#map.all .pin { display:none; }
-#map .pin { background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:var(--r); box-shadow:none; font:600 11px/1.2 system-ui,sans-serif; padding:3px 6px; }
-#map .pin::before { display:none; }
+.map { border-radius:var(--r); overflow:hidden; border:1px solid var(--line); background:var(--surface); isolation:isolate; }
+.map.all .pin { display:none; }
+.map .pin { background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:var(--r); box-shadow:none; font:600 11px/1.2 system-ui,sans-serif; padding:3px 6px; }
+.map .pin::before { display:none; }
 .legend { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
 .legend button { display:flex; align-items:center; gap:6px; font-size:13px; padding:6px 12px; border-radius:999px; background:var(--surface); border:1px solid var(--line); transition:scale .3s var(--spring); }
 .legend button[aria-pressed="true"] { border-color:var(--text); }
@@ -304,7 +304,7 @@ kbd { font:600 11px/1 ui-monospace,Consolas,monospace; border:1px solid var(--li
 :root.light { --surface:#fffdf8; --raised:#f3efe6; --line:rgba(20,18,12,.16); --accent:#c93421; }
 #bg::before { content:""; position:absolute; inset:0; z-index:1; opacity:.07; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
 :focus-visible { border-radius:2px; }
-.card, .iconbtn, .daybtn, .field, .btn, #map, .legend button, .chip, .stopcard img, .count div, kbd, #toast, .seal { border-radius:var(--r); box-shadow:none; }
+.card, .iconbtn, .daybtn, .field, .btn, .map, .legend button, .chip, .stopcard img, .count div, kbd, #toast, .seal { border-radius:var(--r); box-shadow:none; }
 .btn, .seal, .crest { box-shadow:none; }
 .seal { border-radius:4px; }
 
@@ -566,7 +566,7 @@ img.bad { visibility:hidden; }
 .shelf { display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:6px; }
 .shelf .pic img { width:100%; aspect-ratio:1; object-fit:cover; display:block; border-radius:var(--r); }
 .mapwrap { display:grid; gap:14px; }
-@media (min-width:980px) { .mapwrap { grid-template-columns:minmax(0, 1.5fr) minmax(220px, 1fr); align-items:start; } .maplist { max-height:min(68dvh, 560px); overflow-y:auto; } }
+@media (min-width:980px) { .mapwrap { grid-template-columns:minmax(0, 1.5fr) minmax(220px, 1fr); align-items:start; } .maplist { max-height:clamp(320px, calc(100dvh - 310px), 720px); overflow-y:auto; } }
 .maplist .sect { font-size:16px; margin:14px 0 6px; } .maplist .sect:first-child { margin-top:0; }
 .maprow { display:grid; grid-template-columns:10px 62px 1fr; align-items:center; gap:10px; width:100%; text-align:left; padding:10px 4px; border-top:1px solid var(--line); font-size:14px; }
 .maprow i { width:10px; height:10px; } .maprow time { font:500 11px/1 var(--mono); color:var(--muted); }
@@ -585,7 +585,9 @@ img.bad { visibility:hidden; }
 .sealmark { position:fixed; left:50%; top:42%; z-index:45; translate:-50% -50%; display:grid; justify-items:center; gap:8px; pointer-events:none; }
 .sealmark b { display:grid; place-items:center; width:132px; height:132px; background:var(--accent); color:#fff; font:700 84px/1 system-ui, sans-serif; border-radius:6px; outline:3px solid var(--accent); outline-offset:5px; }
 .sealmark span { font:600 16px/1.2 var(--serif); background:var(--surface); border:1px solid var(--line); padding:6px 12px; border-radius:var(--r); }
-#map { height:clamp(320px, calc(100dvh - 310px), 720px); }
+.map { height:clamp(280px, 52dvh, 720px); }
+@media (min-width:700px) { .map { height:clamp(320px, calc(100dvh - 310px), 720px); } }
+.leaflet-container img { background:none !important; animation:none !important; }
 .maprow i { width:20px; height:20px; display:grid; place-items:center; font:700 10px/1 var(--mono); font-style:normal; color:#10121f; border-radius:2px; }
 .maprow { grid-template-columns:20px 62px 1fr; }
 .sheet { position:fixed; inset:0; z-index:34; background:rgba(5,6,13,.6); display:grid; align-items:end; animation:fadein .2s both; }
@@ -602,6 +604,19 @@ img.bad { visibility:hidden; }
 .stop time.moved { color:var(--gold); }
 .acts .skipbtn { margin-left:auto; }
 .tl > .freed { list-style:none; font:500 11px/1.5 var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--gold); padding:4px 0 8px; }
+
+/* ---- Fixes from the bug sweep */
+.stop { grid-template-columns:58px 22px 1fr; } .tl::before { left:74.5px; }
+@media (max-width:699px) { .stop { grid-template-columns:54px 18px 1fr; } .tl::before { left:66.5px; } }
+@media (max-width:340px) { .stop { grid-template-columns:52px 18px 1fr; } .tl::before { left:64.5px; } }
+.stop time { white-space:nowrap; }
+#toast, .sealmark { width:max-content; max-width:calc(100vw - 32px); }
+#lock.open .seal { animation:none; }
+section.view > h2.sub { animation:none !important; }
+.chip.travel, .chip.errand, .pagehead .kotitle, #lockmsg { color:color-mix(in srgb, var(--accent) 72%, var(--text)); }
+:root.light { --jade:#17755b; }
+@media (min-width:700px) { #nextbar small, #nextbar b { white-space:normal; } }
+.galcount:empty { display:none; }
 </style>
 </head>
 <body>
@@ -765,7 +780,7 @@ function openGallery(items, start = 0, title = "", extra) {
   const close = () => { g.remove(); document.removeEventListener("keydown", key); if (back && back.isConnected) back.focus(); };
   const key = e => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") strip.scrollBy({ left: strip.clientWidth, behavior: "smooth" }); if (e.key === "ArrowLeft") strip.scrollBy({ left: -strip.clientWidth, behavior: "smooth" }); };
   const at = () => Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth));
-  const label = () => { const i = Math.min(items.length - 1, at()), it = items[i]; count.textContent = (i + 1) + " / " + items.length; cap.textContent = [it.caption, it.credit].filter(Boolean).join(" · "); };
+  const label = () => { const i = Math.min(items.length - 1, at()), it = items[i]; count.textContent = items.length > 1 ? (i + 1) + " / " + items.length : ""; cap.textContent = [it.caption, it.credit].filter(Boolean).join(" · "); };
   const g = h("div.gal", { role: "dialog", "aria-modal": "true", "aria-label": title || "Photos" },
     h("div.galbar", h("strong", title), count, extra && h("button", { type: "button", onclick: () => extra.run(items[at()], close) }, extra.label), h("button.btn", { type: "button", onclick: close }, "Close")), strip, cap);
   document.body.append(g); strip.scrollTo({ left: start * strip.clientWidth, behavior: "instant" }); label();
@@ -774,7 +789,7 @@ function openGallery(items, start = 0, title = "", extra) {
 }
 // The traveller's own photos live in the browser's database on this device (they are too big for ordinary storage).
 const photoDB = { open() { return this.p ||= new Promise((res, rej) => { const r = indexedDB.open("seoul26", 1); r.onupgradeneeded = () => r.result.createObjectStore("photos", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
-  async run(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("photos", mode), q = fn(t.objectStore("photos")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); },
+  async run(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("photos", mode), q = fn(t.objectStore("photos")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error("aborted")); }); },
   all() { return this.run("readonly", st => st.getAll()); }, put(x) { return this.run("readwrite", st => st.put(x)); }, del(id) { return this.run("readwrite", st => st.delete(id)); } };
 async function shrink(file) { // phone photos are several megabytes; keep a 1400-pixel copy
   const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
@@ -782,12 +797,13 @@ async function shrink(file) { // phone photos are several megabytes; keep a 1400
   return new Promise(res => c.toBlob(res, "image/jpeg", .82));
 }
 function photoShelf() {
-  const grid = h("div.shelf"), pick = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true }), box = h("div.photos", h("h3.sect", "My photos"), h("label.btn.addphoto", "Add a photo", pick), grid);
-  let urls = [];
+  const grid = h("div.shelf"), pick = h("input.vh", { type: "file", accept: "image/*", multiple: true }), box = h("div.photos", h("h3.sect", "My photos"), h("label.btn.addphoto", "Add a photo", pick), grid);
+  photoShelf.urls = photoShelf.urls || []; photoShelf.urls.forEach(u => URL.revokeObjectURL(u)); photoShelf.urls = [];
+  let urls = photoShelf.urls;
   const draw = async () => { let list = []; try { list = (await photoDB.all()).sort((a, b) => b.id - a.id); } catch { grid.replaceChildren(h("p.muted", "Photos can't be saved in this browser.")); return; }
-    urls.forEach(u => URL.revokeObjectURL(u)); urls = list.map(p => URL.createObjectURL(p.blob));
+    urls.forEach(u => URL.revokeObjectURL(u)); urls = photoShelf.urls = list.map(p => URL.createObjectURL(p.blob));
     const items = list.map((p, i) => ({ src: urls[i], blob: true, id: p.id, caption: new Date(p.id).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) }));
-    grid.replaceChildren(...(items.length ? items.map((it, i) => h("button.pic", { type: "button", "aria-label": "Photo from " + it.caption, onclick: () => openGallery(items, i, "My photos", { label: "Delete", run: async (cur, close) => { await photoDB.del(cur.id); close(); toast("Photo deleted"); draw(); } }) }, h("img", { src: it.src, alt: "", class: "ok" }))) : [h("p.muted", "Nothing yet. Snap a menu, a shop front or a receipt.")])); };
+    grid.replaceChildren(...(items.length ? items.map((it, i) => h("button.pic", { type: "button", "aria-label": "Photo from " + it.caption, onclick: () => openGallery(items, i, "My photos", { label: "Delete", run: async (cur, close) => { if (!confirm("Delete this photo? It only exists on this device.")) return; await photoDB.del(cur.id); close(); toast("Photo deleted"); draw(); } }) }, h("img", { src: it.src, alt: "", class: "ok" }))) : [h("p.muted", "Nothing yet. Snap a menu, a shop front or a receipt.")])); };
   pick.addEventListener("change", async () => { let n = 0; for (const f of pick.files) { try { await photoDB.put({ id: Date.now() + n, blob: await shrink(f) }); n++; } catch {} } pick.value = ""; toast(n ? (n === 1 ? "Photo saved" : n + " photos saved") : "Couldn't save that photo"); if (n) sfx.play("done"); draw(); });
   draw(); return box;
 }
@@ -850,11 +866,12 @@ const ICONS = {
 };
 function icon(id) { const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.innerHTML = ICONS[id]; return svg; }
 const toMin = t => { const [H, M] = t.split(":").map(Number); return H * 60 + M; }, toHM = m => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const dur = m => m >= 1440 ? Math.floor(m / 1440) + " d" : m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "") : m + " min";
 const isFixed = st => st.tag === "travel" || !!st.fixed; // trains, flights and check-outs keep their time
 function plan(day) { // the day's stops with skips applied: [{ st, id, t (adjusted "HH:MM"), skipped, moved (minutes earlier), len }]
   let shift = 0;
   return day.stops.map((st, i) => { const id = stopKey(day, st), base = toMin(st.t), next = day.stops[i + 1], len = next ? Math.max(0, toMin(next.t) - base) : 60, fixed = isFixed(st), skipped = !fixed && !!(state.skip && state.skip[id]);
-    if (fixed) shift = 0; const row = { st, id, t: toHM(base - shift), skipped, moved: skipped ? 0 : shift, len, fixed }; if (skipped) shift += len; return row; });
+    if (fixed) shift = 0; const row = { st, id, t: skipped ? st.t : toHM(base - shift), skipped, moved: skipped ? 0 : shift, len, fixed }; if (skipped) shift += len; return row; });
 }
 const stopKey = (d, st) => d.date + "|" + (st.id || st.t + "|" + st.name);
 function carryOver() { let moved = false; // ticks saved under the old time-and-name key move to the permanent id
@@ -865,7 +882,7 @@ function nextBar() {
   const now = window.__now ? new Date(window.__now).getTime() : Date.now(); let hit = null; // __now lets the strip be tested before the trip
   if (now >= new Date(D.meta.start).getTime() - 864e5 && now <= new Date(D.meta.end).getTime()) for (const day of D.days) { for (const r of plan(day)) { if (r.skipped) continue; const t = at(day.date, r.t).getTime(); if (t > now) { hit = { day, st: r.st, t, shown: r.t }; break; } } if (hit) break; }
   bar.hidden = !hit; document.body.classList.toggle("has-next", !!hit); if (!hit) return;
-  const mins = Math.max(1, Math.round((hit.t - now) / 6e4)), when = mins >= 1440 ? Math.floor(mins / 1440) + " d" : mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60) + " min" : mins + " min", p = hit.st.place && D.places[hit.st.place];
+  const mins = Math.max(1, Math.round((hit.t - now) / 6e4)), when = dur(mins), p = hit.st.place && D.places[hit.st.place];
   bar.replaceChildren(h("button.nb-main", { type: "button", onclick() { state.day = hit.day.date; save(); go("days"); } }, h("small", "Next · " + fmt12(hit.shown) + " · in " + when), h("b", hit.st.name)),
     p && h("a", { href: naver(p), target: "_blank", rel: "noopener", "aria-label": "Directions to " + p.name }, "Go"));
 }
@@ -901,7 +918,7 @@ document.addEventListener("click", e => { const t = e.target.closest && e.target
 function calendarFile() {
   const z = n => String(n).padStart(2, "0"), utc = t => t.getUTCFullYear() + z(t.getUTCMonth() + 1) + z(t.getUTCDate()) + "T" + z(t.getUTCHours()) + z(t.getUTCMinutes()) + "00Z";
   const esc = t => String(t || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Seoul 2026//EN", "CALSCALE:GREGORIAN"], stamp = utc(new Date());
-  for (const d of D.days) d.stops.forEach((st, i) => { const from = at(d.date, st.t), nx = d.stops[i + 1], to = nx ? at(d.date, nx.t) : new Date(from.getTime() + 36e5), p = st.place && D.places[st.place];
+  for (const d of D.days) plan(d).filter(r => !r.skipped).forEach((r, i, rows) => { const st = r.st, from = at(d.date, r.t), nx = rows[i + 1], to = nx ? at(d.date, nx.t) : new Date(from.getTime() + 36e5), p = st.place && D.places[st.place];
     const alarm = st.tag === "travel" || /check out|ktx|leave/i.test(st.name);
     L.push("BEGIN:VEVENT", "UID:" + stopKey(d, st).replace(/\W/g, "-") + "@seoul26", "DTSTAMP:" + stamp, "DTSTART:" + utc(from), "DTEND:" + utc(to), "SUMMARY:" + esc(st.name), "DESCRIPTION:" + esc(st.note || (p && p.note) || ""));
     if (p) L.push("LOCATION:" + esc(p.name + (p.ko ? " " + p.ko : "")));
@@ -923,8 +940,8 @@ function stopRow(day, row, i, rows) {
   const now = Date.now(), start = at(day.date, row.t).getTime(), nextRow = rows.slice(i + 1).find(r => !r.skipped), end = nextRow ? at(day.date, nextRow.t).getTime() : start + 36e5;
   const li = h("li.stop.rise" + (row.skipped ? ".skipped" : ""), { style: `--i:${i}` });
   const skip = () => { state.skip ||= {}; if (row.skipped) delete state.skip[id]; else state.skip[id] = true; save(); haptic("pick");
-    const mins = row.len, span = mins >= 60 ? Math.floor(mins / 60) + " h" + (mins % 60 ? " " + (mins % 60) + " min" : "") : mins + " min";
-    toast(row.skipped ? "Back on the plan" : "Skipped. " + span + " freed up."); li.parentNode.replaceWith(timeline(day)); progress(); nextBar(); };
+    const span = dur(row.len);
+    toast(row.skipped ? "Back on the plan" : "Skipped. " + span + " freed up."); const ol = timeline(day); li.parentNode.replaceWith(ol); const again = ol.querySelectorAll("li.stop")[i]; if (again && again.querySelector(".skipbtn")) again.querySelector(".skipbtn").focus({ preventScroll: true }); progress(); nextBar(); };
   const paint = () => { li.classList.toggle("done", !!state.done[id]); li.classList.toggle("now", !row.skipped && !state.done[id] && now >= start && now < end); };
   li.append(h("time" + (row.moved ? ".moved" : ""), { datetime: row.t, title: row.moved ? "Moved " + row.moved + " min earlier" : null }, fmt12(row.t).replace(" ", " ")), h("span.dot"),
     h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); const all = state.done[id] && plan(day).every(x => x.skipped || state.done[x.id]); sfx.play(all ? "sealed" : state.done[id] ? "done" : "undo"); if (all) sealDay(day); } },
@@ -937,7 +954,7 @@ function stopRow(day, row, i, rows) {
   paint(); return li;
 }
 function timeline(day) { const rows = plan(day), out = rows.filter(r => r.skipped), freed = out.reduce((n, r) => n + r.len, 0);
-  return h("ol.tl", out.length ? h("li.freed", out.length + (out.length === 1 ? " stop" : " stops") + " skipped · " + (freed >= 60 ? Math.floor(freed / 60) + " h " + (freed % 60) + " min" : freed + " min") + " freed · later stops moved earlier") : null, rows.map((r, i) => stopRow(day, r, i, rows))); }
+  return h("ol.tl", out.length ? h("li.freed", out.length + (out.length === 1 ? " stop" : " stops") + " skipped · " + dur(freed) + " freed · later stops moved earlier") : null, rows.map((r, i) => stopRow(day, r, i, rows))); }
 
 function vToday() {
   const start = new Date(D.meta.start), end = new Date(D.meta.end), now = new Date(), today = seoulToday();
@@ -958,7 +975,7 @@ function vToday() {
       for (const st of stops) { if (at(day.date, st.t).getTime() <= t) cur = st; else { nxt = st; break; } }
       const mins = nxt ? Math.max(1, Math.round((at(day.date, nxt.t).getTime() - t) / 6e4)) : 0;
       title.textContent = cur ? cur.name : day ? day.title : D.meta.title;
-      next.textContent = nxt ? `Next: ${nxt.name} at ${fmt12(nxt.t)}, in ${mins >= 60 ? Math.floor(mins / 60) + " h " + (mins % 60) + " min" : mins + " min"}` : day ? "Last stop of the day." : ""; };
+      next.textContent = nxt ? `Next: ${nxt.name} at ${fmt12(nxt.t)}, in ${dur(mins)}` : day ? "Last stop of the day." : ""; };
     upd(); clearInterval(vToday.iv); vToday.iv = setInterval(() => hero.isConnected ? upd() : clearInterval(vToday.iv), 30000);
   }
   v.append(hero);
@@ -1089,7 +1106,7 @@ function vCodex() {
   };
   const results = q => { const has = t => t && t.toLowerCase().includes(q);
     const ph = D.phrases.flatMap(g => g.items).filter(it => it.some(has)), nt = notes.flatMap(g => g.items.filter(has).map(t => [g.cat, t]));
-    return [h("p.lead", `${ph.length} phrases and ${nt.length} notes match.`), ph.length ? h("div.card.group", ph.slice(0, 40).map(phrase)) : null,
+    return [h("p.lead", ph.length + nt.length ? `${ph.length} ${ph.length === 1 ? "phrase" : "phrases"} and ${nt.length} ${nt.length === 1 ? "note" : "notes"} match.` : `No matches for "${find.value.trim()}".`), ph.length ? h("div.card.group", ph.slice(0, 40).map(phrase)) : null,
       nt.length ? h("div.card.group", h("ul.tips", nt.slice(0, 40).map(([cat, t]) => h("li", h("span.chip", cat), " ", t)))) : null]; };
   const body = h("div"), seg = h("div.seg", { role: "tablist" });
   const find = h("input.find", { type: "search", placeholder: "Search phrases and notes: exit, spicy, taxi…", "aria-label": "Search phrases and notes", enterkeyhint: "search", oninput() { paint(); } });
@@ -1104,13 +1121,13 @@ function vCodex() {
 
 let leaflet = null, mapInst = null;
 function loadLeaflet() {
-  return leaflet ||= new Promise((res, rej) => {
+  return leaflet ||= new Promise((res, rej) => { rej = (f => e => { leaflet = null; f(e); })(rej);
     document.head.append(h("link", { rel: "stylesheet", href: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" }));
     document.head.append(h("script", { src: "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js", onload: () => res(window.L), onerror: rej }));
   });
 }
 function vMap() {
-  const box = h("div.rise", { id: "map" }, h("p.muted", { style: "padding:16px" }, "Loading the map…")), legend = h("div.legend"), list = h("div.maplist");
+  const box = h("div.rise.map", { id: "map" }, h("p.muted", { style: "padding:16px" }, "Loading the map…")), legend = h("div.legend"), list = h("div.maplist");
   const v = h("section.view", h("h2", "Map"), h("p.lead", "Every stop, coloured by day. Tap a stop in the list to find its pin."), legend, h("div.mapwrap", box, list));
   loadLeaflet().then(L => {
     if (!box.isConnected) return; box.replaceChildren();
@@ -1157,11 +1174,11 @@ const riseIn = el => { if (!el || !el.animate || calmNow()) return; [...el.child
 //   then          the new page's blocks rise in reading order; the disc finishes, the old page is dropped, the disc melts
 let discEl = null, discKey = "";
 function discFor(tint) {
-  if (!discEl) { discEl = document.createElement("canvas"); discEl.width = discEl.height = 384; discEl.className = "disc"; }
+  if (!discEl) { discEl = document.createElement("canvas"); discEl.width = discEl.height = 768; discEl.className = "disc"; } // drawn at twice its 384-pixel layout size so the edge stays sharp when stretched
   discEl.getAnimations().forEach(x => x.cancel());
   const key = tint + "|" + document.documentElement.className;
   if (key !== discKey) { discKey = key; const c = discEl.getContext("2d"), cs = getComputedStyle(document.documentElement), ink = /^var/.test(tint) ? cs.getPropertyValue("--accent").trim() : tint;
-    c.clearRect(0, 0, 384, 384); c.beginPath(); c.arc(192, 192, 191, 0, 6.2832); c.fillStyle = cs.getPropertyValue("--raised").trim() || "#191d38"; c.fill();
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 384, 384); c.beginPath(); c.arc(192, 192, 191, 0, 6.2832); c.fillStyle = cs.getPropertyValue("--raised").trim() || "#191d38"; c.fill();
     c.globalAlpha = .1; c.fillStyle = ink; c.fill(); c.globalAlpha = 1; c.lineWidth = 1.4; c.strokeStyle = ink; c.beginPath(); c.arc(192, 192, 190.3, 0, 6.2832); c.stroke(); }
   return discEl;
 }
@@ -1179,12 +1196,12 @@ function expandFrom(tab, update, info = {}) {
   document.body.dataset.busy = "1"; // pauses the snow
 
   // Measure the old page while it is still in place: where it sits on screen, and where its heading icon sits inside the page area.
-  const sc = $("#scroll"), m0 = main.getBoundingClientRect(), y0 = sc.scrollTop, r = old && old.getBoundingClientRect(), c0 = old && old.firstElementChild && old.firstElementChild.getBoundingClientRect(), oi = old && old.querySelector(".pgicon svg"), i0 = oi && oi.getBoundingClientRect();
+  const sc = $("#scroll"), y0 = sc.scrollTop, r = old && old.getBoundingClientRect(), c0 = old && old.firstElementChild && old.firstElementChild.getBoundingClientRect(), oi = old && old.querySelector(".pgicon svg"), i0 = oi && oi.getBoundingClientRect();
   // Go to where this tab was left (the top for a first visit, or when its own tab is tapped again), with the page area held open so nothing jumps.
   if (info.from) scrollPos[info.from] = y0;
   const target = info.to && info.to !== info.from ? scrollPos[info.to] || 0 : 0;
   main.style.minHeight = target + sc.clientHeight + "px"; if (old) old.remove(); sc.scrollTo({ top: target, left: 0, behavior: "instant" });
-  const m = main.getBoundingClientRect(), t = tab.getBoundingClientRect(), sr = sc.getBoundingClientRect(), top = sr.top, left = sr.left, W = innerWidth - left, H = innerHeight - top;
+  const t = tab.getBoundingClientRect(), sr = sc.getBoundingClientRect(), top = sr.top, left = sr.left, W = innerWidth - left, H = innerHeight - top;
 
   // The disc and the old page share one box that covers only the page area, so neither can spill over the banner or the menu.
   const ox = t.left + t.width / 2 - left, oy = t.top + t.height / 2 - top, R = Math.max(Math.hypot(ox, oy), Math.hypot(W - ox, oy), Math.hypot(ox, H - oy), Math.hypot(W - ox, H - oy)) + 8;
@@ -1199,9 +1216,10 @@ function expandFrom(tab, update, info = {}) {
   disc.animate([{ scale: 22 / 192 }, { scale: R / 192 }], { duration: 420, easing: std, fill: "forwards" }).finished.then(settle, () => {});
 
   // The tab's icon flies to where the heading icon will be. Every page lays its heading out the same way, so the old page's icon gives the exact spot.
-  const from = tab.querySelector("svg");
-  if (from && i0) {
-    const f = from.getBoundingClientRect(), gx = i0.left + i0.width / 2, gy = i0.top + y0 - target + i0.height / 2, dx = gx - (f.left + f.width / 2), dy = gy - (f.top + f.height / 2), k = i0.width / f.width, fly = from.cloneNode(true);
+  if (i0) expandFrom.spot = { x: i0.left + i0.width / 2, y: i0.top + y0 + i0.height / 2, w: i0.width }; // heading-icon position in page coordinates, kept for taps that arrive while the page area is empty
+  const from = tab.querySelector("svg"), spot = expandFrom.spot;
+  if (from && spot) {
+    const f = from.getBoundingClientRect(), gx = spot.x, gy = spot.y - target, dx = gx - (f.left + f.width / 2), dy = gy - (f.top + f.height / 2), k = spot.w / f.width, fly = from.cloneNode(true);
     fly.setAttribute("class", "flyicon"); fly.style.left = f.left + "px"; fly.style.top = f.top + "px"; fly.style.width = f.width + "px"; fly.style.height = f.height + "px";
     fly.style.color = tint; document.body.append(fly);
     const land = () => { const ic = main.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; if (fly.isConnected && run === expandFrom.run) sfx.play("land"); fly.remove(); };
@@ -1225,7 +1243,7 @@ function expandFrom(tab, update, info = {}) {
   requestAnimationFrame(() => requestAnimationFrame(build)); setTimeout(build, 90);
 }
 function swap(update, info) { // a hidden page or a reduced-motion setting gets the new page with no animation
-  if (calmNow()) return update();
+  if (calmNow()) { const sc = $("#scroll"), i = info || {}; if (i.from) scrollPos[i.from] = sc.scrollTop; update(false); sc.scrollTo({ top: i.to && i.to !== i.from ? scrollPos[i.to] || 0 : 0, left: 0, behavior: "instant" }); return; }
   expandFrom(document.querySelector('.tab[aria-selected="true"]'), update, info);
 }
 function moveGlide() {
@@ -1292,7 +1310,7 @@ $("#lockagain").addEventListener("click", e => { e.preventDefault(); store.del(K
   hb.addEventListener("click", () => { hapticLevel = steps[(steps.findIndex(x => x[0] === hapticLevel) + 1) % steps.length][0]; store.set("seoul26.haptic", hapticLevel); label(); haptic("done"); }); }
 function askClaude() {
   const today = seoulToday(), day = D.days.find(x => x.date === (state.tab === "days" ? state.day : today)) || D.days.find(x => x.date === state.day) || D.days[0];
-  const context = "I'm on a solo trip to Seoul, South Korea (" + D.meta.subtitle + "). I don't drink alcohol. Plan for " + fmtDay(day.date, { weekday: "long", month: "long", day: "numeric" }) + ": " + day.stops.map(x => fmt12(x.t) + " " + x.name).join("; ") + ".";
+  const context = "I'm on a solo trip to Seoul, South Korea (" + D.meta.subtitle + "). I don't drink alcohol. Plan for " + fmtDay(day.date, { weekday: "long", month: "long", day: "numeric" }) + ": " + plan(day).filter(r => !r.skipped).map(r => fmt12(r.t) + " " + r.st.name).join("; ") + ".";
   const ta = h("textarea.mine", { rows: 4, placeholder: "What do you want to know?", "aria-label": "Your question" }), back = document.activeElement;
   const close = () => { sheet.remove(); document.removeEventListener("keydown", key); if (back && back.isConnected) back.focus(); }, key = e => { if (e.key === "Escape") close(); };
   const send = q => { const text = (q || ta.value).trim(); if (!text) { ta.focus(); return; } window.open("https://claude.ai/new?q=" + encodeURIComponent(context + "\n\nMy question: " + text), "_blank", "noopener"); close(); };
