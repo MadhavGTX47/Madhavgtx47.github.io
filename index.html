@@ -650,6 +650,26 @@ section.view > h2.sub { animation:none !important; }
 .hud .xp { overflow:visible; }
 .hud .xp b { position:absolute; top:-2px; width:1px; height:6px; background:var(--muted); opacity:.7; }
 #scroll { touch-action:pan-y pinch-zoom; }
+
+/* ---- Photo covers, larger stop photos, tilt, and the unfolded status bar */
+.slides { position:absolute; inset:0; z-index:-2; background:#15182a; }
+.slides img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 1.4s ease; animation:none !important; background:none; }
+.slides img.on { opacity:1; }
+@media (prefers-reduced-motion: no-preference) { .slides img.on { animation:kenburns 9s ease-out both !important; } }
+.cover { position:relative; overflow:hidden; isolation:isolate; display:flex; align-items:flex-end; min-height:clamp(180px, 30vw, 300px); margin-bottom:12px; color:#fff; }
+.cover::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg, rgba(8,9,18,.08) 0%, rgba(8,9,18,.45) 50%, rgba(8,9,18,.92) 100%); }
+.covertext { padding:18px 18px 16px; display:grid; gap:4px; }
+.covertext h3 { font-size:clamp(28px, 5.4vw, 48px); letter-spacing:-.03em; line-height:1.05; }
+.covertext p { margin:0; font-size:14px; opacity:.9; max-width:60ch; } .covertext .area { font:500 11px/1.5 var(--mono); letter-spacing:.05em; opacity:.8; }
+.stopcard img { width:76px; height:76px; }
+@media (min-width:700px) { .stopcard img { width:148px; height:104px; } .stopcard { align-items:stretch; gap:16px; } .stopcard .tick { align-self:center; } }
+#bg .moon { transform:translate3d(calc(var(--px, 0px) * -1.5), calc(var(--py, 0px) * -1.2), 0); transition:transform .3s ease-out; }
+#bg .pavilion { transform:translate3d(calc(var(--px, 0px) * 1), calc(var(--py, 0px) * .4), 0); transition:transform .3s ease-out; }
+#bg .r1 { transform:translate3d(calc(var(--px, 0px) * -.5), 0, 0); transition:transform .3s ease-out; }
+#bg .r3 { transform:translate3d(calc(var(--px, 0px) * .7), 0, 0); transition:transform .3s ease-out; }
+#bg canvas { transform:translate3d(calc(var(--px, 0px) * .4), calc(var(--py, 0px) * .4), 0); transition:transform .3s ease-out; }
+/* Unfolded, Android draws its own grey status bar and ignores the app's colour, so the top bar fades out of that grey. */
+@media (min-width:700px) and (display-mode: standalone) and (prefers-color-scheme: dark) { :root:not(.light) .hud { background:linear-gradient(#404044 0%, rgba(64,64,68,.55) 45%, rgba(64,64,68,0) 100%); } }
 </style>
 </head>
 <body>
@@ -744,6 +764,12 @@ const save = () => store.set(K_STATE, state);
   document.addEventListener("visibilitychange", sync); calm.addEventListener("change", sync);
   const link = $("#motion"), setStill = on => { document.body.classList.toggle("still", on); link.textContent = on ? "Play background" : "Pause background"; store.set("seoul26.still", on); sync(); };
   link.addEventListener("click", () => { setStill(!document.body.classList.contains("still")); });
+  if ("DeviceOrientationEvent" in window) { let base = null, shown = { x: 0, y: 0 }, queued = false;
+    addEventListener("deviceorientation", e => { if (e.gamma == null || e.beta == null || calm.matches || document.hidden || document.body.classList.contains("still") || document.body.dataset.busy) return;
+      if (!base) base = { g: e.gamma, b: e.beta }; base.g += (e.gamma - base.g) * .01; base.b += (e.beta - base.b) * .01; // the resting angle follows slowly, so any way of holding the phone is "level"
+      const x = Math.max(-1, Math.min(1, (e.gamma - base.g) / 22)), y = Math.max(-1, Math.min(1, (e.beta - base.b) / 22));
+      if (queued || Math.abs(x - shown.x) + Math.abs(y - shown.y) < .03) return; queued = true; // ignore sensor jitter
+      requestAnimationFrame(() => { queued = false; shown = { x, y }; bg.style.setProperty("--px", (x * 16).toFixed(1) + "px"); bg.style.setProperty("--py", (y * 10).toFixed(1) + "px"); }); }, { passive: true }); }
   size(); setStill(store.get("seoul26.still", false));
 })();
 
@@ -805,6 +831,13 @@ function h(sel, ...kids) {
 }
 const sized = (src, w) => src.replace(/\/\d+px-/, "/" + w + "px-"); // w: 250, 500 or 960, sizes Wikimedia serves
 const img = (src, alt = "", w = 500) => src ? h("img", { src: sized(src, w), alt, loading: "lazy", decoding: "async", referrerpolicy: "no-referrer", onload(e) { e.currentTarget.classList.add("ok"); }, onerror(e) { e.currentTarget.classList.add("ok", "bad"); } }) : null;
+const dayPhotos = (d, first) => [...new Set([first, ...d.stops.map(st => st.place && D.places[st.place] && D.places[st.place].img)].filter(Boolean))].slice(0, 6);
+function slides(urls, w) { // stacked photos that cross-fade every few seconds; stops by itself once its page is gone
+  const box = h("div.slides", urls.map((u, i) => { const im = img(u, "", w); if (i === 0) { im.loading = "eager"; im.setAttribute("fetchpriority", "high"); im.classList.add("on"); } return im; }));
+  if (urls.length > 1) { let i = 0, seenOnPage = false; const iv = setInterval(() => { if (box.isConnected) seenOnPage = true; else if (seenOnPage) return clearInterval(iv); else return;
+    if (document.hidden || document.body.dataset.busy || box.closest(".ghost")) return; box.children[i].classList.remove("on"); i = (i + 1) % box.children.length; box.children[i].classList.add("on"); }, 5200); }
+  return box;
+}
 const photosOf = x => [x.img && { src: x.img }, ...(x.imgs || []).map(i => ({ src: i.url || i, caption: i.caption, credit: i.credit }))].filter(Boolean);
 // Full-screen photo viewer: swipe sideways through the set.
 function openGallery(items, start = 0, title = "", extra) {
@@ -996,7 +1029,7 @@ function stopRow(day, row, i, rows) {
   const paint = () => { li.classList.toggle("done", !!state.done[id]); li.classList.toggle("now", !row.skipped && !state.done[id] && now >= start && now < end); };
   li.append(h("time" + (row.moved ? ".moved" : ""), { datetime: row.t, title: row.moved ? "Moved " + row.moved + " min earlier" : null }, fmt12(row.t).replace(" ", " ")), h("span.dot"),
     h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { if (li.dataset.held) { delete li.dataset.held; return; } state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); const all = state.done[id] && plan(day).every(x => x.skipped || state.done[x.id]); sfx.play(all ? "sealed" : state.done[id] ? "done" : "undo"); if (all) sealDay(day); } },
-      img(p && p.img, "", 250), h("span.body", h("strong", s.name),
+      img(p && p.img, "", innerWidth >= 700 ? 500 : 250), h("span.body", h("strong", s.name),
         (s.note || (p && p.note)) && h("span.note", s.note || p.note),
         h("span", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, s.tag && h("span.chip." + s.tag, s.tag), p && h("span.chip", p.area), s.optional && h("span.chip.opt", "optional: " + s.optional))),
       h("span.tick", { "aria-hidden": "true" }, "✓")),
@@ -1029,8 +1062,7 @@ function vToday() {
   const start = new Date(D.meta.start), end = new Date(D.meta.end), now = new Date(), today = seoulToday();
   const day = D.days.find(d => d.date === today), v = h("section.view");
   const heroImg = D.places[day ? (day.stops.find(s => s.place && D.places[s.place].img) || {}).place : "gyeongbokgung"];
-  const heroPic = img(heroImg && heroImg.img, "", 960); if (heroPic) { heroPic.loading = "eager"; heroPic.setAttribute("fetchpriority", "high"); }
-  const hero = h("div.card.hero.rise", heroPic);
+  const hero = h("div.card.hero.rise", slides(dayPhotos(day || D.days[now < start ? 1 : D.days.length - 1], heroImg && heroImg.img), 960));
   if (now < start) {
     const cd = h("div.count"), cells = ["days", "hours", "min", "sec"].map(l => { const b = h("b", "00"); cd.append(h("div", b, h("span", l))); return b; });
     hero.append(h("span.kicker", "Wheels down at Incheon in"), cd);
@@ -1118,7 +1150,7 @@ function vDays() {
       sideSync = () => { const top = $("#scroll").getBoundingClientRect().top + 90, rows = [...body.querySelectorAll("li.stop")]; let cur = rows.findIndex(li => li.getBoundingClientRect().bottom > top); if (cur < 0) cur = rows.length - 1;
         marks.forEach(m => { const hot = m.i === cur; m.mk.setStyle({ radius: hot ? 12 : 7, weight: hot ? 4 : 2 }); if (hot) { m.mk.bringToFront(); m.mk.openTooltip(); if (!sideMap.getBounds().pad(-.15).contains(m.mk.getLatLng())) sideMap.panTo(m.mk.getLatLng()); } else m.mk.closeTooltip(); }); };
       sideRedraw = () => drawPins(L); drawPins(L); }).catch(() => toast("The map needs a connection")); };
-  const draw = () => { const d = D.days.find(x => x.date === state.day); body.replaceChildren(h("p.lead", { style: "margin-bottom:10px" }, h("strong", d.title), " · ", d.area),
+  const draw = () => { const d = D.days.find(x => x.date === state.day); body.replaceChildren(h("div.card.cover", slides(dayPhotos(d), innerWidth >= 700 ? 960 : 500), h("div.covertext", h("span.kicker", "Ch. " + (D.days.indexOf(d) + 1) + " · " + fmtDay(d.date, { weekday: "long", month: "long", day: "numeric" })), h("h3", d.title), d.summary && h("p", d.summary), h("span.area", d.area))),
       d.tips && d.tips.length ? h("details.card.group.fold", {  }, h("summary", h("span", "Know before you go"), h("span.chip", String(d.tips.length))), h("ul.tips", d.tips.map(t => h("li", t)))) : null,
       timeline(d)); if (sideRedraw && sideMap) sideRedraw(); };
   D.days.forEach(d => pick.append(h("button.daybtn", { "aria-pressed": String(d.date === state.day), onclick(e) { sfx.play("pick"); state.day = d.date; save(); pick.querySelectorAll(".daybtn").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); draw(); riseIn(body); } },
