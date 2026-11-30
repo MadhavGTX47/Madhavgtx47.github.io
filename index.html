@@ -1280,8 +1280,9 @@ function discFor(tint) {
   discEl.getAnimations().forEach(x => x.cancel());
   const key = tint + "|" + document.documentElement.className;
   if (key !== discKey) { discKey = key; const c = discEl.getContext("2d"), cs = getComputedStyle(document.documentElement), ink = /^var/.test(tint) ? cs.getPropertyValue("--accent").trim() : tint;
-    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 384, 384); c.beginPath(); c.arc(192, 192, 191, 0, 6.2832); c.fillStyle = cs.getPropertyValue("--raised").trim() || "#191d38"; c.fill();
-    c.globalAlpha = .1; c.fillStyle = ink; c.fill(); c.globalAlpha = 1; c.lineWidth = 1.4; c.strokeStyle = ink; c.beginPath(); c.arc(192, 192, 190.3, 0, 6.2832); c.stroke(); }
+    const base = cs.getPropertyValue("--raised").trim() || "#191d38", fade = (col, a0) => { const g = c.createRadialGradient(192, 192, 0, 192, 192, 192); g.addColorStop(0, col); g.addColorStop(.86, col); g.addColorStop(1, "transparent"); c.globalAlpha = a0; c.fillStyle = g; c.beginPath(); c.arc(192, 192, 192, 0, 6.2832); c.fill(); };
+    c.setTransform(2, 0, 0, 2, 0, 0); c.clearRect(0, 0, 384, 384); fade(base, 1); fade(ink, .1); // solid to 86% of the radius, then a soft fall-off
+    c.globalAlpha = .75; c.lineWidth = 2.2; c.strokeStyle = ink; c.shadowColor = ink; c.shadowBlur = 5; c.beginPath(); c.arc(192, 192, 166, 0, 6.2832); c.stroke(); c.shadowBlur = 0; c.globalAlpha = 1; } // a glowing rim just inside the soft edge
   return discEl;
 }
 function expandFrom(tab, update, info = {}) {
@@ -1315,7 +1316,7 @@ function expandFrom(tab, update, info = {}) {
   if (old && c0) { const c1 = old.firstElementChild.getBoundingClientRect(); old.style.top = parseFloat(old.style.top) + (c0.top - c1.top) + "px"; old.style.left = parseFloat(old.style.left) + (c0.left - c1.left) + "px"; }
   const settle = () => { if (run !== expandFrom.run) return; if (old) old.remove();
     wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 40, easing: "linear", fill: "forwards" }).finished.then(() => { if (run === expandFrom.run) tidy(); }, () => {}); };
-  disc.animate([{ scale: 22 / 192 }, { scale: R / 192 }], { duration: 420, easing: std, fill: "forwards" }).finished.then(settle, () => {});
+  disc.animate([{ scale: 26 / 192 }, { scale: R / 160 }], { duration: 480, easing: "cubic-bezier(.3,.1,.2,1)", fill: "forwards" }).finished.then(settle, () => {});
 
   // The tab's icon flies to where the heading icon will be. Every page lays its heading out the same way, so the old page's icon gives the exact spot.
   if (i0) expandFrom.spot = { x: i0.left + i0.width / 2, y: i0.top + y0 + i0.height / 2, w: i0.width }; // heading-icon position in page coordinates, kept for taps that arrive while the page area is empty
@@ -1325,7 +1326,7 @@ function expandFrom(tab, update, info = {}) {
     fly.setAttribute("class", "flyicon"); fly.style.left = f.left + "px"; fly.style.top = f.top + "px"; fly.style.width = f.width + "px"; fly.style.height = f.height + "px";
     fly.style.color = tint; document.body.append(fly);
     const land = () => { const ic = main.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; if (fly.isConnected && run === expandFrom.run) sfx.play("land"); fly.remove(); };
-    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.2, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 460, easing: std, fill: "forwards" }).finished.then(land, land);
+    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.2, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 500, easing: std, fill: "forwards" }).finished.then(land, land);
   }
 
   // Two frames later, with those animations under way, build the new page and let its blocks rise.
@@ -1340,7 +1341,7 @@ function expandFrom(tab, update, info = {}) {
       .filter(el => { const q = el.getBoundingClientRect(); return q.height > 0 && q.top < innerHeight && q.bottom > 0; }).slice(0, 8);
     const gone = performance.now() - t0, cx = t.left + t.width / 2, cy = t.top + t.height / 2;
     parts.forEach(el => { const q = el.getBoundingClientRect(), far = Math.hypot(Math.min(Math.max(cx, q.left), q.right) - cx, q.bottom - cy); // distance from the tab to the block's nearest lower edge
-      el.animate([{ opacity: 0, translate: "0 16px" }, { opacity: 1, translate: "0 0" }], { duration: 280, delay: Math.max(0, 420 * Math.min(1, far / R) * .92 - gone), easing: out, fill: "backwards" }); });
+      el.animate([{ opacity: 0, translate: "0 16px" }, { opacity: 1, translate: "0 0" }], { duration: 280, delay: Math.max(0, 480 * Math.min(1, far / R) * .8 - gone), easing: out, fill: "backwards" }); });
   };
   requestAnimationFrame(() => requestAnimationFrame(build)); setTimeout(build, 90);
 }
