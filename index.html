@@ -494,8 +494,8 @@ html.saved #lock { visibility:hidden; }
 .leaflet-bar a { border-color:var(--line) !important; } .leaflet-popup-content a { color:var(--gold); }
 .leaflet-tooltip::before { display:none; }
 
-/* Phone tab change: the arriving page sits above the fading old one, and its own entrance stagger is off so it does not move twice */
-.arriving { position:relative; z-index:1; will-change:clip-path; }
+/* Tab change: the arriving page sits above the disc, and its own entrance stagger is off so it does not move twice */
+.arriving { position:relative; z-index:1; }
 .arriving .rise, .arriving > h2, .arriving .pagehead, .arriving > p.lead { animation-name:none !important; }
 
 /* Tab change: see expandFrom() */
@@ -504,6 +504,8 @@ html.saved #lock { visibility:hidden; }
 .pgicon { display:grid; place-items:center; width:26px; height:26px; color:var(--accent); flex:none; }
 .pgicon svg, .flyicon { fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .pgicon svg { width:24px; height:24px; }
+.discwrap { position:fixed; right:0; bottom:0; overflow:hidden; z-index:0; pointer-events:none; contain:strict; }
+.disc { position:absolute; border-radius:50%; background:var(--raised); box-shadow:inset 0 0 0 3px var(--accent); will-change:scale; }
 .flyicon { position:fixed; z-index:40; pointer-events:none; color:var(--accent); will-change:translate, scale; }
 </style>
 </head>
@@ -956,36 +958,53 @@ const VIEWS = { today: vToday, days: vDays, map: vMap, food: vFood, shop: vShop,
 // ---- Shell
 const calmNow = () => document.visibilityState !== "visible" || matchMedia("(prefers-reduced-motion: reduce)").matches;
 const slideIn = (el, dir = "forward", from) => { if (el && el.animate && !calmNow()) el.animate([{ translate: from || (dir === "backward" ? "-14px 0" : "14px 0"), opacity: .75 }, { translate: "0 0", opacity: 1 }], { duration: 170, easing: "cubic-bezier(.2,.8,.2,1)" }); };
+// Tab change, in three overlapping beats. Every animation here is scale, translate or opacity only,
+// so the phone's compositor runs it at the screen's full refresh rate without repainting the page.
+//   0 ms    a disc in the page colour grows out of the tapped tab and covers the old page; the tab's icon lifts off
+//   240 ms  the new page's parts rise into place on the disc, top to bottom
+//   380 ms  the disc has covered everything: the old page is dropped and the disc melts away
+//   460 ms  the icon lands in the page heading
 function expandFrom(tab, update) {
-  const main = $("#main"), old = main.firstElementChild, ease = "cubic-bezier(.2,.8,.2,1)";
-  const tidy = () => { document.querySelectorAll(".ghost, .flyicon").forEach(g => g.remove()); const pg = main.firstElementChild; if (pg) { pg.classList.remove("arriving"); pg.getAnimations({ subtree: true }).forEach(a => a.finish()); const ic = pg.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } };
-  clearTimeout(expandFrom.timer); tidy(); // also clears a change that was still running
-  if (old && old.animate) { // pin the old page where it is on screen, so jumping back to the top is not visible
+  const main = $("#main"), old = main.firstElementChild, std = "cubic-bezier(.4,0,.2,1)", out = "cubic-bezier(.2,.8,.2,1)";
+  const tidy = () => { document.querySelectorAll(".ghost, .flyicon, .discwrap").forEach(g => g.remove()); const pg = main.firstElementChild;
+    if (pg) { pg.classList.remove("arriving"); pg.getAnimations({ subtree: true }).forEach(x => x.finish()); const ic = pg.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; } };
+  clearTimeout(expandFrom.timer); tidy(); // also ends a change that was still running
+  if (old) { // pin the old page exactly where it is on screen; it waits there until the disc has covered it
     const r = old.getBoundingClientRect();
     old.classList.add("ghost"); old.style.cssText = "position:fixed;top:" + r.top + "px;left:" + r.left + "px;width:" + r.width + "px;margin:0;pointer-events:none;z-index:0";
     old.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
     document.body.append(old);
-    old.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .97 }], { duration: 200, easing: "ease-out", fill: "forwards" }).finished.then(() => old.remove(), () => old.remove());
   }
   update();
-  const page = main.firstElementChild; if (!page || !page.animate || !tab) return;
-  expandFrom.timer = setTimeout(tidy, 1200);
-  // 1. The page opens as a circle growing out of the tab.
-  const t = tab.getBoundingClientRect(), p = page.getBoundingClientRect(), x = t.left + t.width / 2 - p.left, y = t.top + t.height / 2 - p.top, far = Math.hypot(innerWidth, innerHeight) + 40;
+  const page = main.firstElementChild; if (!page || !page.animate || !tab) return tidy();
+  expandFrom.timer = setTimeout(tidy, 1500); // if the screen stops drawing mid-change, finish it anyway
   page.classList.add("arriving");
-  const settle = () => page.classList.remove("arriving");
-  page.animate([{ clipPath: "circle(24px at " + x + "px " + y + "px)" }, { clipPath: "circle(" + far + "px at " + x + "px " + y + "px)" }], { duration: 460, easing: ease }).finished.then(settle, settle);
-  // 2. What is on the page rises into place a beat behind the circle, top to bottom.
-  const parts = [...page.querySelectorAll(":scope > *, :scope .rise")].filter(el => !el.classList.contains("pagehead") && el.getBoundingClientRect().top < innerHeight).slice(0, 9);
-  parts.forEach((el, i) => el.animate([{ opacity: 0, translate: "0 22px" }, { opacity: 1, translate: "0 0" }], { duration: 360, delay: 110 + i * 38, easing: ease, fill: "backwards" }));
-  // 3. The tab's icon lifts off the bar, arcs up and lands in the page heading.
+
+  // Beat 1: the disc. It lives in a box that covers only the page area, so the masthead and the menu stay untouched.
+  const m = main.getBoundingClientRect(), t = tab.getBoundingClientRect(), top = Math.max(0, m.top), left = Math.max(0, m.left), W = innerWidth - left, H = innerHeight - top;
+  const ox = t.left + t.width / 2 - left, oy = t.top + t.height / 2 - top, R = Math.max(Math.hypot(ox, oy), Math.hypot(W - ox, oy), Math.hypot(ox, H - oy), Math.hypot(W - ox, H - oy)) + 8;
+  const disc = h("div.disc"), wrap = h("div.discwrap", { "aria-hidden": "true" }, disc);
+  wrap.style.top = top + "px"; wrap.style.left = left + "px";
+  disc.style.left = ox - R + "px"; disc.style.top = oy - R + "px"; disc.style.width = disc.style.height = 2 * R + "px";
+  document.body.append(wrap);
+  disc.animate([{ scale: 22 / R }, { scale: 1 }], { duration: 420, easing: std, fill: "forwards" }).finished.then(() => {
+    document.querySelectorAll(".ghost").forEach(g => g.remove());
+    wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, delay: 40, easing: "linear", fill: "forwards" }).finished.then(() => { wrap.remove(); page.classList.remove("arriving"); }, () => {});
+  }, () => {});
+
+  // Beat 2: the page's parts. Where a part is a list or grid, its items rise one by one instead of the whole block.
+  const blocks = (el, depth) => depth < 3 && !el.classList.contains("rise") && el.children.length > 1 && el.querySelector(".rise") ? [...el.children].flatMap(c => blocks(c, depth + 1)) : [el];
+  const parts = [...page.children].flatMap(el => blocks(el, 0)).filter(el => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight; }).slice(0, 12);
+  parts.forEach((el, i) => el.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 0" }], { duration: 320, delay: 220 + i * 30, easing: out, fill: "backwards" }));
+
+  // Beat 3: the tab's icon arcs up and becomes the icon in the page heading. It lands once and stays.
   const from = tab.querySelector("svg"), to = page.querySelector(".pgicon");
   if (from && to) {
-    const a = from.getBoundingClientRect(), b = (to.querySelector("svg") || to).getBoundingClientRect(), fly = from.cloneNode(true), dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2), k = b.width / a.width;
-    fly.setAttribute("class", "flyicon"); fly.style.left = a.left + "px"; fly.style.top = a.top + "px"; fly.style.width = a.width + "px"; fly.style.height = a.height + "px";
+    const f = from.getBoundingClientRect(), g = (to.querySelector("svg") || to).getBoundingClientRect(), fly = from.cloneNode(true), dx = g.left + g.width / 2 - (f.left + f.width / 2), dy = g.top + g.height / 2 - (f.top + f.height / 2), k = g.width / f.width;
+    fly.setAttribute("class", "flyicon"); fly.style.left = f.left + "px"; fly.style.top = f.top + "px"; fly.style.width = f.width + "px"; fly.style.height = f.height + "px";
     document.body.append(fly); to.style.opacity = "0";
     const land = () => { to.style.opacity = ""; fly.remove(); };
-    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.25, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 520, easing: ease }).finished.then(land, land);
+    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.2, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 460, easing: std }).finished.then(land, land);
   }
 }
 function swap(update) { // a hidden page or a reduced-motion setting gets the new page with no animation
@@ -1045,7 +1064,18 @@ $("#lockform").addEventListener("submit", async e => {
 $("#lockagain").addEventListener("click", e => { e.preventDefault(); store.del(K_PASS); epoch++; D = null; pass = null; loadedIv = null; keyCache = null; clearInterval(vToday.iv); clearInterval(vToday.zv); if (mapInst) { mapInst.remove(); mapInst = null; } $("#main").replaceChildren(); $("#title").textContent = $("#subtitle").textContent = $("#xplabel").textContent = ""; document.documentElement.classList.remove("saved"); $("#app").hidden = true; $("#lock").classList.remove("open"); $("#pass").focus(); });
 { const sl = $("#sound"), label = () => { sl.textContent = sfx.on ? "Sound on" : "Sound off"; }; label(); sl.addEventListener("click", () => { sfx.set(!sfx.on); label(); sfx.play("pick"); }); }
 document.addEventListener("click", e => { const el = e.target.closest && !e.target.closest(".acts") && e.target.closest("li.stop, .item"); if (!el) return; requestAnimationFrame(() => { if (!el.classList.contains("done")) return; el.classList.add("just"); setTimeout(() => el.classList.remove("just"), 600); }); });
-const reload = silent => inflight ||= open(pass, { silent }).finally(() => { inflight = null; });
+async function appUpdate() { // true when a newer version of the app was found and a reload is on its way
+  try {
+    const r = await fetch("index.html", { method: "HEAD", cache: "no-store" }), tag = r.ok && (r.headers.get("etag") || r.headers.get("last-modified"));
+    if (!tag) return false;
+    const seen = store.get("seoul26.shell", null); store.set("seoul26.shell", tag);
+    if (!seen || seen === tag) return false;
+    toast("Updating the app…");
+    if (navigator.serviceWorker) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); }
+    setTimeout(() => location.reload(), 700); return true;
+  } catch { return false; }
+}
+const reload = silent => inflight ||= (async () => { if (await appUpdate()) return; await open(pass, { silent }); })().finally(() => { inflight = null; });
 $("#refresh").addEventListener("click", async e => { const b = e.currentTarget; b.classList.add("spin"); try { await reload(false); } catch { toast("Couldn't refresh"); } b.classList.remove("spin"); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && pass) reload(true).catch(() => {}); });
 
@@ -1054,6 +1084,7 @@ addEventListener("storage", e => { if (e.key === K_STATE && D) { const tab = sta
 const saved = store.get(K_PASS, null);
 if (saved) open(saved, { silent: true }).catch(() => { store.del(K_PASS); document.documentElement.classList.remove("saved"); $("#pass").focus(); }); else $("#pass").focus();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!store.get("seoul26.shell", null)) appUpdate(); // remember which version this is
 })();
 </script>
 </body>
