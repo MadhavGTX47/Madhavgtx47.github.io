@@ -983,7 +983,7 @@ function expandFrom(tab, update) {
   const ox = t.left + t.width / 2 - left, oy = t.top + t.height / 2 - top, R = Math.max(Math.hypot(ox, oy), Math.hypot(W - ox, oy), Math.hypot(ox, H - oy), Math.hypot(W - ox, H - oy)) + 8;
   const disc = h("div.disc"), wrap = h("div.discwrap", { "aria-hidden": "true" });
   wrap.style.top = top + "px"; wrap.style.left = left + "px";
-  if (old) { old.classList.add("ghost"); old.style.cssText = "position:absolute;top:" + (r.top - top) + "px;left:" + (r.left - left) + "px;width:" + r.width + "px;margin:0"; old.querySelectorAll("[id]").forEach(el => el.removeAttribute("id")); wrap.append(old); }
+  if (old) { old.classList.add("ghost"); old.style.cssText = "position:absolute;top:" + (r.top - top) + "px;left:" + (r.left - left) + "px;width:" + r.width + "px;margin:0"; old.querySelectorAll("[id]").forEach(el => el.removeAttribute("id")); const gone = old.querySelector(".pgicon"); if (gone) gone.style.visibility = "hidden"; wrap.append(old); }
   disc.style.left = ox - R + "px"; disc.style.top = oy - R + "px"; disc.style.width = disc.style.height = 2 * R + "px";
   wrap.append(disc); document.body.append(wrap);
   if (old && c0) { const c1 = old.firstElementChild.getBoundingClientRect(); old.style.top = parseFloat(old.style.top) + (c0.top - c1.top) + "px"; old.style.left = parseFloat(old.style.left) + (c0.left - c1.left) + "px"; }
