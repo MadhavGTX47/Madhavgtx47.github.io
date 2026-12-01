@@ -672,7 +672,7 @@ section.view > h2.sub { animation:none !important; }
 #bg .r3 { transform:translate3d(calc(var(--px, 0px) * .7), 0, 0); transition:transform .3s ease-out; }
 #bg canvas { transform:translate3d(calc(var(--px, 0px) * .4), calc(var(--py, 0px) * .4), 0); transition:transform .3s ease-out; }
 /* Unfolded, Android draws its own grey status bar and ignores the app's colour, so the top bar stays night blue and only its top edge is softened into that grey. */
-@media (min-width:700px) and (display-mode: standalone) and (prefers-color-scheme: dark) { :root:not(.light) .hud { background:linear-gradient(rgba(64,64,68,.9) 0, rgba(64,64,68,.35) 7px, rgba(64,64,68,0) 20px); } }
+@media (min-width:700px) and (display-mode: standalone) and (prefers-color-scheme: dark) { :root:not(.light) .hud { background:linear-gradient(rgba(64,64,68,.92) 0, rgba(50,56,84,.72) 8px, rgba(34,44,92,.46) 20px, rgba(24,34,84,.2) 34px, rgba(18,28,72,0) 52px); } }
 </style>
 </head>
 <body>
@@ -1353,7 +1353,7 @@ function expandFrom(tab, update, info = {}) {
   wrap.append(disc); document.body.append(wrap);
   if (old && c0) { const c1 = old.firstElementChild.getBoundingClientRect(); old.style.top = parseFloat(old.style.top) + (c0.top - c1.top) + "px"; old.style.left = parseFloat(old.style.left) + (c0.left - c1.left) + "px"; }
   const settle = () => { if (run !== expandFrom.run) return; if (old) old.remove();
-    wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 40, easing: "linear", fill: "forwards" }).finished.then(() => { if (run === expandFrom.run) tidy(); }, () => {}); };
+    wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "linear", fill: "forwards" }).finished.then(() => { if (run === expandFrom.run) tidy(); }, () => {}); };
   disc.animate([{ scale: 26 / 192 }, { scale: R / 160 }], { duration: 480, easing: "cubic-bezier(.3,.1,.2,1)", fill: "forwards" }).finished.then(settle, () => {});
 
   // The tab's icon flies to where the heading icon will be. Every page lays its heading out the same way, so the old page's icon gives the exact spot.
@@ -1364,7 +1364,7 @@ function expandFrom(tab, update, info = {}) {
     fly.setAttribute("class", "flyicon"); fly.style.left = f.left + "px"; fly.style.top = f.top + "px"; fly.style.width = f.width + "px"; fly.style.height = f.height + "px";
     fly.style.color = tint; document.body.append(fly);
     const land = () => { const ic = main.querySelector(".pgicon"); if (ic) ic.style.opacity = ""; if (fly.isConnected && run === expandFrom.run) sfx.play("land"); fly.remove(); };
-    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.2, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 500, easing: std, fill: "forwards" }).finished.then(land, land);
+    fly.animate([{ translate: "0 0", scale: 1 }, { translate: dx * .45 + "px " + (dy * .6 - 26) + "px", scale: k * 1.2, offset: .55 }, { translate: dx + "px " + dy + "px", scale: k }], { duration: 650, easing: "cubic-bezier(.35,.1,.2,1)", fill: "forwards" }).finished.then(land, land);
   }
 
   // Two frames later, with those animations under way, build the new page and let its blocks rise.
