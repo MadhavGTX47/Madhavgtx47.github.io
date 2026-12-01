@@ -580,6 +580,9 @@ img.bad { visibility:hidden; }
 .map { height:clamp(280px, 52dvh, 720px); }
 @media (min-width:700px) { .map { height:clamp(320px, calc(100dvh - 310px), 720px); } }
 .leaflet-container img { background:none !important; animation:none !important; }
+.leaflet-layer.inked { filter:sepia(1) hue-rotate(185deg) saturate(1.9) brightness(.72) contrast(1.15); }
+.light .leaflet-layer.inked { filter:sepia(.55) hue-rotate(175deg) saturate(1.5) brightness(1.02); }
+.map.leaflet-container { background:#0d1830; } .light .map.leaflet-container { background:#dfe8f1; }
 .maprow i { width:20px; height:20px; display:grid; place-items:center; font:700 10px/1 var(--mono); font-style:normal; color:#10121f; border-radius:2px; }
 .maprow { grid-template-columns:20px 62px 1fr; }
 .sheet { position:fixed; inset:0; z-index:34; background:rgba(5,6,13,.6); display:grid; align-items:end; animation:fadein .2s both; }
@@ -1137,19 +1140,21 @@ function vDays() {
   const pick = h("div.daypick"), body = h("div"), side = h("div.sidemap.map"), wrap = h("div.daysplit", body, side);
   if (sideMap) { sideMap.remove(); sideMap = null; } sideSync = null;
   const splitBtn = h("button.chip.splitbtn", { type: "button", "aria-pressed": String(!!state.split), onclick() { state.split = !state.split; save(); splitBtn.setAttribute("aria-pressed", String(state.split)); haptic("pick"); setSplit(); } }, "Map beside");
-  let marks = [];
+  let marks = [], focused = null;
   const drawPins = L => { if (!sideMap) return; marks.forEach(m => m.mk.remove()); marks = []; const dy = D.days.find(x => x.date === state.day), col = DAYCOL[D.days.indexOf(dy)] || "#e5412d", pts = [];
     plan(dy).forEach((r, i) => { const p = r.st.place && D.places[r.st.place]; if (!p || r.skipped) return; pts.push([p.lat, p.lng]);
       const mk = L.circleMarker([p.lat, p.lng], { radius: 7, color: "#fff", weight: 2, fillColor: col, fillOpacity: 1 }).bindTooltip(p.name, { className: "pin", direction: "top", offset: [0, -8] }).addTo(sideMap);
       mk.on("click", () => { const li = body.querySelectorAll("li.stop")[i]; if (li) li.scrollIntoView({ block: "center", behavior: "smooth" }); }); marks.push({ mk, i }); });
-    if (pts.length) sideMap.fitBounds(pts, { padding: [28, 28], maxZoom: 15 }); sideSync && sideSync(); };
+    if (pts.length && !sideMap._loaded) sideMap.fitBounds(pts, { padding: [28, 28], maxZoom: 15, animate: false }); focused = null; sideSync && sideSync(); };
   const setSplit = () => { const on = !!state.split && matchMedia("(min-width:700px)").matches; wrap.classList.toggle("on", on);
     if (!on) { if (sideMap) { sideMap.remove(); sideMap = null; } sideSync = null; return; }
     loadLeaflet().then(L => { if (!side.isConnected || !wrap.classList.contains("on")) return;
       if (!sideMap) { sideMap = L.map(side, { scrollWheelZoom: false, attributionControl: false }); const tone = document.documentElement.classList.contains("light") ? "Light" : "Dark";
-        for (const n of ["Base", "Reference"]) L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_" + tone + "_Gray_" + n + "/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, maxNativeZoom: 16 }).addTo(sideMap); }
+        for (const n of ["Base", "Reference"]) L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_" + tone + "_Gray_" + n + "/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, maxNativeZoom: 16, className: n === "Base" ? "inked" : "" }).addTo(sideMap); }
       sideSync = () => { const top = $("#scroll").getBoundingClientRect().top + 90, rows = [...body.querySelectorAll("li.stop")]; let cur = rows.findIndex(li => li.getBoundingClientRect().bottom > top); if (cur < 0) cur = rows.length - 1;
-        marks.forEach(m => { const hot = m.i === cur; m.mk.setStyle({ radius: hot ? 12 : 7, weight: hot ? 4 : 2 }); if (hot) { m.mk.bringToFront(); m.mk.openTooltip(); if (!sideMap.getBounds().pad(-.15).contains(m.mk.getLatLng())) sideMap.panTo(m.mk.getLatLng()); } else m.mk.closeTooltip(); }); };
+        marks.forEach(m => { const hot = m.i === cur; m.mk.setStyle({ radius: hot ? 12 : 7, weight: hot ? 4 : 2 }); if (hot) { m.mk.bringToFront(); m.mk.openTooltip(); } else m.mk.closeTooltip(); });
+        const at = marks.find(m => m.i === cur) || marks.filter(m => m.i < cur).pop() || marks[0]; if (!at) return; const ll = at.mk.getLatLng(), key = ll.lat + "," + ll.lng; if (key === focused) return;
+        const first = focused === null; focused = key; if (first || calmNow() || sideMap.distance(sideMap.getCenter(), ll) > 60000) sideMap.setView(ll, 15, { animate: false }); else sideMap.flyTo(ll, 15, { duration: .7, easeLinearity: .3 }); };
       sideRedraw = () => drawPins(L); drawPins(L); }).catch(() => toast("The map needs a connection")); };
   const draw = () => { const d = D.days.find(x => x.date === state.day); body.replaceChildren(h("div.card.cover", slides(dayPhotos(d), innerWidth >= 700 ? 960 : 500), h("div.covertext", h("span.kicker", "Ch. " + (D.days.indexOf(d) + 1) + " · " + fmtDay(d.date, { weekday: "long", month: "long", day: "numeric" })), h("h3", d.title), d.summary && h("p", d.summary), h("span.area", d.area))),
       d.tips && d.tips.length ? h("details.card.group.fold", {  }, h("summary", h("span", "Know before you go"), h("span.chip", String(d.tips.length))), h("ul.tips", d.tips.map(t => h("li", t)))) : null,
@@ -1248,7 +1253,7 @@ function vCodex() {
   const paint = () => { const q = find.value.trim().toLowerCase(); body.replaceChildren(...(q.length > 1 ? results(q) : pages[state.codex]()).flat(3).filter(Boolean)); };
   const show = k => { state.codex = k; save(); find.value = ""; paint(); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.k === k))); };
   [["phrases", "Phrases"], ["hangul", "Hangul"], ["notes", "Field notes"], ["mine", "My notes"]].forEach(([k, label]) => seg.append(h("button", { role: "tab", "data-k": k, onclick() { sfx.play("pick"); show(k); riseIn(body); } }, label)));
-  const tools = h("div.tools", /Android/i.test(navigator.userAgent) && h("a.chip", { href: "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.samsung.android.app.interpreter;end" }, "Samsung Interpreter"),
+  const tools = h("div.tools", /Android/i.test(navigator.userAgent) && h("button.chip", { type: "button", onclick() { haptic("pick"); toast("Interpreter: swipe down twice from the top, then tap Interpreter"); } }, "Samsung Interpreter"),
     h("a.chip", { href: "https://papago.naver.com/?sk=en&tk=ko", target: "_blank", rel: "noopener" }, "Papago"), h("a.chip", { href: "https://map.naver.com/", target: "_blank", rel: "noopener" }, "Naver Map"));
   const v = h("section.view", h("h2", "Codex"), tools, find, seg, body); show(pages[state.codex] ? state.codex : "phrases");
   return v;
@@ -1269,7 +1274,7 @@ function vMap() {
     if (mapInst) mapInst.remove();
     const map = mapInst = L.map(box, { scrollWheelZoom: false });
     const tone = document.documentElement.classList.contains("light") ? "Light" : "Dark", esri = n => `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${tone}_Gray_${n}/MapServer/tile/{z}/{y}/{x}`;
-    const plain = [L.tileLayer(esri("Base"), { maxZoom: 18, maxNativeZoom: 16, attribution: "Tiles © Esri" }), L.tileLayer(esri("Reference"), { maxZoom: 18, maxNativeZoom: 16 })]; // quiet map, place names in English
+    const plain = [L.tileLayer(esri("Base"), { maxZoom: 18, maxNativeZoom: 16, attribution: "Tiles © Esri", className: "inked" }), L.tileLayer(esri("Reference"), { maxZoom: 18, maxNativeZoom: 16 })]; // quiet map, place names in English
     const streets = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" }); // every street and shop, labels in Korean
     plain.forEach(l => l.addTo(map));
     const layers = D.days.map((d, i) => {
