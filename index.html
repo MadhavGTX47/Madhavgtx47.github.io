@@ -114,6 +114,10 @@ section.view > p.lead { color:var(--muted); margin:0 0 16px; max-width:60ch; }
 .chip.shop { color:var(--jade); border-color:color-mix(in srgb, var(--jade) 40%, transparent); }
 .chip.errand,.chip.travel { color:var(--accent); border-color:color-mix(in srgb, var(--accent) 40%, transparent); }
 .chip.opt { border-style:dashed; }
+.chip.exit { color:var(--gold); border-color:color-mix(in srgb, var(--gold) 45%, transparent); }
+.peekexit { color:var(--gold); font-size:13px; margin:2px 0 8px; }
+.due.hot { color:var(--accent); font-weight:700; }
+.remind { margin:0 0 12px; }
 
 /* Entrance: staggered rise on view change, capped like a launcher grid */
 @media (prefers-reduced-motion: no-preference) {
@@ -1018,6 +1022,23 @@ function calendarFile() {
   const url = URL.createObjectURL(new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" })), a = h("a", { href: url, download: "seoul-2026.ics" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); toast("Calendar file saved. Open it to add the events.");
 }
+// Booking deadlines as calendar alarms, so the phone itself reminds you.
+function reminderFile() {
+  const z = n => String(n).padStart(2, "0"), utc = t => t.getUTCFullYear() + z(t.getUTCMonth() + 1) + z(t.getUTCDate()) + "T" + z(t.getUTCHours()) + z(t.getUTCMinutes()) + "00Z";
+  const esc = t => String(t || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Seoul 2026//EN", "CALSCALE:GREGORIAN"], stamp = utc(new Date());
+  const list = D.todo.filter(t => t.at && !state.done["todo|" + t.id] && new Date(t.at) > Date.now()); if (!list.length) return toast("No dated deadlines left");
+  for (const t of list) { const from = new Date(t.at);
+    L.push("BEGIN:VEVENT", "UID:todo-" + t.id + "@seoul26", "DTSTAMP:" + stamp, "DTSTART:" + utc(from), "DTEND:" + utc(new Date(from.getTime() + 18e5)), "SUMMARY:" + esc("Seoul trip: " + t.text), "DESCRIPTION:" + esc(t.why || t.text),
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(t.text), "TRIGGER:PT0M", "END:VALARM", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(t.text), "TRIGGER:-PT1H", "END:VALARM", "END:VEVENT"); }
+  L.push("END:VCALENDAR");
+  const fold = l => l.replace(/(.{60})(?=.)/gu, "$1\r\n ");
+  const url = URL.createObjectURL(new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" })), a = h("a", { href: url, download: "seoul-2026-reminders.ics" });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); toast(list.length + " reminders saved. Open the file to add them to your calendar.");
+}
+function dueLabel(t) { // counts down once a dated deadline is within two days
+  if (!t.at) return h("span.due", t.due); const ms = new Date(t.at) - Date.now(), hrs = Math.round(ms / 36e5);
+  if (ms > 1728e5) return h("span.due", t.due); return h("span.due.hot", ms <= 0 ? "Do it now" : hrs < 1 ? "Within the hour" : hrs < 24 ? "In " + hrs + " h" : "Tomorrow");
+}
 // The one celebration in the app: a seal pressed on screen when the last stop of a day is ticked.
 function sealDay(day) {
   toast("Day complete: " + day.title); if (calmNow()) return;
@@ -1036,7 +1057,7 @@ function stopRow(day, row, i, rows) {
     h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { if (li.dataset.held) { delete li.dataset.held; return; } state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); const all = state.done[id] && plan(day).every(x => x.skipped || state.done[x.id]); sfx.play(all ? "sealed" : state.done[id] ? "done" : "undo"); if (all) sealDay(day); } },
       img(p && p.img, "", innerWidth >= 700 ? 500 : 250), h("span.body", h("strong", s.name),
         (s.note || (p && p.note)) && h("span.note", s.note || p.note),
-        h("span", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, s.tag && h("span.chip." + s.tag, s.tag), p && h("span.chip", p.area), s.optional && h("span.chip.opt", "optional: " + s.optional))),
+        h("span", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, s.tag && h("span.chip." + s.tag, s.tag), p && h("span.chip", p.area), p && p.exit && !(i && rows[i - 1].st.place === s.place) && h("span.chip.exit", p.exit.short), s.optional && h("span.chip.opt", "optional: " + s.optional))),
       h("span.tick", { "aria-hidden": "true" }, "✓")),
       (p || !row.fixed) && h("div.acts", p && !row.skipped && h("a", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), p && p.ko && !row.skipped && h("button", { type: "button", onclick: () => showDriver(p.name, p.ko) }, "Show the driver"),
         p && photosOf(p).length > 1 && h("button", { type: "button", onclick: () => openGallery(photosOf(p), 0, p.name) }, "Photos · " + photosOf(p).length), !row.fixed && h("button.skipbtn", { type: "button", onclick: skip }, row.skipped ? "Bring back" : "Skip"))));
@@ -1054,7 +1075,7 @@ function peek(day, row, skip) {
   const st = row.st, p = st.place && D.places[st.place], shots = p ? photosOf(p) : [], back = document.activeElement;
   const close = () => { sheet.remove(); document.removeEventListener("keydown", key); if (back && back.isConnected) back.focus({ preventScroll: true }); }, key = e => { if (e.key === "Escape") close(); };
   const sheet = h("div.sheet", { role: "dialog", "aria-modal": "true", "aria-label": st.name, onclick(e) { if (e.target === sheet) close(); } }, h("div.sheetcard.peek",
-    h("span.kicker2", fmtDay(day.date, { weekday: "short" }) + " · " + fmt12(row.t) + (p ? " · " + p.area : "")), h("h3", st.name), p && p.ko && h("p.peekko", { lang: "ko" }, p.ko),
+    h("span.kicker2", fmtDay(day.date, { weekday: "short" }) + " · " + fmt12(row.t) + (p ? " · " + p.area : "")), h("h3", st.name), p && p.ko && h("p.peekko", { lang: "ko" }, p.ko), p && p.exit && h("p.peekexit", "Subway: " + p.exit.full),
     (st.note || (p && p.note)) && h("p", st.note || p.note),
     shots.length ? h("div.peekshots", shots.slice(0, 5).map((it, i) => h("button.pic", { type: "button", "aria-label": "Photo " + (i + 1), onclick: () => { close(); openGallery(shots, i, p.name); } }, img(it.src, "", 250)))) : null,
     h("div.sheetacts", !row.fixed && h("button", { type: "button", onclick: () => { close(); skip(); } }, row.skipped ? "Bring back" : "Skip"), p && p.ko && h("button", { type: "button", onclick: () => { close(); showDriver(p.name, p.ko); } }, "Show the driver"), p && h("a.btn", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), !p && h("button.btn", { type: "button", onclick: close }, "Close"))));
@@ -1110,7 +1131,8 @@ function vToday() {
   const show = day || (now < start ? D.days[0] : null);
   if (show) v.append(h("h2.sub", day ? "Main quest: today" : "Main quest: " + fmtDay(show.date, { weekday: "long", month: "short", day: "numeric" })), h("p.lead", show.area), timeline(show));
   v.append(h("h2.sub", "Side quests"), h("p.lead", "Bookings and prep, most urgent first."),
-    h("div.card.group.rise", { style: "--i:4" }, D.todo.map(t => checkRow("todo|" + t.id, t.text, null, h("span.due", t.due)))));
+    D.todo.some(t => t.at) && h("button.chip.remind", { type: "button", onclick() { haptic("pick"); reminderFile(); } }, "Remind me on my phone"),
+    h("div.card.group.rise", { style: "--i:4" }, D.todo.map(t => checkRow("todo|" + t.id, t.text, null, dueLabel(t)))));
   return v;
 }
 const memo = {}; let krw = 0;
