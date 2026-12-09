@@ -1113,7 +1113,8 @@ function vToday() {
   }
   v.append(hero); pinDocs(hero);
   { const local = new Intl.DateTimeFormat("en-CA").format(new Date(window.__now || Date.now())); // a flight is listed under the date where it departs
-    for (const f of D.flights) if (f.date === today || f.date === local) v.append(h("div.card.group.ctx", h("div.when", "Flying today"), h("h3", f.no + " · " + f.from + " to " + f.to),
+    const tmrw = new Intl.DateTimeFormat("en-CA").format(new Date((window.__now || Date.now()) + 864e5));
+    for (const f of D.flights) if (f.date === today || f.date === local || f.date === tmrw) v.append(h("div.card.group.ctx", h("div.when", f.date === local ? "Flying today" : f.date === tmrw ? "Flying tomorrow" : "Flying today"), h("h3", f.no + " · " + f.from + " to " + f.to),
       h("dl.kv", h("dt", "Departs"), h("dd", f.dep), h("dt", "Arrives"), h("dd", f.arr), f.note && h("dt", "Notes"), f.note && h("dd", f.note))));
     const stay = D.stays.find(x => x.from && x.from <= today && today < x.to);
     if (stay) v.append(h("div.card.group.ctx", h("div.when", "Tonight"), h("h3", stay.name), stay.ko && h("p.peekko", { lang: "ko" }, stay.ko), h("div.when", stay.addr),
