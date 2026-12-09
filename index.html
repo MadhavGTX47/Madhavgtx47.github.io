@@ -114,6 +114,10 @@ section.view > p.lead { color:var(--muted); margin:0 0 16px; max-width:60ch; }
 .chip.shop { color:var(--jade); border-color:color-mix(in srgb, var(--jade) 40%, transparent); }
 .chip.errand,.chip.travel { color:var(--accent); border-color:color-mix(in srgb, var(--accent) 40%, transparent); }
 .chip.opt { border-style:dashed; }
+.opts { display:grid; gap:4px; margin-top:8px; font-size:12.5px; line-height:1.4; color:var(--muted); text-align:left; }
+.opts > span { display:block; position:relative; padding-left:13px; }
+.opts > span::before { content:""; position:absolute; left:0; top:.62em; width:6px; height:1px; background:var(--gold); }
+.peek .opts { font-size:13.5px; margin:4px 0 12px; }
 .chip.exit { color:var(--gold); border-color:color-mix(in srgb, var(--gold) 45%, transparent); }
 .peekexit { color:var(--gold); font-size:13px; margin:2px 0 8px; }
 .due.hot { color:var(--accent); font-weight:700; }
@@ -1057,6 +1061,7 @@ function stopRow(day, row, i, rows) {
     h("div.stopwrap", h("button.card.stopcard", { "aria-pressed": String(!!state.done[id]), onclick(e) { if (li.dataset.held) { delete li.dataset.held; return; } state.done[id] = !state.done[id]; save(); e.currentTarget.setAttribute("aria-pressed", String(state.done[id])); paint(); progress(); const all = state.done[id] && plan(day).every(x => x.skipped || state.done[x.id]); sfx.play(all ? "sealed" : state.done[id] ? "done" : "undo"); if (all) sealDay(day); } },
       img(p && p.img, "", innerWidth >= 700 ? 500 : 250), h("span.body", h("strong", s.name),
         (s.note || (p && p.note)) && h("span.note", s.note || p.note),
+        s.opts && !row.skipped && h("span.opts", s.opts.map(o => h("span", o))),
         h("span", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:6px" }, s.tag && h("span.chip." + s.tag, s.tag), p && h("span.chip", p.area), p && p.exit && !(i && rows[i - 1].st.place === s.place) && h("span.chip.exit", p.exit.short), s.optional && h("span.chip.opt", "optional: " + s.optional))),
       h("span.tick", { "aria-hidden": "true" }, "✓")),
       (p || !row.fixed) && h("div.acts", p && !row.skipped && h("a", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), p && p.ko && !row.skipped && h("button", { type: "button", onclick: () => showDriver(p.name, p.ko) }, "Show the driver"),
@@ -1076,7 +1081,7 @@ function peek(day, row, skip) {
   const close = () => { sheet.remove(); document.removeEventListener("keydown", key); if (back && back.isConnected) back.focus({ preventScroll: true }); }, key = e => { if (e.key === "Escape") close(); };
   const sheet = h("div.sheet", { role: "dialog", "aria-modal": "true", "aria-label": st.name, onclick(e) { if (e.target === sheet) close(); } }, h("div.sheetcard.peek",
     h("span.kicker2", fmtDay(day.date, { weekday: "short" }) + " · " + fmt12(row.t) + (p ? " · " + p.area : "")), h("h3", st.name), p && p.ko && h("p.peekko", { lang: "ko" }, p.ko), p && p.exit && h("p.peekexit", "Subway: " + p.exit.full),
-    (st.note || (p && p.note)) && h("p", st.note || p.note),
+    (st.note || (p && p.note)) && h("p", st.note || p.note), st.opts && h("div.opts", st.opts.map(o => h("span", o))),
     shots.length ? h("div.peekshots", shots.slice(0, 5).map((it, i) => h("button.pic", { type: "button", "aria-label": "Photo " + (i + 1), onclick: () => { close(); openGallery(shots, i, p.name); } }, img(it.src, "", 250)))) : null,
     h("div.sheetacts", !row.fixed && h("button", { type: "button", onclick: () => { close(); skip(); } }, row.skipped ? "Bring back" : "Skip"), p && p.ko && h("button", { type: "button", onclick: () => { close(); showDriver(p.name, p.ko); } }, "Show the driver"), p && h("a.btn", { href: naver(p), target: "_blank", rel: "noopener" }, "Take me there"), !p && h("button.btn", { type: "button", onclick: close }, "Close"))));
   document.body.append(sheet); document.addEventListener("keydown", key); haptic("tab");
