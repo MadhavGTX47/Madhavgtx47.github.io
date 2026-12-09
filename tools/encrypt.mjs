@@ -2,6 +2,8 @@
 //
 //   node tools/encrypt.mjs            encrypt
 //   node tools/encrypt.mjs --check    decrypt the output again and compare
+//   node tools/encrypt.mjs --decrypt  rebuild data-src/trip.json from the encrypted file
+//                                     (for a fresh checkout; will not overwrite an existing file)
 //
 // The passphrase comes from the TRIP_PASSPHRASE environment variable, or from a
 // one-line file named .trip-passphrase in the repo root. Both the plaintext data
@@ -63,4 +65,17 @@ async function check() {
   if (!same) process.exit(1);
 }
 
-await (process.argv.includes("--check") ? check() : encrypt());
+async function decrypt() {
+  if (existsSync(SRC)) { console.error("data-src/trip.json already exists; not overwriting it."); process.exit(1); }
+  const env = JSON.parse(readFileSync(OUT, "utf8"));
+  const key = await deriveKey(passphrase(), unb64(env.salt), env.iter);
+  let pt;
+  try { pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(env.iv) }, key, unb64(env.ct)); }
+  catch { console.error("Could not decrypt: wrong passphrase."); process.exit(1); }
+  mkdirSync(dirname(SRC), { recursive: true });
+  writeFileSync(SRC, JSON.stringify(JSON.parse(new TextDecoder().decode(pt)), null, 2));
+  console.log("Wrote data-src/trip.json (gitignored). Edit it, then run encrypt and --check.");
+}
+
+const arg = process.argv;
+await (arg.includes("--check") ? check() : arg.includes("--decrypt") ? decrypt() : encrypt());

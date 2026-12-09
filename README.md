@@ -10,3 +10,15 @@
 
 To update the trip: edit `data-src/trip.json`, run `node tools/encrypt.mjs`, commit and push.
 The plaintext data and the passphrase file are gitignored and must never be committed.
+
+## Working from a fresh checkout (another computer or a cloud session)
+
+The plaintext trip data is not in this repository. To change the itinerary, bookings or notes:
+
+1. Provide the passphrase as the `TRIP_PASSPHRASE` environment variable (never write it into a tracked file, a commit message or a log).
+2. `node tools/encrypt.mjs --decrypt` rebuilds `data-src/trip.json` from `data/trip.enc.json`.
+3. Edit `data-src/trip.json`, then `node tools/encrypt.mjs` and `node tools/encrypt.mjs --check`.
+4. Bump the cache name in `sw.js` (`seoul26-vNN`) on every push, or phones keep the old copy.
+5. Before committing, confirm `git status` shows only `data/trip.enc.json`, `index.html`, `sw.js` or tools: never `data-src/` or `.trip-passphrase`. Booking references and personal details belong only inside the encrypted data.
+
+Changes to the app itself (`index.html`: layout, styling, behaviour) need no passphrase. The app is one file with inline CSS and JavaScript; it targets a Galaxy Z Fold (about 475 px wide closed). Only the `main` branch is used and GitHub Pages serves it directly.
