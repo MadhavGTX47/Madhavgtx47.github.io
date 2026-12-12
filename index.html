@@ -109,6 +109,8 @@ section.view > p.lead { color:var(--muted); margin:0 0 16px; max-width:60ch; }
 .tile .ko { color:var(--gold); font-size:13px; }
 .tile p { margin:6px 0 0; font-size:13px; color:var(--muted); }
 .tile:active { scale:.97; }
+.tile .tx { position:relative; } .tile .eat { position:absolute; top:10px; right:12px; } .tile strong { padding-right:34px; }
+.tile.done { order:1; opacity:.5; }
 .chip { display:inline-block; font-size:11px; font-weight:600; padding:2px 9px; border-radius:999px; border:1px solid var(--line); color:var(--muted); }
 .chip.food { color:var(--gold); border-color:color-mix(in srgb, var(--gold) 40%, transparent); }
 .chip.shop { color:var(--jade); border-color:color-mix(in srgb, var(--jade) 40%, transparent); }
@@ -191,7 +193,8 @@ button, a, summary { -webkit-tap-highlight-color:transparent; touch-action:manip
 .item { display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left; padding:11px 16px; border-top:1px solid var(--line); transition:opacity .3s; }
 .item .body { flex:1; min-width:0; }
 .item small { display:block; color:var(--muted); font-size:13px; }
-.item.done { opacity:.5; }
+.item.done { opacity:.5; order:1; }
+div.group { display:flex; flex-direction:column; }
 .item.done .body > span { text-decoration:line-through; }
 .due { font-size:12px; color:var(--gold); white-space:nowrap; padding-top:3px; }
 .kv { display:grid; grid-template-columns:auto 1fr; gap:4px 14px; padding:14px 16px; font-size:14px; }
@@ -1195,7 +1198,11 @@ function vDays() {
 
 function vFood() {
   return h("section.view", h("h2", "Food"), h("p.lead", "Fourteen things worth eating, in the order you'll meet them."),
-    h("div.grid", D.food.map((f, i) => h("article.card.tile.rise", { style: `--i:${i}` }, h("button.pic", { type: "button", "aria-label": "Photos of " + f.name, onclick: () => openGallery(photosOf(f), 0, f.name) }, img(f.img, f.name), photosOf(f).length > 1 && h("span.count", photosOf(f).length + " photos")), h("div.tx", h("strong", f.name), h("span.ko", f.ko), h("p", f.desc), h("p", h("span.chip.food", f.day), " ", f.where))))));
+    h("div.grid", D.food.map((f, i) => foodTile(f, i))));
+}
+function foodTile(f, i) {
+  const key = "food|" + f.name, a = h("article.card.tile.rise", { style: `--i:${i}` }, h("button.pic", { type: "button", "aria-label": "Photos of " + f.name, onclick: () => openGallery(photosOf(f), 0, f.name) }, img(f.img, f.name), photosOf(f).length > 1 && h("span.count", photosOf(f).length + " photos")), h("div.tx", h("button.eat", { type: "button", "aria-label": "Eaten: " + f.name, "aria-pressed": String(!!state.done[key]), onclick(e) { state.done[key] = !state.done[key]; save(); a.classList.toggle("done", state.done[key]); e.currentTarget.setAttribute("aria-pressed", String(state.done[key])); sfx.play(state.done[key] ? "done" : "undo"); } }, h("span.tick", { "aria-hidden": "true" }, "✓")), h("strong", f.name), h("span.ko", f.ko), h("p", f.desc), h("p", h("span.chip.food", f.day), " ", f.where)));
+  a.classList.toggle("done", !!state.done[key]); return a;
 }
 
 function checkRow(key, text, sub, extra) {
