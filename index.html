@@ -3,15 +3,20 @@
 <head>
 <script>
 // Runs before the first paint: remembered passphrase hides the lock screen, and the sky is set from the local time.
-try { if (localStorage.getItem("seoul26.pass")) document.documentElement.classList.add("saved"); } catch {}
+var TRIP_ID = (document.querySelector('meta[name="trip-id"]') || {}).content || "trip";
+try { if (localStorage.getItem(TRIP_ID + ".pass")) document.documentElement.classList.add("saved"); } catch {}
 function skyNow() { var t = new Date(), h = t.getHours() + t.getMinutes() / 60, c = document.documentElement.classList, sky = h >= 7.5 && h < 16.5 ? "day" : h >= 6.5 && h < 7.5 ? "dawn" : h >= 16.5 && h < 18.5 ? "dusk" : "night";
   c.remove("day", "dawn", "dusk", "night", "light"); c.add(sky); if (sky === "day") c.add("light");
   var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = { day: "#dbe6f3", dawn: "#161a34", dusk: "#11152f", night: "#090b1b" }[sky]; return sky; }
 skyNow(); document.addEventListener("DOMContentLoaded", skyNow);
 </script>
 <meta charset="UTF-8">
+<!-- The only per-trip settings in this file: storage id, name and seal. Everything else comes from the trip data (meta). -->
+<meta name="trip-id" content="india26">
+<meta name="trip-name" content="India 2026">
+<meta name="trip-seal" content="भा">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Seoul 2026</title>
+<title>India 2026</title>
 <meta name="theme-color" content="#090b1b">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,18 +25,18 @@ skyNow(); document.addEventListener("DOMContentLoaded", skyNow);
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Seoul 2026">
+<meta name="apple-mobile-web-app-title" content="India 2026">
 <meta name="format-detection" content="telephone=no">
 <style>
 :root {
   color-scheme: dark;
   --bg:#0b0d1a; --surface:rgba(22,25,40,.84); --raised:#1f2230; --line:rgba(255,255,255,.09);
-  --text:#f3f1ec; --muted:#a09d96; --accent:#ef5b43; --jade:#45b596; --gold:#e6b450; --ink:#0e0f13;
+  --text:#f6f0e6; --muted:#a89f92; --accent:#f0702a; --jade:#22a39a; --gold:#f2b134; --ink:#0e0f13;
   --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1);
   --pad:16px; --shadow:0 2px 6px rgba(0,0,0,.35);
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
 }
-:root.light { color-scheme:light; } :root.light { --bg:#eef1f5; --surface:rgba(255,253,248,.88); --raised:#ffffff; --line:rgba(20,18,12,.11); --text:#1b1a17; --muted:#6a665d; --accent:#cf3f28; --jade:#1f8a6d; --gold:#a8760f; --shadow:0 2px 6px rgba(40,30,10,.10); }
+:root.light { color-scheme:light; } :root.light { --bg:#eef1f5; --surface:rgba(255,253,248,.88); --raised:#ffffff; --line:rgba(20,18,12,.11); --text:#1b1a17; --muted:#6a665d; --accent:#d2541a; --jade:#137f78; --gold:#a8700a; --shadow:0 2px 6px rgba(40,30,10,.10); }
 * { box-sizing:border-box; }
 html { -webkit-text-size-adjust:100%; background:#090b1b; }
 html.light { background:#dbe6f3; } html.dawn { background:#161a34; } html.dusk { background:#11152f; }
@@ -44,17 +49,17 @@ h1,h2,h3 { font-family:var(--serif); font-weight:600; margin:0; letter-spacing:-
 .vh { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 :focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:8px; }
 
-/* Animated scene: night sky, moon, drifting ridgelines, a pavilion, snow */
-#bg { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; --sky:linear-gradient(180deg,#070a1c 0%,#111840 42%,#2b1f45 72%,#4a2a3c 100%); --r1:#232c5c; --r2:#182048; --r3:#0d1230; --flake:rgba(255,255,255,.75); background:var(--sky); }
-.light #bg { --sky:linear-gradient(180deg,#cfe0f1 0%,#e8eef5 45%,#f6e6d6 78%,#f3cdb8 100%); --r1:#c2cfdf; --r2:#a3b5c9; --r3:#8196ad; --flake:rgba(70,90,120,.4); }
-.dawn #bg { --sky:linear-gradient(180deg,#27305f 0%,#5d5590 42%,#d98c86 76%,#f6cf9f 100%); --r1:#4a4f86; --r2:#343a70; --r3:#20264f; }
-.dusk #bg { --sky:linear-gradient(180deg,#1b2350 0%,#4b3a78 40%,#c0607a 74%,#f2a66b 100%); --r1:#3f3a74; --r2:#2a2a5c; --r3:#171a40; }
+/* Animated scene: warm sky, moon, drifting hills, a chhatri, rising diya sparks */
+#bg { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; --sky:linear-gradient(180deg,#0a0820 0%,#1d1446 42%,#47204a 72%,#6e2c36 100%); --r1:#3a2356; --r2:#271842; --r3:#150c28; --flake:rgba(255,184,90,.85); background:var(--sky); }
+.light #bg { --sky:linear-gradient(180deg,#f9e9cf 0%,#fbf1e0 45%,#f8d9b0 78%,#f2b98a 100%); --r1:#e6c39a; --r2:#d4a073; --r3:#b47a52; --flake:rgba(214,96,26,.45); }
+.dawn #bg { --sky:linear-gradient(180deg,#2c2160 0%,#7a4a86 42%,#ec8a6a 76%,#fbcf86 100%); --r1:#5a3a78; --r2:#432a64; --r3:#2a1844; }
+.dusk #bg { --sky:linear-gradient(180deg,#21164a 0%,#6a2f6e 40%,#d8504a 74%,#f7a23c 100%); --r1:#4e2a5e; --r2:#3a1d4c; --r3:#1e0f30; }
 .light #bg .moon { background:radial-gradient(circle at 40% 40%,#fff,#ffe9a8 60%,#ffd27a); box-shadow:0 0 90px 40px rgba(255,214,130,.35); opacity:.9; }
 #bg .moon { position:absolute; top:8%; right:10%; width:clamp(70px,12vw,120px); aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 36% 34%,#fffbe9,#f6dd95 58%,#e6b450); box-shadow:0 0 90px 34px rgba(246,221,149,.22); }
 #bg svg.ridge { position:absolute; left:0; bottom:0; width:200%; will-change:translate; }
 #bg .r1 { height:52vh; fill:var(--r1); } #bg .r2 { height:40vh; fill:var(--r2); } #bg .r3 { height:27vh; fill:var(--r3); }
-#bg .pavilion { position:absolute; left:6%; bottom:9vh; width:clamp(120px,22vw,230px); fill:var(--r3); }
-#bg .lattice { position:absolute; inset:0; opacity:.05; background-image:linear-gradient(currentColor 1px,transparent 1px),linear-gradient(90deg,currentColor 1px,transparent 1px); background-size:44px 44px; color:var(--text); mask-image:linear-gradient(180deg,#000,transparent 55%); }
+#bg .pavilion { position:absolute; left:6%; bottom:9vh; width:clamp(110px,18vw,200px); fill:var(--r3); }
+#bg .lattice { position:absolute; inset:0; opacity:.05; background-image:repeating-linear-gradient(45deg,currentColor 0 1px,transparent 1px 32px),repeating-linear-gradient(-45deg,currentColor 0 1px,transparent 1px 32px); color:var(--text); mask-image:linear-gradient(180deg,#000,transparent 55%); }
 #bg canvas { position:absolute; inset:0; width:100%; height:100%; }
 #bg::after { content:""; position:absolute; inset:0; background:color-mix(in srgb, var(--bg) 38%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
@@ -304,9 +309,9 @@ kbd { font:600 11px/1 ui-monospace,Consolas,monospace; border:1px solid var(--li
 }
 
 /* ---- Ink and seal: flat surfaces, hard edges, hairlines, large serif type, one red. Overrides the softer defaults above. */
-:root { --r:3px; --surface:#11142a; --raised:#191d38; --line:rgba(255,255,255,.13); --accent:#e5412d; --shadow:none;
+:root { --r:3px; --surface:#11142a; --raised:#191d38; --line:rgba(255,255,255,.13); --accent:#ec6a24; --shadow:none;
   --mono:ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace; }
-:root.light { --surface:#fffdf8; --raised:#f3efe6; --line:rgba(20,18,12,.16); --accent:#c93421; }
+:root.light { --surface:#fffdf8; --raised:#f3efe6; --line:rgba(20,18,12,.16); --accent:#c8501a; }
 #bg::before { content:""; position:absolute; inset:0; z-index:1; opacity:.07; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
 :focus-visible { border-radius:2px; }
 .card, .iconbtn, .daybtn, .field, .btn, .map, .legend button, .chip, .stopcard img, .count div, kbd, #toast, .seal { border-radius:var(--r); box-shadow:none; }
@@ -693,8 +698,8 @@ section.view > h2.sub { animation:none !important; }
 
 <div id="lock">
   <form class="lockcard" id="lockform" autocomplete="off">
-    <div class="seal" aria-hidden="true">서</div>
-    <h1>Seoul 2026</h1>
+    <div class="seal" aria-hidden="true" id="lockseal">भा</div>
+    <h1 id="lockname">India 2026</h1>
     <p>This trip is private. Enter the passphrase to open it.</p>
     <div class="field">
       <label class="vh" for="pass">Passphrase</label>
@@ -703,18 +708,18 @@ section.view > h2.sub { animation:none !important; }
     </div>
     <label class="keep"><input type="checkbox" id="keep" checked> Remember on this device</label>
     <div id="lockmsg" role="alert"></div>
-    <div class="past">Earlier trips: <a href="mexicocity.html">Mexico City</a> · <a href="hawaii.html">Oahu</a></div>
+    <div class="past">Earlier trips: <a href="seoul.html">Seoul</a> · <a href="mexicocity.html">Mexico City</a> · <a href="hawaii.html">Oahu</a></div>
   </form>
 </div>
 
 <div id="app" hidden>
   <header class="hud">
-    <div class="crest" aria-hidden="true">서</div>
+    <div class="crest" aria-hidden="true" id="crest">भा</div>
     <div class="grow">
       <div class="bartitle"><h1 id="title"></h1><span class="barpage" id="barpage" aria-hidden="true"></span></div>
       <div class="barsub"><span id="xplabel"></span><span class="sub" id="subtitle"></span></div>
     </div>
-    <div class="clock" id="clock" aria-label="Time in Seoul"></div>
+    <div class="clock" id="clock" aria-label="Local time"></div>
     <button class="iconbtn" id="ask" aria-label="Ask Claude">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg>
     </button>
@@ -731,7 +736,7 @@ section.view > h2.sub { animation:none !important; }
     </nav>
     <div id="scroll">
     <main class="wrap" id="main" role="tabpanel" aria-label="Current page"></main>
-  <footer><span id="updated"></span> · <button type="button" id="sound">Sound on</button> · <button type="button" id="haptic">Vibration: light</button> · <button type="button" id="motion">Pause background</button> · <button type="button" id="sos">Emergency</button> · <a href="#" id="lockagain">Lock</a> · <a href="mexicocity.html">Mexico City</a> · <a href="hawaii.html">Oahu</a></footer>
+  <footer><span id="updated"></span> · <button type="button" id="sound">Sound on</button> · <button type="button" id="haptic">Vibration: light</button> · <button type="button" id="motion">Pause background</button> · <button type="button" id="sos">Emergency</button> · <a href="#" id="lockagain">Lock</a> · <a href="seoul.html">Seoul</a> · <a href="mexicocity.html">Mexico City</a> · <a href="hawaii.html">Oahu</a></footer>
     </div>
   </div>
 </div>
@@ -740,7 +745,12 @@ section.view > h2.sub { animation:none !important; }
 <script>
 (() => {
 "use strict";
-const DATA_URL = "data/trip.enc.json", K_PASS = "seoul26.pass", K_STATE = "seoul26.state", K_CACHE = "seoul26.cache";
+const ID = TRIP_ID, DATA_URL = "data/trip.enc.json", K_PASS = ID + ".pass", K_STATE = ID + ".state", K_CACHE = ID + ".cache";
+// Trip settings from the data, with the Seoul-era defaults where a field is missing.
+const M = (k, d) => (D && D.meta && D.meta[k] != null ? D.meta[k] : d);
+const CITY = () => M("city", "Seoul"), TZ = () => M("tz", "Asia/Seoul"), CUR = () => M("currency", { code: "KRW", symbol: "₩", unit: "won", sample: 10000 }), LANG = () => M("lang", "ko");
+const MAPNAME = () => M("maps", "naver") === "naver" ? "Naver Map" : "Google Maps";
+const mapSearch = q => M("maps", "naver") === "naver" ? "https://map.naver.com/p/search/" + encodeURIComponent(q) : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 const $ = s => document.querySelector(s);
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
 let loadedIv = null, D = null, state = store.get(K_STATE, { done: {}, tab: "today", day: null }), pass = null;
@@ -759,12 +769,12 @@ const save = () => store.set(K_STATE, state);
   const lattice = document.createElement("div"); lattice.className = "lattice";
   const pav = document.createElementNS(NS, "svg"); pav.setAttribute("viewBox", "0 0 200 120"); pav.setAttribute("class", "pavilion");
   const pp = document.createElementNS(NS, "path");
-  pp.setAttribute("d", "M2,58 C36,56 62,40 100,18 C138,40 164,56 198,58 L190,70 L10,70 Z M34,70 H166 V76 H34 Z M44,76 h8 v26 h-8 Z M76,76 h8 v26 h-8 Z M116,76 h8 v26 h-8 Z M148,76 h8 v26 h-8 Z M26,102 H174 V110 H26 Z M96,18 h8 v-10 h-8 Z");
-  pav.append(pp);
+  pp.setAttribute("d", "M98,2 h4 v8 h-4 Z M94,10 h12 v4 h-12 Z M50,52 C50,30 74,14 100,14 C126,14 150,30 150,52 Z M40,52 H160 V60 H40 Z M46,60 H154 V102 H46 Z M54,102 V78 C54,70 71,70 71,78 V102 Z M79,102 V78 C79,70 96,70 96,78 V102 Z M104,102 V78 C104,70 121,70 121,78 V102 Z M129,102 V78 C129,70 146,70 146,78 V102 Z M20,102 H180 V110 H20 Z M10,110 H190 V118 H10 Z");
+  pp.setAttribute("fill-rule", "evenodd"); pav.append(pp);
   const canvas = document.createElement("canvas");
   bg.append(lattice, moon, ridge("r1", 120, [[1, 46, 0.4], [3, 18, 1.9], [7, 7, 0.3]]), ridge("r2", 150, [[2, 38, 2.2], [5, 14, 0.7], [9, 5, 1.1]]), pav, ridge("r3", 190, [[1, 26, 3.1], [4, 16, 1.3], [11, 4, 0.2]]), canvas);
 
-  // Snow: a small fixed number of flakes on one canvas, paused when the tab is hidden.
+  // Diya sparks: a small fixed number of warm embers drifting up on one canvas, paused when the tab is hidden.
   const ctx = canvas.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)");
   let W = 0, H = 0, flakes = [], raf = 0, last = 0, flakeColor = "#fff";
   const readColor = () => { flakeColor = getComputedStyle(bg).getPropertyValue("--flake").trim() || "#fff"; };
@@ -772,12 +782,12 @@ const save = () => store.set(K_STATE, state);
   const size = () => { const sameWidth = innerWidth === W; W = innerWidth; H = innerHeight; canvas.width = W; canvas.height = H; if (sameWidth && flakes.length) return draw(0); // the address bar hiding only changes the height
     const n = Math.round(Math.min(56, Math.max(24, W / 22))); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.2, v: 14 + Math.random() * 34, s: Math.random() * 6.28, w: .4 + Math.random() * .9 })); draw(0); };
   const draw = dt => { ctx.clearRect(0, 0, W, H); ctx.fillStyle = flakeColor;
-    ctx.beginPath(); for (const f of flakes) { f.y += f.v * dt; f.s += f.w * dt; f.x += Math.sin(f.s) * 12 * dt; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; } ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283); } ctx.fill(); };
+    ctx.beginPath(); for (const f of flakes) { f.y -= f.v * .6 * dt; f.s += f.w * dt; f.x += Math.sin(f.s) * 14 * dt; if (f.y < -4) { f.y = H + 4; f.x = Math.random() * W; } ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283); } ctx.fill(); };
   const loop = t => { raf = requestAnimationFrame(loop); if (document.body.dataset.busy) { last = t; return; } if (last && t - last < 15) return; const dt = last ? Math.min(.08, (t - last) / 1000) : 0; last = t; draw(dt); };
   const sync = () => { cancelAnimationFrame(raf); raf = 0; last = 0; if (!document.hidden && !calm.matches && !document.body.classList.contains("still")) raf = requestAnimationFrame(loop); };
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(size, 150); });
   document.addEventListener("visibilitychange", sync); calm.addEventListener("change", sync);
-  const link = $("#motion"), setStill = on => { document.body.classList.toggle("still", on); link.textContent = on ? "Play background" : "Pause background"; store.set("seoul26.still", on); sync(); };
+  const link = $("#motion"), setStill = on => { document.body.classList.toggle("still", on); link.textContent = on ? "Play background" : "Pause background"; store.set(ID + ".still", on); sync(); };
   link.addEventListener("click", () => { setStill(!document.body.classList.contains("still")); });
   if ("DeviceOrientationEvent" in window) { let base = null, shown = { x: 0, y: 0 }, queued = false;
     addEventListener("deviceorientation", e => { if (e.gamma == null || e.beta == null || calm.matches || document.hidden || document.body.classList.contains("still") || document.body.dataset.busy) return;
@@ -785,25 +795,25 @@ const save = () => store.set(K_STATE, state);
       const x = Math.max(-1, Math.min(1, (e.gamma - base.g) / 22)), y = Math.max(-1, Math.min(1, (e.beta - base.b) / 22));
       if (queued || Math.abs(x - shown.x) + Math.abs(y - shown.y) < .03) return; queued = true; // ignore sensor jitter
       requestAnimationFrame(() => { queued = false; shown = { x, y }; bg.style.setProperty("--px", (x * 16).toFixed(1) + "px"); bg.style.setProperty("--py", (y * 10).toFixed(1) + "px"); }); }, { passive: true }); }
-  size(); setStill(store.get("seoul26.still", false));
+  size(); setStill(store.get(ID + ".still", false));
 })();
 
-// ---- Interface sounds, synthesised to suggest Korean instruments. Nothing plays until the first tap, and "Sound off" silences it.
+// ---- Interface sounds, synthesised to suggest Indian instruments. Nothing plays until the first tap, and "Sound off" silences it.
 const HAPTIC = { tab: 12, pick: 8, land: 8, sealed: [16, 70, 16, 70, 30], done: [14, 45, 22], undo: 16, open: [18, 50, 18, 50, 34], error: [45, 60, 45] }; // milliseconds; in a list the odd places are pauses
-let hapticLevel = store.get("seoul26.haptic", .6); // 0 off, .6 light, 1 normal, 1.7 strong
+let hapticLevel = store.get(ID + ".haptic", .6); // 0 off, .6 light, 1 normal, 1.7 strong
 const haptic = name => { const p = HAPTIC[name]; if (!p || !hapticLevel || !navigator.vibrate) return; try { navigator.vibrate([].concat(p).map((ms, i) => i % 2 ? ms : Math.max(5, Math.round(ms * hapticLevel)))); } catch {} };
 const sfx = (() => {
-  let ctx = null, out = null, on = store.get("seoul26.sound", true);
-  const SCALE = [233.08, 261.63, 311.13, 349.23, 392, 466.16, 523.25, 622.25, 698.46, 783.99]; // B-flat, C, E-flat, F, G: a pyeongjo-style scale
+  let ctx = null, out = null, on = store.get(ID + ".sound", true);
+  const SCALE = [196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25]; // Sa Re Ga Pa Dha on C: raag Bhupali
   const strings = {}; // one plucked-string recording per pitch, made the first time it is needed
-  const string = f => strings[f] ||= (() => { // Karplus-Strong: a burst of noise fed round a short delay sounds like a plucked silk string
+  const string = f => strings[f] ||= (() => { // Karplus-Strong: a burst of noise fed round a short delay sounds like a plucked metal string
     const sr = ctx.sampleRate, n = Math.round(sr / f), len = Math.round(sr * 1.1), buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0), ring = new Float32Array(n);
     for (let i = 0; i < n; i++) ring[i] = (Math.random() * 2 - 1) * (i < n / 2 ? 1 : .6);
-    for (let i = 0, k = 0; i < len; i++) { const nx = (k + 1) % n, v = ring[k]; ring[k] = (v + ring[nx]) * .497; d[i] = v; k = nx; }
+    for (let i = 0, k = 0; i < len; i++) { const nx = (k + 1) % n, v = ring[k]; ring[k] = (v + ring[nx]) * .4985; d[i] = v; k = nx; }
     return buf; })();
   const pluck = (step, at = 0, vol = .22, bend = true) => { const f = SCALE[Math.max(0, Math.min(SCALE.length - 1, step))], src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + at;
     src.buffer = string(f); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + .9);
-    if (bend) { src.detune.setValueAtTime(-35, t); src.detune.linearRampToValueAtTime(14, t + .09); src.detune.linearRampToValueAtTime(0, t + .3); } // the press-and-release bend of a gayageum note
+    if (bend) { src.detune.setValueAtTime(-90, t); src.detune.exponentialRampToValueAtTime(-1, t + .22); } // meend: the slide into a sitar note
     src.connect(g).connect(out); src.start(t); src.stop(t + 1); };
   const noise = (at, dur, freq, q, vol) => { const t = ctx.currentTime + at, len = Math.round(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
@@ -811,9 +821,9 @@ const sfx = (() => {
     src.connect(flt).connect(g).connect(out); src.start(t); };
   const tone = (f0, f1, at, dur, vol) => { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + dur); o.connect(g).connect(out); o.start(t); o.stop(t + dur + .02); };
-  const wood = (at = 0, vol = .2) => { noise(at, .045, 1900, 6, vol); tone(1150, 900, at, .05, vol * .35); };       // moktak: a dry wooden tap
-  const drum = (at = 0, vol = .3) => { tone(150, 62, at, .2, vol); noise(at, .07, 320, 1.2, vol * .6); };            // janggu: the low side of the hand drum
-  const gong = (at = 0) => { for (const [f, v] of [[196, .1], [293, .05], [407, .03]]) tone(f, f * .985, at, 1.5, v); }; // a small jing
+  const wood = (at = 0, vol = .2) => { tone(660, 640, at, .28, vol * .5); noise(at, .03, 2600, 4, vol * .5); };       // tabla dayan: the ringing "na"
+  const drum = (at = 0, vol = .3) => { tone(85, 140, at, .35, vol); noise(at, .05, 260, 1.2, vol * .4); };             // tabla bayan: the low "ghe" with its pitch rising
+  const gong = (at = 0) => { for (const [f, v] of [[880, .07], [1683, .035], [2437, .02], [3562, .01]]) tone(f, f * .998, at, 2.2, v); }; // a temple bell (ghanta)
   const SOUNDS = {
     tab: n => pluck([2, 3, 4, 5, 4, 3, 5][n || 0] ?? 3, 0, .18),            // each page has its own string
     pick: () => {},                                  // small taps: vibration only
@@ -829,7 +839,7 @@ const sfx = (() => {
     try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination); }
       if (ctx.state !== "running") ctx.resume().catch(() => {}); SOUNDS[name](n); } catch {}
   };
-  return { play, get on() { return on; }, set(v) { on = v; store.set("seoul26.sound", v); } };
+  return { play, get on() { return on; }, set(v) { on = v; store.set(ID + ".sound", v); } };
 })();
 
 // Tiny DOM builder: h("div.card", {onclick}, child, ...). Text is always set as text, never HTML.
@@ -870,7 +880,7 @@ function openGallery(items, start = 0, title = "", extra) {
   document.addEventListener("keydown", key); g.querySelector(".btn").focus(); haptic("pick");
 }
 // The traveller's own photos live in the browser's database on this device (they are too big for ordinary storage).
-const photoDB = { open() { return this.p ||= new Promise((res, rej) => { const r = indexedDB.open("seoul26", 1); r.onupgradeneeded = () => r.result.createObjectStore("photos", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+const photoDB = { open() { return this.p ||= new Promise((res, rej) => { const r = indexedDB.open(ID, 1); r.onupgradeneeded = () => r.result.createObjectStore("photos", { keyPath: "id" }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
   async run(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction("photos", mode), q = fn(t.objectStore("photos")); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error("aborted")); }); },
   all() { return this.run("readonly", st => st.getAll()); }, put(x) { return this.run("readwrite", st => st.put(x)); }, del(id) { return this.run("readwrite", st => st.delete(id)); } };
 async function shrink(file) { // phone photos are several megabytes; keep a 1400-pixel copy
@@ -944,12 +954,12 @@ async function open(passphrase, { silent } = {}) {
   if (changed) toast("Trip updated"); else if (!silent) toast(fresh ? "Up to date" : "Offline: showing the saved copy");
 }
 
-// ---- Time helpers (everything in Seoul time)
-const KST = "+09:00";
-const at = (date, t) => new Date(`${date}T${t}:00${KST}`);
-const fmtDay = (date, opts) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", ...opts }).format(new Date(date + "T12:00:00" + KST));
+// ---- Time helpers (everything in the trip's local time; meta.utc is its UTC offset)
+const KST = { toString: () => M("utc", "+09:00") };
+const at = (date, t) => new Date(`${date}T${t}:00${M("utc", "+09:00")}`);
+const fmtDay = (date, opts) => new Intl.DateTimeFormat("en-US", { timeZone: TZ(), ...opts }).format(new Date(date + "T12:00:00" + M("utc", "+09:00")));
 const fmt12 = t => { const [H, M] = t.split(":").map(Number); return `${((H + 11) % 12) + 1}:${String(M).padStart(2, "0")}${H < 12 ? " AM" : " PM"}`; };
-const seoulToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date(window.__now || Date.now()));
+const seoulToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ() }).format(new Date(window.__now || Date.now()));
 
 // ---- Views
 const TABS = [["today", "Quest"], ["days", "Journal"], ["map", "Map"], ["food", "Food"], ["shop", "Items"], ["book", "Papers"], ["phrases", "Codex"]];
@@ -997,10 +1007,11 @@ function progress() {
   $("#xplabel").textContent = pct + "% · " + done + "/" + total + " objectives";
 }
 const dayCount = d => { const rows = plan(d).filter(r => !r.skipped); return rows.filter(r => state.done[r.id]).length + "/" + rows.length; };
-const DAYCOL = ["#ef5b43", "#e6b450", "#45b596", "#6aa6ff", "#b48cf2"];
+const DAYCOL = new Proxy(["#ef5b43", "#e6b450", "#45b596", "#6aa6ff", "#b48cf2", "#f28cb4", "#5fd0d6", "#c9d36a", "#ff9f5a", "#8c9cf2"], { get: (a, k) => /^\d+$/.test(k) ? a[k % a.length] : a[k] });
 
-// On Android this opens the Naver Map app with transit directions to the place; elsewhere it opens the web map.
+// Directions to a place. With meta.maps "naver" (Korea) Android opens the Naver Map app; otherwise Google Maps directions.
 const naver = p => { const q = encodeURIComponent(p.ko || p.name), web = "https://map.naver.com/p/search/" + q;
+  if (M("maps", "naver") !== "naver") return p.lat ? "https://www.google.com/maps/dir/?api=1&destination=" + p.lat + "," + p.lng : mapSearch(p.addr || p.name);
   return /Android/i.test(navigator.userAgent) && p.lat ? "intent://route/public?dlat=" + p.lat + "&dlng=" + p.lng + "&dname=" + q + "&appname=" + encodeURIComponent(location.origin) + "#Intent;scheme=nmap;package=com.nhn.android.nmap;S.browser_fallback_url=" + encodeURIComponent(web) + ";end" : web; };
 // A full-screen card to hold up to a taxi driver. Keeps the screen on while it is showing.
 let driverCard = null, wake = null, driverBack = null;
@@ -1008,7 +1019,7 @@ function closeDriver() { if (driverCard) { driverCard.remove(); driverCard = nul
 function showDriver(name, ko, extra) {
   closeDriver(); sfx.play("pick"); driverBack = document.activeElement;
   driverCard = h("div.driver", { role: "dialog", "aria-modal": "true", "aria-label": "Address for the driver", onclick: closeDriver },
-    h("p.ask", { lang: "ko" }, "여기로 가 주세요"), h("p.big", { lang: "ko" }, ko), extra && h("p.extra", extra), h("p.en", name + " · Please take me here"), h("button.btn", { type: "button" }, "Close"));
+    h("p.ask", { lang: LANG() }, M("driverAsk", "여기로 가 주세요")), h("p.big", { lang: LANG() }, ko), extra && h("p.extra", extra), h("p.en", name + " · Please take me here"), h("button.btn", { type: "button" }, "Close"));
   document.body.append(driverCard); driverCard.querySelector("button").focus();
   if (navigator.wakeLock) navigator.wakeLock.request("screen").then(l => { if (driverCard) wake = l; else l.release(); }).catch(() => {});
 }
@@ -1017,29 +1028,29 @@ document.addEventListener("click", e => { const t = e.target.closest && e.target
 // The whole timeline as a calendar file, with a 30-minute alarm before trains, flights and check-outs.
 function calendarFile() {
   const z = n => String(n).padStart(2, "0"), utc = t => t.getUTCFullYear() + z(t.getUTCMonth() + 1) + z(t.getUTCDate()) + "T" + z(t.getUTCHours()) + z(t.getUTCMinutes()) + "00Z";
-  const esc = t => String(t || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Seoul 2026//EN", "CALSCALE:GREGORIAN"], stamp = utc(new Date());
+  const esc = t => String(t || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//" + M("title", "Trip") + "//EN", "CALSCALE:GREGORIAN"], stamp = utc(new Date());
   for (const d of D.days) plan(d).filter(r => !r.skipped).forEach((r, i, rows) => { const st = r.st, from = at(d.date, r.t), nx = rows[i + 1], to = nx ? at(d.date, nx.t) : new Date(from.getTime() + 36e5), p = st.place && D.places[st.place];
     const alarm = st.tag === "travel" || /check out|ktx|leave/i.test(st.name);
-    L.push("BEGIN:VEVENT", "UID:" + stopKey(d, st).replace(/\W/g, "-") + "@seoul26", "DTSTAMP:" + stamp, "DTSTART:" + utc(from), "DTEND:" + utc(to), "SUMMARY:" + esc(st.name), "DESCRIPTION:" + esc(st.note || (p && p.note) || ""));
+    L.push("BEGIN:VEVENT", "UID:" + stopKey(d, st).replace(/\W/g, "-") + "@" + ID, "DTSTAMP:" + stamp, "DTSTART:" + utc(from), "DTEND:" + utc(to), "SUMMARY:" + esc(st.name), "DESCRIPTION:" + esc(st.note || (p && p.note) || ""));
     if (p) L.push("LOCATION:" + esc(p.name + (p.ko ? " " + p.ko : "")));
     if (alarm) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(st.name), "TRIGGER:-PT30M", "END:VALARM");
     L.push("END:VEVENT"); });
   L.push("END:VCALENDAR");
   const fold = l => l.replace(/(.{60})(?=.)/gu, "$1\r\n "); // calendar lines must stay under 75 bytes
-  const url = URL.createObjectURL(new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" })), a = h("a", { href: url, download: "seoul-2026.ics" });
+  const url = URL.createObjectURL(new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" })), a = h("a", { href: url, download: M("title", "trip").toLowerCase().replace(/\W+/g, "-") + ".ics" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); toast("Calendar file saved. Open it to add the events.");
 }
 // Booking deadlines as calendar alarms, so the phone itself reminds you.
 function reminderFile() {
   const z = n => String(n).padStart(2, "0"), utc = t => t.getUTCFullYear() + z(t.getUTCMonth() + 1) + z(t.getUTCDate()) + "T" + z(t.getUTCHours()) + z(t.getUTCMinutes()) + "00Z";
-  const esc = t => String(t || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Seoul 2026//EN", "CALSCALE:GREGORIAN"], stamp = utc(new Date());
+  const esc = t => String(t || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"), L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//" + M("title", "Trip") + "//EN", "CALSCALE:GREGORIAN"], stamp = utc(new Date());
   const list = D.todo.filter(t => t.at && !state.done["todo|" + t.id] && new Date(t.at) > Date.now()); if (!list.length) return toast("No dated deadlines left");
   for (const t of list) { const from = new Date(t.at);
-    L.push("BEGIN:VEVENT", "UID:todo-" + t.id + "@seoul26", "DTSTAMP:" + stamp, "DTSTART:" + utc(from), "DTEND:" + utc(new Date(from.getTime() + 18e5)), "SUMMARY:" + esc("Seoul trip: " + t.text), "DESCRIPTION:" + esc(t.why || t.text),
+    L.push("BEGIN:VEVENT", "UID:todo-" + t.id + "@" + ID, "DTSTAMP:" + stamp, "DTSTART:" + utc(from), "DTEND:" + utc(new Date(from.getTime() + 18e5)), "SUMMARY:" + esc(M("title", "Trip") + ": " + t.text), "DESCRIPTION:" + esc(t.why || t.text),
       "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(t.text), "TRIGGER:PT0M", "END:VALARM", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(t.text), "TRIGGER:-PT1H", "END:VALARM", "END:VEVENT"); }
   L.push("END:VCALENDAR");
   const fold = l => l.replace(/(.{60})(?=.)/gu, "$1\r\n ");
-  const url = URL.createObjectURL(new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" })), a = h("a", { href: url, download: "seoul-2026-reminders.ics" });
+  const url = URL.createObjectURL(new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" })), a = h("a", { href: url, download: M("title", "trip").toLowerCase().replace(/\W+/g, "-") + "-reminders.ics" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000); toast(list.length + " reminders saved. Open the file to add them to your calendar.");
 }
 function dueLabel(t) { // counts down once a dated deadline is within two days
@@ -1121,18 +1132,18 @@ function vToday() {
       h("dl.kv", h("dt", "Departs"), h("dd", f.dep), h("dt", "Arrives"), h("dd", f.arr), f.note && h("dt", "Notes"), f.note && h("dd", f.note))));
     const stay = D.stays.find(x => x.from && x.from <= today && today < x.to);
     if (stay) v.append(h("div.card.group.ctx", h("div.when", "Tonight"), h("h3", stay.name), stay.ko && h("p.peekko", { lang: "ko" }, stay.ko), h("div.when", stay.addr),
-      stay.ko && h("div.acts", h("button", { type: "button", onclick: () => showDriver(stay.name, stay.ko, stay.phone) }, "Show the driver"), h("a", { href: "https://map.naver.com/p/search/" + encodeURIComponent(stay.ko), target: "_blank", rel: "noopener" }, "Open in Naver Map")))); }
+      stay.ko && h("div.acts", h("button", { type: "button", onclick: () => showDriver(stay.name, stay.ko, stay.phone) }, "Show the driver"), h("a", { href: mapSearch(stay.ko), target: "_blank", rel: "noopener" }, "Open in " + MAPNAME())))); }
   const lt = D.meta.lastTrain;
-  if (lt && now >= start && now <= end) { const hm = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit" }).format(now);
+  if (lt && now >= start && now <= end) { const hm = new Intl.DateTimeFormat("en-GB", { timeZone: TZ(), hour: "2-digit", minute: "2-digit" }).format(now);
     if (hm >= lt.from || hm < "01:30") v.append(h("div.card.warn.rise", h("strong", "Last trains soon"), h("span", lt.text))); }
 
-  const row = h("div.row2"), wx = h("div.card.stat.rise", { style: "--i:1" }, h("small", "Weather"), h("b", "…"), h("span", "Seoul"), h("span.wear", ""));
-  const out = h("output", "= $0.00"), amt = h("input", { type: "text", inputmode: "numeric", placeholder: "Price in won", "aria-label": "Price in won", oninput() { const n = parseFloat(amt.value.replace(/[^\d.]/g, "")) || 0; out.textContent = krw ? "= $" + (n / krw).toFixed(2) : "= …"; } });
-  const fx = h("div.card.stat.rise", { style: "--i:2" }, h("small", "Exchange rate"), h("b", "…"), h("span", "won per US dollar"), h("label.conv", amt, out));
+  const row = h("div.row2"), wx = h("div.card.stat.rise", { style: "--i:1" }, h("small", "Weather"), h("b", "…"), h("span", CITY()), h("span.wear", ""));
+  const out = h("output", "= $0.00"), amt = h("input", { type: "text", inputmode: "numeric", placeholder: "Price in " + CUR().unit, "aria-label": "Price in " + CUR().unit, oninput() { const n = parseFloat(amt.value.replace(/[^\d.]/g, "")) || 0; out.textContent = krw ? "= $" + (n / krw).toFixed(2) : "= …"; } });
+  const fx = h("div.card.stat.rise", { style: "--i:2" }, h("small", "Exchange rate"), h("b", "…"), h("span", CUR().unit + " per US dollar"), h("label.conv", amt, out));
   row.append(wx, fx, h("div.card.stat.rise", { id: "todostat", style: "--i:3" }, h("small", "Still to do"), h("b", ""), h("span", "")));
   v.append(row); weather(wx); rate(fx); queueMicrotask(progress);
 
-  const zones = D.meta.zones || [["Seoul", "Asia/Seoul"]], zrow = h("div.zones.card.rise", { style: "--i:3" }, zones.map(([name]) => h("div", h("small", name), h("b", ""), h("span", ""))));
+  const zones = D.meta.zones || [[CITY(), TZ()]], zrow = h("div.zones.card.rise", { style: "--i:3" }, zones.map(([name]) => h("div", h("small", name), h("b", ""), h("span", ""))));
   const ztick = () => { const t = new Date(); zones.forEach(([, tz], i) => { const c = zrow.children[i];
     c.children[1].textContent = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" }).format(t);
     c.children[2].textContent = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric" }).format(t); }); };
@@ -1148,26 +1159,26 @@ const memo = {}; let krw = 0;
 const cached = (key, load, ttl = 18e5) => { const m = memo[key]; if (m && Date.now() - m.t < ttl) return m.p; const p = load(); memo[key] = { t: Date.now(), p }; p.catch(() => { delete memo[key]; }); return p; };
 async function weather(card) {
   try {
-    const w = D.meta.weather[0], u = `https://api.open-meteo.com/v1/forecast?latitude=${w.lat}&longitude=${w.lng}&current=temperature_2m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,apparent_temperature_min,wind_speed_10m_max&timezone=Asia%2FSeoul&forecast_days=16`;
+    const w = D.meta.weather[0], u = `https://api.open-meteo.com/v1/forecast?latitude=${w.lat}&longitude=${w.lng}&current=temperature_2m,apparent_temperature&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,apparent_temperature_min,wind_speed_10m_max&timezone=${encodeURIComponent(TZ())}&forecast_days=16`;
     const j = await cached("weather", async () => (await fetch(u)).json(), 6e5), today = seoulToday(), first = D.days[0].date;
-    let i = j.daily.time.indexOf(today >= first ? today : first), label = today >= first ? "Seoul today" : "Seoul on arrival day";
-    if (i < 0) { i = 0; label = "Seoul now; trip forecast opens closer in"; }
+    let i = j.daily.time.indexOf(today >= first ? today : first), label = today >= first ? CITY() + " today" : CITY() + " on arrival day";
+    if (i < 0) { i = 0; label = CITY() + " now; trip forecast opens closer in"; }
     const lo = Math.round(j.daily.temperature_2m_min[i]), hi = Math.round(j.daily.temperature_2m_max[i]), wet = j.daily.precipitation_probability_max[i] ?? 0, c = j.current;
     if (!card.isConnected) return;
-    card.children[0].textContent = c ? "Seoul right now" : "Weather";
+    card.children[0].textContent = c ? CITY() + " right now" : "Weather";
     card.children[1].textContent = c ? `${Math.round(c.temperature_2m)}°C` : `${lo}° / ${hi}°C`;
-    card.children[2].textContent = c ? `Feels like ${Math.round(c.apparent_temperature)}°. ${label.replace("Seoul ", "").replace(/^./, x => x.toUpperCase())}: ${lo}° to ${hi}°, ${wet}% rain or snow` : `${label} · ${wet}% rain or snow`;
-    { const fl = c && label === "Seoul today" ? Math.min(c.apparent_temperature, j.daily.apparent_temperature_min[i] ?? 9) : j.daily.apparent_temperature_min[i] ?? lo, wind = j.daily.wind_speed_10m_max[i] ?? 0;
-      card.children[3].textContent = (fl <= -5 ? "Wear: thermal top, sweater, down jacket, hat, gloves and scarf." : fl <= 0 ? "Wear: thermal top, sweater and the down jacket. Hat and gloves after dark." : fl <= 6 ? "Wear: sweater and jacket. Gloves for the evening." : "Wear: a light jacket is enough.") + (wind >= 20 ? " Windy, so cover your neck and ears." : "") + (wet >= 50 ? " Keep the hood or an umbrella handy." : ""); }
+    card.children[2].textContent = c ? `Feels like ${Math.round(c.apparent_temperature)}°. ${label.replace(CITY() + " ", "").replace(/^./, x => x.toUpperCase())}: ${lo}° to ${hi}°, ${wet}% ${M("precip", "rain or snow")}` : `${label} · ${wet}% ${M("precip", "rain or snow")}`;
+    { const fl = c && label === CITY() + " today" ? Math.min(c.apparent_temperature, j.daily.apparent_temperature_min[i] ?? 9) : j.daily.apparent_temperature_min[i] ?? lo, wind = j.daily.wind_speed_10m_max[i] ?? 0;
+      card.children[3].textContent = (fl >= 33 ? "Wear: light cotton and a cap. Carry water and stay in the shade at midday." : fl >= 27 ? "Wear: light cotton. Carry water." : fl >= 18 ? "Wear: a T-shirt; a light layer for air-conditioning or the evening." : fl <= -5 ? "Wear: thermal top, sweater, down jacket, hat, gloves and scarf." : fl <= 0 ? "Wear: thermal top, sweater and the down jacket. Hat and gloves after dark." : fl <= 6 ? "Wear: sweater and jacket. Gloves for the evening." : "Wear: a light jacket is enough.") + (wind >= 20 ? " Windy, so cover your neck and ears." : "") + (wet >= 50 ? " Keep the hood or an umbrella handy." : ""); }
   } catch { card.children[1].textContent = "–"; card.children[2].textContent = "Weather needs a connection"; }
 }
 async function rate(card) {
-  try { const j = await cached("rate", async () => (await fetch("https://open.er-api.com/v6/latest/USD")).json()); krw = j.rates.KRW; card.children[1].textContent = "₩" + Math.round(krw).toLocaleString(); card.children[2].textContent = `per US dollar. ₩10,000 is about $${(10000 / krw).toFixed(2)}. Rate updates daily.`; }
+  try { const j = await cached("rate", async () => (await fetch("https://open.er-api.com/v6/latest/USD")).json()); const C = CUR(); krw = j.rates[C.code]; card.children[1].textContent = C.symbol + (krw >= 100 ? Math.round(krw) : krw.toFixed(2)).toLocaleString(); card.children[2].textContent = `per US dollar. ${C.symbol}${C.sample.toLocaleString()} is about $${(C.sample / krw).toFixed(2)}. Rate updates daily.`; }
   catch { card.children[1].textContent = "–"; card.children[2].textContent = "Rate needs a connection"; }
 }
 
 function vDays() {
-  const v = h("section.view", h("h2", "Journal"), h("p.lead", "Five chapters. Tap an objective to complete it."));
+  const v = h("section.view", h("h2", "Journal"), h("p.lead", D.days.length + " chapters. Tap an objective to complete it."));
   const today = seoulToday(); if (!state.day || !D.days.some(d => d.date === state.day)) state.day = (D.days.find(d => d.date === today) || D.days[0]).date;
   const pick = h("div.daypick"), body = h("div"), side = h("div.sidemap.map"), wrap = h("div.daysplit", body, side);
   if (sideMap) { sideMap.remove(); sideMap = null; } sideSync = null;
@@ -1177,7 +1188,7 @@ function vDays() {
     plan(dy).forEach((r, i) => { const p = r.st.place && D.places[r.st.place]; if (!p || r.skipped) return; pts.push([p.lat, p.lng]);
       const mk = L.circleMarker([p.lat, p.lng], { radius: 7, color: "#fff", weight: 2, fillColor: col, fillOpacity: 1 }).bindTooltip(p.name, { className: "pin", direction: "top", offset: [0, -8] }).addTo(sideMap);
       mk.on("click", () => { const li = body.querySelectorAll("li.stop")[i]; if (li) li.scrollIntoView({ block: "center", behavior: "smooth" }); }); marks.push({ mk, i }); });
-    if (pts.length && !sideMap._loaded) sideMap.fitBounds(pts, { padding: [28, 28], maxZoom: 15, animate: false }); focused = null; sideSync && sideSync(); };
+    if (!sideMap._loaded) { const w = (D.meta.weather || [])[0]; if (pts.length) sideMap.fitBounds(pts, { padding: [28, 28], maxZoom: 15, animate: false }); else if (w) sideMap.setView([w.lat, w.lng], 11); } focused = null; sideSync && sideSync(); };
   const setSplit = () => { const on = !!state.split && matchMedia("(min-width:700px)").matches; wrap.classList.toggle("on", on);
     if (!on) { if (sideMap) { sideMap.remove(); sideMap = null; } sideSync = null; return; }
     loadLeaflet().then(L => { if (!side.isConnected || !wrap.classList.contains("on")) return;
@@ -1189,7 +1200,7 @@ function vDays() {
         const first = focused === null; focused = key; if (first || calmNow() || sideMap.distance(sideMap.getCenter(), ll) > 60000) sideMap.setView(ll, 15, { animate: false }); else sideMap.flyTo(ll, 15, { duration: .7, easeLinearity: .3 }); };
       sideRedraw = () => drawPins(L); drawPins(L); }).catch(() => toast("The map needs a connection")); };
   const draw = () => { const d = D.days.find(x => x.date === state.day); body.replaceChildren(h("div.card.cover", slides(dayPhotos(d), innerWidth >= 700 ? 960 : 500), h("div.covertext", h("span.kicker", "Ch. " + (D.days.indexOf(d) + 1) + " · " + fmtDay(d.date, { weekday: "long", month: "long", day: "numeric" })), h("h3", d.title), d.summary && h("p", d.summary), h("span.area", d.area))),
-      d.tips && d.tips.length ? h("details.card.group.fold", {  }, h("summary", h("span", "Know before you go"), h("span.chip", String(d.tips.length))), h("ul.tips", d.tips.map(t => h("li", t)))) : null,
+      d.tips && d.tips.length ? h("details.card.group.fold", {  }, h("summary", h("span", "Know before you go"), h("span.chip", String(d.tips.length))), h("ul.tips", d.tips.map(t => h("li", t)))) : "",
       timeline(d)); if (sideRedraw && sideMap) sideRedraw(); };
   D.days.forEach(d => pick.append(h("button.daybtn", { "aria-pressed": String(d.date === state.day), onclick(e) { sfx.play("pick"); state.day = d.date; save(); pick.querySelectorAll(".daybtn").forEach(b => b.setAttribute("aria-pressed", String(b === e.currentTarget))); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); draw(); riseIn(body); } },
     h("small", "Ch. " + (D.days.indexOf(d) + 1) + " · " + fmtDay(d.date, { weekday: "short", month: "short", day: "numeric" })), h("b", d.title), h("small", { "data-day": d.date }, dayCount(d) + " done"))));
@@ -1197,7 +1208,7 @@ function vDays() {
 }
 
 function vFood() {
-  return h("section.view", h("h2", "Food"), h("p.lead", "Fourteen things worth eating, in the order you'll meet them."),
+  return h("section.view", h("h2", "Food"), h("p.lead", D.food.length ? D.food.length + " things worth eating, in the order you'll meet them." : "Dishes to come."),
     h("div.grid", D.food.map((f, i) => foodTile(f, i))));
 }
 function foodTile(f, i) {
@@ -1211,6 +1222,7 @@ function checkRow(key, text, sub, extra) {
   b.classList.toggle("done", !!state.done[key]); return b;
 }
 function shopTools() {
+  if (!M("shopTools", true)) return null;
   const table = (head, rows) => h("table.sizes", h("thead", h("tr", head.map(x => h("th", x)))), h("tbody", rows.map(r => h("tr", r.map(x => h("td", x))))));
   const out = h("p.taxout", "Enter a price to check."), amt = h("input", { type: "text", inputmode: "numeric", placeholder: "Price on the receipt, in won", "aria-label": "Price in won",
     oninput() { const n = parseFloat(amt.value.replace(/[^\d.]/g, "")) || 0, won = v => "₩" + Math.round(v).toLocaleString();
@@ -1229,7 +1241,7 @@ function shopTools() {
 function vShop() {
   const body = h("div"), seg = h("div.seg", { role: "tablist" }), groups = (list, prefix) => list.map((g, i) => h("div.card.group.rise", { style: `--i:${i}` }, h("h3", g.group), g.when && h("div.when", g.when), g.items.map(it => checkRow(prefix + it.id, it.text, it.where))));
   const pages = {
-    buy: () => [h("p.lead", "Things to collect. Tap one when you have it. Bring your passport for tax refunds."), shopTools(), ...groups(D.shopping, "shop|")],
+    buy: () => [h("p.lead", "Things to collect. Tap one when you have it." + (M("shopTools", true) ? " Bring your passport for tax refunds." : "")), shopTools(), ...groups(D.shopping, "shop|")],
     pack: () => [h("p.lead", "Tick things off as they go in the bag."), ...groups(D.packing || [], "pack|")],
     carry: () => [h("p.lead", "What to have on you every day."), h("div.card.group", h("ul.tips", (D.carry || []).map(t => h("li", t))))],
   };
@@ -1243,7 +1255,7 @@ function vBook() {
     h("dl.kv", h("dt", "From"), h("dd", `${f.from}, ${f.dep}`), h("dt", "To"), h("dd", `${f.to}, ${f.arr}`), h("dt", "Notes"), h("dd", f.note)))));
   D.stays.forEach((s, i) => v.append(h("div.card.bk.rise" + (s.pending ? ".pending" : ""), { style: `--i:${i + 4}` }, h("h3", h("span", s.name), s.pending && h("span.chip.opt", "not final")),
     h("dl.kv", h("dt", "Nights"), h("dd", s.nights), h("dt", "Address"), h("dd", s.addr, s.ko && h("div.muted", s.ko)), s.phone && [h("dt", "Phone"), h("dd", h("a", { href: "tel:" + s.phone.replace(/\s/g, "") }, s.phone))], h("dt", "Reference"), h("dd", s.ref), h("dt", "Paid"), h("dd", s.paid), h("dt", "Notes"), h("dd", s.note)),
-    s.ko && h("div.acts", h("button", { type: "button", onclick: () => showDriver(s.name, s.ko, s.phone) }, "Show the driver"), h("a", { href: "https://map.naver.com/p/search/" + encodeURIComponent(s.ko), target: "_blank", rel: "noopener" }, "Open in Naver Map")))));
+    s.ko && h("div.acts", h("button", { type: "button", onclick: () => showDriver(s.name, s.ko, s.phone) }, "Show the driver"), h("a", { href: mapSearch(s.ko), target: "_blank", rel: "noopener" }, "Open in " + MAPNAME())))));
   const lead = v.querySelector("p.lead"); (lead || v.firstElementChild).after(h("button.btn.cal", { type: "button", onclick: calendarFile }, "Add the trip to my calendar"),
     h("div.card.group.sos", h("h3", "Emergency"), h("div.when", "Tap a row to call. These work without a data connection."), (D.emergency || []).map(e => h("a.item", { href: "tel:" + e.tel }, h("span.body", h("span", e.label), e.note && h("small", e.note)), h("span.due", e.num)))));
   v.append(docShelf());
@@ -1262,11 +1274,11 @@ const HANGUL = {
 };
 function vCodex() {
   const can = "speechSynthesis" in window;
-  const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "ko-KR"; u.rate = .85; speechSynthesis.speak(u); } catch {} };
+  const say = t => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = M("speech", "ko-KR"); u.rate = .85; speechSynthesis.speak(u); } catch {} };
   const fold = (title, count, open, make, i) => { const d = h("details.card.group.fold.rise", { style: `--i:${Math.min(i, 8)}`, open }, h("summary", h("span", title), h("span.chip", String(count))));
     let filled = false; const fill = () => { if (!filled) { filled = true; d.append(...[make()].flat()); } };
     if (open) fill(); d.addEventListener("toggle", () => { if (d.open) fill(); }); return d; };
-  const phrase = ([en, ko, rom, easy]) => h("button.phr", { onclick: () => can && say(ko), "aria-label": `${en}. ${easy || rom}` }, h("span.en", en), h("span.ko", { lang: "ko" }, ko), h("span.easy", easy || rom), easy && h("span.rom", rom), can && h("span.say.chip", "play"));
+  const phrase = ([en, ko, rom, easy]) => h("button.phr", { onclick: () => can && say(ko), "aria-label": `${en}. ${easy || rom}` }, h("span.en", en), h("span.ko", { lang: LANG() }, ko), h("span.easy", easy || rom), easy && h("span.rom", rom), can && h("span.say.chip", "play"));
   const notes = (D.notes || [{ cat: "Good to know", items: D.tips || [] }]);
   const pages = {
     phrases: () => [h("p.lead", can ? "Tap a phrase to hear it. The gold line is how to say it." : "The gold line is how to say it. Or just show the screen."),
@@ -1274,8 +1286,8 @@ function vCodex() {
     hangul: () => [h("p.lead", "The whole alphabet in ten minutes. Each letter has a picture that starts with its sound. Letters stack into blocks, read left to right, top to bottom: ㅅ + ㅓ = 서 (seo), ㅇ + ㅜ + ㄹ = 울 (ul)."),
       Object.entries(HANGUL).map(([title, rows], i) => [h("h3.sect", title), h("div.hangul.rise", { style: `--i:${i}` }, rows.map(([ch, sound, pic, hook, ex]) =>
         h("button.letter" + (ch.length > 1 ? ".word" : ""), { onclick: () => can && say(ex), "aria-label": `${ch}, sounds like ${sound}. ${hook}` }, h("span.ch", { lang: "ko" }, ch), h("span.pic", { "aria-hidden": "true" }, pic), h("span.snd", sound), h("span.hook", hook))))])],
-    mine: () => { const saved = h("span.muted", "Saved on this device only. Site updates never touch it."), ta = h("textarea.mine", { rows: 12, placeholder: "Sizes, things to buy, a shop someone recommended, a door code…", "aria-label": "My notes" }); ta.value = store.get("seoul26.notes", "");
-      let timer; ta.addEventListener("input", () => { store.set("seoul26.notes", ta.value); saved.textContent = "Saving…"; clearTimeout(timer); timer = setTimeout(() => { saved.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }, 400); });
+    mine: () => { const saved = h("span.muted", "Saved on this device only. Site updates never touch it."), ta = h("textarea.mine", { rows: 12, placeholder: "Sizes, things to buy, a shop someone recommended, a door code…", "aria-label": "My notes" }); ta.value = store.get(ID + ".notes", "");
+      let timer; ta.addEventListener("input", () => { store.set(ID + ".notes", ta.value); saved.textContent = "Saving…"; clearTimeout(timer); timer = setTimeout(() => { saved.textContent = "Saved " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }, 400); });
       return [h("p.lead", "Your own scratchpad."), ta, h("div.acts", h("button", { type: "button", onclick() { navigator.clipboard && navigator.clipboard.writeText(ta.value).then(() => toast("Copied"), () => toast("Couldn't copy")); } }, "Copy all"), saved), photoShelf()]; },
     notes: () => [h("p.lead", "What to know before and during the trip."),
       notes.map((g, i) => fold(g.cat, g.items.length, i === 0, () => h("ul.tips", g.items.map(t => h("li", t))), i))],
@@ -1288,10 +1300,10 @@ function vCodex() {
   const find = h("input.find", { type: "search", placeholder: "Search phrases and notes: exit, spicy, taxi…", "aria-label": "Search phrases and notes", enterkeyhint: "search", oninput() { paint(); } });
   const paint = () => { const q = find.value.trim().toLowerCase(); body.replaceChildren(...(q.length > 1 ? results(q) : pages[state.codex]()).flat(3).filter(Boolean)); };
   const show = k => { state.codex = k; save(); find.value = ""; paint(); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-selected", String(x.dataset.k === k))); };
-  [["phrases", "Phrases"], ["hangul", "Hangul"], ["notes", "Field notes"], ["mine", "My notes"]].forEach(([k, label]) => seg.append(h("button", { role: "tab", "data-k": k, onclick() { sfx.play("pick"); show(k); riseIn(body); } }, label)));
+  [["phrases", "Phrases"], M("alphabet", true) && ["hangul", "Hangul"], ["notes", "Field notes"], ["mine", "My notes"]].filter(Boolean).forEach(([k, label]) => seg.append(h("button", { role: "tab", "data-k": k, onclick() { sfx.play("pick"); show(k); riseIn(body); } }, label)));
   const tools = h("div.tools", /Android/i.test(navigator.userAgent) && h("button.chip", { type: "button", onclick() { haptic("pick"); toast("Interpreter: swipe down twice from the top, then tap Interpreter"); } }, "Samsung Interpreter"),
-    h("a.chip", { href: "https://papago.naver.com/?sk=en&tk=ko", target: "_blank", rel: "noopener" }, "Papago"), h("a.chip", { href: "https://map.naver.com/", target: "_blank", rel: "noopener" }, "Naver Map"));
-  const v = h("section.view", h("h2", "Codex"), tools, find, seg, body); show(pages[state.codex] ? state.codex : "phrases");
+    ...M("links", [["Papago", "https://papago.naver.com/?sk=en&tk=ko"], ["Naver Map", "https://map.naver.com/"]]).map(([label, href]) => h("a.chip", { href, target: "_blank", rel: "noopener" }, label)));
+  const v = h("section.view", h("h2", "Codex"), tools, find, seg, body); show(pages[state.codex] && (state.codex !== "hangul" || M("alphabet", true)) ? state.codex : "phrases");
   return v;
 }
 
@@ -1316,15 +1328,15 @@ function vMap() {
     const layers = D.days.map((d, i) => {
       const pts = [], g = L.layerGroup(), marks = [];
       d.stops.forEach(s => { const p = s.place && D.places[s.place]; if (!p) return; pts.push([p.lat, p.lng]);
-        const mk = L.circleMarker([p.lat, p.lng], { radius: 8, color: "#fff", weight: 2, fillColor: DAYCOL[i], fillOpacity: 1 }); marks.push({ s, p, mk }); mk.bindPopup(`<b>${p.name}</b><br>${p.ko}<br>${fmt12(s.t)} · ${d.title}<br><a href="https://map.naver.com/p/search/${encodeURIComponent(p.ko || p.name)}" target="_blank" rel="noopener">Open in Naver Map</a>`).bindTooltip(marks.length + " · " + p.name, { permanent: true, className: "pin", direction: "top", offset: [0, -8] }).addTo(g); });
+        const mk = L.circleMarker([p.lat, p.lng], { radius: 8, color: "#fff", weight: 2, fillColor: DAYCOL[i], fillOpacity: 1 }); marks.push({ s, p, mk }); mk.bindPopup(`<b>${p.name}</b>${p.ko ? "<br>" + p.ko : ""}<br>${fmt12(s.t)} · ${d.title}<br><a href="${mapSearch(p.ko || p.name)}" target="_blank" rel="noopener">Open in ${MAPNAME()}</a>`).bindTooltip(marks.length + " · " + p.name, { permanent: true, className: "pin", direction: "top", offset: [0, -8] }).addTo(g); });
       L.polyline(pts, { color: DAYCOL[i], weight: 3, opacity: .7, dashArray: "6 8" }).addTo(g); return { g, pts, marks };
     });
-    const show = idx => { layers.forEach((l, i) => (idx == null || idx === i) ? l.g.addTo(map) : l.g.remove()); box.classList.toggle("all", idx == null); const pts = (idx == null ? layers.flatMap(l => l.pts).filter(p => p[0] > 37 && p[1] > 126.8) : layers[idx].pts); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
+    const show = idx => { layers.forEach((l, i) => (idx == null || idx === i) ? l.g.addTo(map) : l.g.remove()); box.classList.toggle("all", idx == null); const pts = (idx == null ? layers.flatMap(l => l.pts).filter(p => { const b = M("bounds", null); return !b || (p[0] >= b[0] && p[0] <= b[2] && p[1] >= b[1] && p[1] <= b[3]); }) : layers[idx].pts); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 }); else if (!map._loaded) { const all = layers.flatMap(l => l.pts), w = (D.meta.weather || [])[0]; if (all.length) map.fitBounds(all, { padding: [30, 30], maxZoom: 14 }); else if (w) map.setView([w.lat, w.lng], 11); } // a day without pins still needs a view
       legend.querySelectorAll("button[data-f]").forEach((b, i) => b.setAttribute("aria-pressed", String(idx == null ? i === 0 : i === idx + 1)));
       list.replaceChildren(...(idx == null ? D.days.map((_, i) => i) : [idx]).flatMap(i => [h("h3.sect", fmtDay(D.days[i].date, { weekday: "long" }) + " · " + D.days[i].title),
         ...layers[i].marks.map(({ s, p, mk }) => h("button.maprow", { type: "button", onclick() { if (!map.hasLayer(layers[i].g)) show(i); map.setView(mk.getLatLng(), Math.max(map.getZoom(), 15)); mk.openPopup(); box.scrollIntoView({ block: "nearest", behavior: "smooth" }); } },
           h("i", { style: "background:" + DAYCOL[i] }, String(layers[i].marks.findIndex(x => x.mk === mk) + 1)), h("time", fmt12(s.t)), h("span", s.name)))])); };
-    legend.append(h("button", { "data-f": "", onclick: () => show(null) }, "All Seoul"), ...D.days.map((d, i) => h("button", { "data-f": "", onclick: () => show(i) }, h("i", { style: "background:" + DAYCOL[i] }), fmtDay(d.date, { weekday: "short" }) + " · " + d.title)));
+    legend.append(h("button", { "data-f": "", onclick: () => show(null) }, "All " + CITY()), ...D.days.map((d, i) => h("button", { "data-f": "", onclick: () => show(i) }, h("i", { style: "background:" + DAYCOL[i] }), fmtDay(d.date, { weekday: "short" }) + " · " + d.title)));
     legend.append(h("button", { "aria-pressed": "false", onclick(e) { const on = !map.hasLayer(streets); plain.forEach(l => on ? l.remove() : l.addTo(map)); on ? streets.addTo(map) : streets.remove(); e.currentTarget.setAttribute("aria-pressed", String(on)); } }, "Street detail"));
     let me = null;
     legend.append(h("button", { onclick() { if (!navigator.geolocation) return toast("Location isn't available here");
@@ -1452,7 +1464,7 @@ function go(tab, animate = true, keepScroll = false, drag = null) {
   moveGlide();
   $("#barpage").textContent = (TABS[to] || [0, ""])[1]; $(".hud").classList.remove("inpage");
   const update = (toTop = true) => { const v = VIEWS[tab](), n = String(to + 1).padStart(2, "0");
-    v.prepend(h("header.pagehead", h("span.pgicon", { "aria-hidden": "true" }, icon(tab)), h("span.idx", n + " / " + String(TABS.length).padStart(2, "0")), h("span.kotitle", { lang: "ko", "aria-hidden": "true" }, KO[tab] || "")));
+    v.prepend(h("header.pagehead", h("span.pgicon", { "aria-hidden": "true" }, icon(tab)), h("span.idx", n + " / " + String(TABS.length).padStart(2, "0")), h("span.kotitle", { lang: LANG(), "aria-hidden": "true" }, M("pageTitles", KO)[tab] || "")));
     $("#main").replaceChildren(v); if (toTop && !keepScroll) $("#scroll").scrollTo({ top: 0, left: 0, behavior: "instant" }); };
   if (!animate) return update();
   sfx.play("tab", to);
@@ -1487,7 +1499,7 @@ function render() {
       pageEl.addEventListener("touchend", end, { passive: true }); pageEl.addEventListener("touchcancel", end, { passive: true }); }
     document.addEventListener("keydown", e => { if (!D || driverCard || document.querySelector(".gal, .sheet") || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(), i = TABS.findIndex(t => t[0] === state.tab);
       if (k === "q" && i > 0) go(TABS[i - 1][0]); else if (k === "e" && i < TABS.length - 1) go(TABS[i + 1][0]); });
-    const clock = () => { const t = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit", weekday: "short" }).format(new Date()); $("#clock").replaceChildren(h("small", "SEOUL"), t); };
+    const clock = () => { const t = new Intl.DateTimeFormat("en-GB", { timeZone: TZ(), hour: "2-digit", minute: "2-digit", weekday: "short" }).format(new Date()); $("#clock").replaceChildren(h("small", CITY().toUpperCase()), t); };
     clock(); setInterval(() => { clock(); nextBar(); }, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) nextBar(); });
   }
   carryOver(); state.skip ||= {};
@@ -1511,10 +1523,10 @@ $("#lockform").addEventListener("submit", async e => {
 });
 $("#lockagain").addEventListener("click", e => { e.preventDefault(); store.del(K_PASS); epoch++; D = null; pass = null; loadedIv = null; keyCache = null; clearInterval(vToday.iv); clearInterval(vToday.zv); if (mapInst) { mapInst.remove(); mapInst = null; } if (sideMap) { sideMap.remove(); sideMap = null; } sideSync = sideRedraw = null; $("#main").replaceChildren(); $("#title").textContent = $("#subtitle").textContent = $("#xplabel").textContent = ""; document.documentElement.classList.remove("saved"); $("#app").hidden = true; $("#lock").classList.remove("open"); $("#pass").focus(); });
 { const hb = $("#haptic"), steps = [[.6, "light"], [1, "normal"], [1.7, "strong"], [0, "off"]], label = () => { hb.textContent = "Vibration: " + (steps.find(x => x[0] === hapticLevel) || steps[0])[1]; }; label(); if (!navigator.vibrate) hb.hidden = true;
-  hb.addEventListener("click", () => { hapticLevel = steps[(steps.findIndex(x => x[0] === hapticLevel) + 1) % steps.length][0]; store.set("seoul26.haptic", hapticLevel); label(); haptic("done"); }); }
+  hb.addEventListener("click", () => { hapticLevel = steps[(steps.findIndex(x => x[0] === hapticLevel) + 1) % steps.length][0]; store.set(ID + ".haptic", hapticLevel); label(); haptic("done"); }); }
 function askClaude() {
   const today = seoulToday(), day = D.days.find(x => x.date === (state.tab === "days" ? state.day : today)) || D.days.find(x => x.date === state.day) || D.days[0];
-  const context = "I'm on a solo trip to Seoul, South Korea (" + D.meta.subtitle + "). I don't drink alcohol. Plan for " + fmtDay(day.date, { weekday: "long", month: "long", day: "numeric" }) + ": " + plan(day).filter(r => !r.skipped).map(r => fmt12(r.t) + " " + r.st.name).join("; ") + ".";
+  const context = M("context", "I'm on a solo trip to Seoul, South Korea") + " (" + D.meta.subtitle + "). I don't drink alcohol. Plan for " + fmtDay(day.date, { weekday: "long", month: "long", day: "numeric" }) + ": " + plan(day).filter(r => !r.skipped).map(r => fmt12(r.t) + " " + r.st.name).join("; ") + ".";
   const ta = h("textarea.mine", { rows: 4, placeholder: "What do you want to know?", "aria-label": "Your question" }), back = document.activeElement;
   let rec = null; const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = Rec ? h("button.mic", { type: "button", "aria-pressed": "false", onclick() {
@@ -1528,7 +1540,7 @@ function askClaude() {
   const send = q => { const text = (q || ta.value).trim(); if (!text) { ta.focus(); return; } window.open("https://claude.ai/new?q=" + encodeURIComponent(context + "\n\nMy question: " + text), "_blank", "noopener"); close(); };
   const sheet = h("div.sheet", { role: "dialog", "aria-modal": "true", "aria-label": "Ask Claude", onclick(e) { if (e.target === sheet) close(); } }, h("div.sheetcard",
     h("h3", "Ask Claude"), h("p.muted", "Type or speak your question. It opens Claude with the question and this day's plan; booking details and names are not included. For a spoken back-and-forth, use the voice button inside Claude once it opens."), ta,
-    h("div.tools", ["What should I eat near my next stop?", "What's a good backup if it's too cold outside?", "How do I say this politely in Korean: "].map(q => h("button.chip", { type: "button", onclick() { q.endsWith(": ") ? (ta.value = q, ta.focus()) : send(q); } }, q))),
+    h("div.tools", M("askChips", ["What should I eat near my next stop?", "What's a good backup if it's too cold outside?", "How do I say this politely in Korean: "]).map(q => h("button.chip", { type: "button", onclick() { q.endsWith(": ") ? (ta.value = q, ta.focus()) : send(q); } }, q))),
     h("div.sheetacts", mic, h("button", { type: "button", onclick: close }, "Cancel"), h("button.btn", { type: "button", onclick: () => send() }, "Ask Claude"))));
   document.body.append(sheet); document.addEventListener("keydown", key); ta.focus(); haptic("pick");
 }
@@ -1540,7 +1552,7 @@ async function appUpdate() { // true when a newer version of the app was found a
   try {
     const r = await fetch("index.html", { method: "HEAD", cache: "no-store" }), tag = r.ok && (r.headers.get("etag") || r.headers.get("last-modified"));
     if (!tag) return false;
-    const seen = store.get("seoul26.shell", null); store.set("seoul26.shell", tag);
+    const seen = store.get(ID + ".shell", null); store.set(ID + ".shell", tag);
     if (!seen || seen === tag) return false;
     toast("Updating the app…");
     if (navigator.serviceWorker) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); }
@@ -1556,7 +1568,7 @@ addEventListener("storage", e => { if (e.key === K_STATE && D) { const tab = sta
 const saved = store.get(K_PASS, null);
 if (saved) open(saved, { silent: true }).catch(() => { store.del(K_PASS); document.documentElement.classList.remove("saved"); $("#pass").focus(); }); else $("#pass").focus();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
-if (!store.get("seoul26.shell", null)) appUpdate(); // remember which version this is
+if (!store.get(ID + ".shell", null)) appUpdate(); // remember which version this is
 })();
 </script>
 </body>

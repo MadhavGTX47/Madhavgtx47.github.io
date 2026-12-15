@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Seoul 2026",
-  "short_name": "Seoul",
+  "name": "Trips",
+  "short_name": "Trips",
   "description": "Private trip dashboard",
   "lang": "en",
   "dir": "ltr",
