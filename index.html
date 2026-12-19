@@ -12,6 +12,7 @@ var TRIP_KEY = (document.querySelector('meta[name="trip-key"]') || {}).content |
 try { if (TRIP_ID !== "trip" && !localStorage.getItem(TRIP_ID + ".state")) { // one-time move from the old "trip.*" keys
   ["state", "notes", "sound", "haptic", "still"].forEach(function (k) { var v = localStorage.getItem("trip." + k); if (v !== null) localStorage.setItem(TRIP_ID + "." + k, v); });
   localStorage.removeItem("trip.pass"); } } catch {}
+try { if (JSON.parse(localStorage.getItem(TRIP_ID + ".theme") || '""') === "goa") document.documentElement.classList.add("goa"); } catch {}
 try { if (TRIP_KEY || localStorage.getItem(TRIP_ID + ".pass")) document.documentElement.classList.add("saved"); } catch {}
 function skyNow() { var t = new Date(), h = t.getHours() + t.getMinutes() / 60, c = document.documentElement.classList, sky = h >= 7.5 && h < 16.5 ? "day" : h >= 6.5 && h < 7.5 ? "dawn" : h >= 16.5 && h < 18.5 ? "dusk" : "night";
   c.remove("day", "dawn", "dusk", "night", "light"); c.add(sky); if (sky === "day") c.add("light");
@@ -730,6 +731,33 @@ section.view > *:nth-child(5n+1) { --edge:var(--sindoor); } section.view > *:nth
 .stop.now .stopcard { border-color:var(--sindoor); }
 .done .tick { background:var(--mehndi); border-color:var(--mehndi); }
 .tile .ko, .phr .easy, .due, .hud .sub { color:var(--haldi); }
+/* Goa: sea, sand, palms, a white church and azulejo tiles. On while the itinerary is in Goa (meta.themeDays). */
+:root.goa { --bg:#06141e; --surface:#0d1f2b; --raised:#132a38; --line:rgba(190,235,255,.13); --text:#eef7f6; --muted:#9fb8bb; --accent:#ff6f59; --gold:#f4c06a; --jade:#22b3b0;
+  --sindoor:#ff6f59; --haldi:#f2b24a; --neel:#5b8be0; --peacock:#1fb5c2; --mehndi:#4fae74; }
+:root.goa.light { --bg:#eef6f4; --surface:#fffefb; --raised:#e6f3f1; --line:rgba(10,50,60,.14); --text:#10232a; --muted:#4a6266; --accent:#d4432c; --gold:#946200; --jade:#0e7f85;
+  --sindoor:#c93c27; --haldi:#946200; --neel:#2453a8; --peacock:#0a7486; --mehndi:#2f7a4c; }
+html.goa { background:#06141e; } html.goa.light { background:#d9f0f1; } html.goa.dawn { background:#141f3a; } html.goa.dusk { background:#1a1430; }
+.goa #bg { --sky:linear-gradient(180deg,#030d1c 0%,#0a2340 45%,#123d5c 75%,#1b5a72 100%); --r1:#0a2636; --sea:#08304a; --sea2:#11506c; --sand:#1c2630; --palm:#03101a; --church:#1d3b4d; --flake:rgba(190,240,255,.5); }
+.goa.light #bg { --sky:linear-gradient(180deg,#55bfdd 0%,#94d8e8 42%,#cdeeee 70%,#f6e6c2 100%); --r1:#5f9a80; --sea:#1592aa; --sea2:#3dbac8; --sand:#efd29c; --palm:#22543d; --church:#fbfaf5; --flake:rgba(255,255,255,.85); }
+.goa.dawn #bg { --sky:linear-gradient(180deg,#1d2a5a 0%,#5a5a9a 40%,#f09a8a 74%,#ffd9a0 100%); --r1:#2c3d5e; --sea:#334c78; --sea2:#7a86b4; --sand:#4a3d4a; --palm:#141a2e; --church:#c9c2d8; }
+.goa.dusk #bg { --sky:linear-gradient(180deg,#1a1440 0%,#6a2c6a 36%,#e2555a 66%,#ff9a48 86%,#ffc76a 100%); --r1:#3a2048; --sea:#43275a; --sea2:#c0566a; --sand:#2e1c2c; --palm:#180c1e; --church:#f0d6c8; }
+#bg .sea, #bg .church { display:none; }
+.goa #bg .r2, .goa #bg .pavilion, .goa #bg .lattice { display:none; }
+.goa #bg .r1 { height:40vh; }
+.goa #bg .r3 { height:10vh; fill:var(--sand); }
+.goa #bg .palm { fill:var(--palm); stroke:var(--palm); }
+.goa #bg .moon { bottom:27vh; right:14%; }
+.goa #bg .sea { display:block; position:absolute; left:0; right:0; bottom:0; height:29vh; overflow:hidden;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27120%27%20height%3D%2714%27%20viewBox%3D%270%200%20120%2014%27%3E%3Cpath%20d%3D%27M0%2C9%20Q15%2C2%2030%2C9%20T60%2C9%20T90%2C9%20T120%2C9%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.55%27%2F%3E%3C%2Fsvg%3E") 0 14%/120px 14px repeat-x, url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27120%27%20height%3D%2714%27%20viewBox%3D%270%200%20120%2014%27%3E%3Cpath%20d%3D%27M0%2C9%20Q15%2C2%2030%2C9%20T60%2C9%20T90%2C9%20T120%2C9%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.55%27%2F%3E%3C%2Fsvg%3E") 40px 42%/92px 11px repeat-x, url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27120%27%20height%3D%2714%27%20viewBox%3D%270%200%20120%2014%27%3E%3Cpath%20d%3D%27M0%2C9%20Q15%2C2%2030%2C9%20T60%2C9%20T90%2C9%20T120%2C9%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%271.6%27%20stroke-linecap%3D%27round%27%20opacity%3D%27.55%27%2F%3E%3C%2Fsvg%3E") 0 72%/70px 9px repeat-x, linear-gradient(180deg,var(--sea2),var(--sea) 70%); }
+.goa #bg .sea::after { content:""; position:absolute; top:0; bottom:0; right:calc(14% + clamp(70px,12vw,120px) / 2 - 30px); width:60px; background:linear-gradient(180deg,rgba(255,236,190,.55),rgba(255,236,190,0) 85%); filter:blur(5px); }
+.goa.light #bg .sea::after { opacity:.7; }
+.goa #bg .church { display:block; position:absolute; left:5%; bottom:8vh; width:clamp(110px,17vw,190px); fill:var(--church); }
+@media (prefers-reduced-motion: no-preference) {
+  .goa #bg .sea { animation:surf 14s linear infinite; }
+  @keyframes surf { to { background-position:120px 14%, -52px 42%, 70px 72%, 0 0; } }
+}
+.goa .hud::after { height:14px; background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20fill%3D%27%23f6f4ee%27%2F%3E%3Crect%20x%3D%27.6%27%20y%3D%27.6%27%20width%3D%2722.8%27%20height%3D%2722.8%27%20fill%3D%27none%27%20stroke%3D%27%231f4fa3%27%20stroke-width%3D%271.2%27%2F%3E%3Cpath%20d%3D%27M0%2C0%20L5%2C0%20A5%2C5%200%200%2C1%200%2C5%20Z%20M24%2C0%20L19%2C0%20A5%2C5%200%200%2C0%2024%2C5%20Z%20M0%2C24%20L5%2C24%20A5%2C5%200%200%2C0%200%2C19%20Z%20M24%2C24%20L19%2C24%20A5%2C5%200%200%2C1%2024%2C19%20Z%27%20fill%3D%27%231f4fa3%27%2F%3E%3Cg%20fill%3D%27%232f66c4%27%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%277.2%27%20rx%3D%272.2%27%20ry%3D%273.4%27%2F%3E%3Cellipse%20cx%3D%2712%27%20cy%3D%2716.8%27%20rx%3D%272.2%27%20ry%3D%273.4%27%2F%3E%3Cellipse%20cx%3D%277.2%27%20cy%3D%2712%27%20rx%3D%273.4%27%20ry%3D%272.2%27%2F%3E%3Cellipse%20cx%3D%2716.8%27%20cy%3D%2712%27%20rx%3D%273.4%27%20ry%3D%272.2%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%272.2%27%20fill%3D%27%23e9b949%27%2F%3E%3C%2Fsvg%3E") 0 0/14px 14px repeat-x; filter:drop-shadow(0 2px 2px rgba(0,0,0,.25)); }
+.goa .lockcard::before { background:radial-gradient(circle, #e9b949 0 9%, transparent 9.5%), repeating-conic-gradient(#1f4fa3 0 7.5deg, #f4f6fb 7.5deg 15deg); }
 </style>
 </head>
 <body>
@@ -818,21 +846,27 @@ const save = () => store.set(K_STATE, state);
       el(`M${tx},${ty} Q${(mx + nx).toFixed(1)},${(my + ny).toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} Q${(mx - nx).toFixed(1)},${(my - ny).toFixed(1)} ${tx},${ty} Z`).setAttribute("stroke", "none"); }
     for (const [dx, dy] of [[-6, 6], [5, 8], [0, 12]]) { const e = document.createElementNS(NS, "circle"); e.setAttribute("cx", tx + dx); e.setAttribute("cy", ty + dy); e.setAttribute("r", "6"); e.setAttribute("stroke", "none"); svg.append(e); } // coconuts
     return svg; };
+  const sea = document.createElement("div"); sea.className = "sea";
+  const church = document.createElementNS(NS, "svg"); church.setAttribute("viewBox", "0 0 200 140"); church.setAttribute("class", "church");
+  const cp = document.createElementNS(NS, "path"); cp.setAttribute("fill-rule", "evenodd"); // white Goan church: twin towers, gable and cross
+  cp.setAttribute("d", "M98,4 h4 v24 h-4 Z M91,11 h18 v4 h-18 Z M50,70 L100,28 L150,70 Z M106,54 A6,6 0 1,0 94,54 A6,6 0 1,0 106,54 Z M46,70 H154 V140 H46 Z M88,140 V114 C88,102 112,102 112,114 V140 Z M60,96 V84 C60,78 70,78 70,84 V96 Z M130,96 V84 C130,78 140,78 140,84 V96 Z M18,140 V62 H48 V140 Z M152,140 V62 H182 V140 Z M16,62 H50 V56 H16 Z M150,62 H184 V56 H150 Z M20,56 C20,42 46,42 46,56 Z M154,56 C154,42 180,42 180,56 Z M32,30 h2 v14 h-2 Z M28,35 h10 v2 h-10 Z M166,30 h2 v14 h-2 Z M162,35 h10 v2 h-10 Z");
+  church.append(cp);
   const canvas = document.createElement("canvas");
-  bg.append(lattice, moon, ridge("r1", 120, [[1, 46, 0.4], [3, 18, 1.9], [7, 7, 0.3]]), ridge("r2", 150, [[2, 38, 2.2], [5, 14, 0.7], [9, 5, 1.1]]), pav, palm("p2", -18), palm("p1", 22), ridge("r3", 190, [[1, 26, 3.1], [4, 16, 1.3], [11, 4, 0.2]]), canvas);
+  bg.append(lattice, moon, ridge("r1", 120, [[1, 46, 0.4], [3, 18, 1.9], [7, 7, 0.3]]), sea, church, ridge("r2", 150, [[2, 38, 2.2], [5, 14, 0.7], [9, 5, 1.1]]), pav, palm("p2", -18), palm("p1", 22), ridge("r3", 190, [[1, 26, 3.1], [4, 16, 1.3], [11, 4, 0.2]]), canvas);
 
   // Diya sparks: a small fixed number of warm embers drifting up on one canvas, paused when the tab is hidden.
   const ctx = canvas.getContext("2d"), calm = matchMedia("(prefers-reduced-motion: reduce)");
   let W = 0, H = 0, flakes = [], petals = [], raf = 0, last = 0, flakeColor = "#fff";
+  const PETG = ["#fffaf0", "#ffe7a8", "#ffc9d6", "#ffffff"]; // frangipani, for Goa
   const readColor = () => { flakeColor = getComputedStyle(bg).getPropertyValue("--flake").trim() || "#fff"; };
-  readColor(); setInterval(() => { skyNow(); readColor(); }, 300000); document.addEventListener("visibilitychange", () => { if (!document.hidden) { skyNow(); readColor(); } });
+  readColor(); setInterval(() => { skyNow(); readColor(); }, 300000); addEventListener("themechange", readColor); document.addEventListener("visibilitychange", () => { if (!document.hidden) { skyNow(); readColor(); } });
   const size = () => { const sameWidth = innerWidth === W; W = innerWidth; H = innerHeight; canvas.width = W; canvas.height = H; if (sameWidth && flakes.length) return draw(0); // the address bar hiding only changes the height
     const n = Math.round(Math.min(56, Math.max(24, W / 22))); flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.2, v: 14 + Math.random() * 34, s: Math.random() * 6.28, w: .4 + Math.random() * .9 }));
-    const PET = ["#f7b21c", "#f08a1c", "#e8601a", "#f7c948"]; petals = Array.from({ length: Math.round(n / 3) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 2.6 + Math.random() * 3, v: 16 + Math.random() * 26, s: Math.random() * 6.28, w: .5 + Math.random(), a: Math.random() * 6.28, va: (Math.random() - .5) * 3, c: PET[Math.floor(Math.random() * PET.length)] })); draw(0); };
-  const draw = dt => { ctx.clearRect(0, 0, W, H); ctx.fillStyle = flakeColor;
+    const PET = ["#f7b21c", "#f08a1c", "#e8601a", "#f7c948"]; petals = Array.from({ length: Math.round(n / 3) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 2.6 + Math.random() * 3, v: 16 + Math.random() * 26, s: Math.random() * 6.28, w: .5 + Math.random(), a: Math.random() * 6.28, va: (Math.random() - .5) * 3, c: PET[Math.floor(Math.random() * PET.length)], i: Math.floor(Math.random() * 4) })); draw(0); };
+  const draw = dt => { const goa = document.documentElement.classList.contains("goa"); ctx.clearRect(0, 0, W, H); ctx.fillStyle = flakeColor;
     ctx.beginPath(); for (const f of flakes) { f.y -= f.v * .6 * dt; f.s += f.w * dt; f.x += Math.sin(f.s) * 14 * dt; if (f.y < -4) { f.y = H + 4; f.x = Math.random() * W; } ctx.moveTo(f.x + f.r, f.y); ctx.arc(f.x, f.y, f.r, 0, 6.283); } ctx.fill();
     ctx.globalAlpha = .85; for (const q of petals) { q.y += q.v * dt; q.s += q.w * dt; q.a += q.va * dt; q.x += Math.sin(q.s) * 18 * dt; if (q.y > H + 8) { q.y = -8; q.x = Math.random() * W; }
-      ctx.fillStyle = q.c; ctx.beginPath(); ctx.ellipse(q.x, q.y, q.r, q.r * .55, q.a, 0, 6.283); ctx.fill(); } ctx.globalAlpha = 1; };
+      ctx.fillStyle = goa ? PETG[q.i] : q.c; ctx.beginPath(); ctx.ellipse(q.x, q.y, q.r, q.r * .55, q.a, 0, 6.283); ctx.fill(); } ctx.globalAlpha = 1; };
   const loop = t => { raf = requestAnimationFrame(loop); if (document.body.dataset.busy) { last = t; return; } if (last && t - last < 15) return; const dt = last ? Math.min(.08, (t - last) / 1000) : 0; last = t; draw(dt); };
   const sync = () => { cancelAnimationFrame(raf); raf = 0; last = 0; if (!document.hidden && !calm.matches && !document.body.classList.contains("still")) raf = requestAnimationFrame(loop); };
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(size, 150); });
@@ -855,15 +889,16 @@ const haptic = name => { const p = HAPTIC[name]; if (!p || !hapticLevel || !navi
 const sfx = (() => {
   let ctx = null, out = null, on = store.get(ID + ".sound", true);
   const SCALE = [196, 220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25]; // Sa Re Ga Pa Dha on C: raag Bhupali
+  const GOA = [196, 246.94, 293.66, 329.63, 392, 493.88, 587.33, 659.25, 783.99, 987.77], isGoa = () => document.documentElement.classList.contains("goa"); // G major, for a beach guitar
   const strings = {}; // one plucked-string recording per pitch, made the first time it is needed
   const string = f => strings[f] ||= (() => { // Karplus-Strong: a burst of noise fed round a short delay sounds like a plucked metal string
     const sr = ctx.sampleRate, n = Math.round(sr / f), len = Math.round(sr * 1.1), buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0), ring = new Float32Array(n);
     for (let i = 0; i < n; i++) ring[i] = (Math.random() * 2 - 1) * (i < n / 2 ? 1 : .6);
     for (let i = 0, k = 0; i < len; i++) { const nx = (k + 1) % n, v = ring[k]; ring[k] = (v + ring[nx]) * .4985; d[i] = v; k = nx; }
     return buf; })();
-  const pluck = (step, at = 0, vol = .22, bend = true) => { const f = SCALE[Math.max(0, Math.min(SCALE.length - 1, step))], src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + at;
+  const pluck = (step, at = 0, vol = .22, bend = true) => { const f = (isGoa() ? GOA : SCALE)[Math.max(0, Math.min(SCALE.length - 1, step))], src = ctx.createBufferSource(), g = ctx.createGain(), t = ctx.currentTime + at;
     src.buffer = string(f); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0008, t + .9);
-    if (bend) { src.detune.setValueAtTime(-90, t); src.detune.exponentialRampToValueAtTime(-1, t + .22); } // meend: the slide into a sitar note
+    if (bend && !isGoa()) { src.detune.setValueAtTime(-90, t); src.detune.exponentialRampToValueAtTime(-1, t + .22); } // meend: the slide into a sitar note
     src.connect(g).connect(out); src.start(t); src.stop(t + 1); };
   const noise = (at, dur, freq, q, vol) => { const t = ctx.currentTime + at, len = Math.round(ctx.sampleRate * dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
@@ -879,6 +914,12 @@ const sfx = (() => {
     noise(at, 1.2, 900, .8, vol * .25); };
   const ghungroo = (at = 0, vol = .05, n = 5) => { for (let i = 0; i < n; i++) { const d = at + i * .018 + Math.random() * .012, f = 3800 + Math.random() * 2600; tone(f, f * .97, d, .16, vol); noise(d, .02, 7000, 3, vol * .6); } }; // ankle bells
   const gong = (at = 0) => { for (const [f, v] of [[880, .07], [1683, .035], [2437, .02], [3562, .01]]) tone(f, f * .998, at, 2.2, v); }; // a temple bell (ghanta)
+  const waves = (at = 0, vol = .08) => { const t = ctx.currentTime + at, len = Math.round(ctx.sampleRate * 2.6), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0); // a wave rolling in
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = buf; lp.type = "lowpass"; lp.frequency.setValueAtTime(400, t); lp.frequency.linearRampToValueAtTime(1500, t + .9); lp.frequency.linearRampToValueAtTime(500, t + 2.5);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .9); g.gain.exponentialRampToValueAtTime(.0008, t + 2.5); src.connect(lp).connect(g).connect(out); src.start(t); src.stop(t + 2.6); };
+  const shaker = (at = 0, vol = .05) => { noise(at, .05, 6000, 1.4, vol); noise(at + .07, .04, 5200, 1.4, vol * .7); };
+  const strum = (steps, at = 0, vol = .16) => steps.forEach((st, i) => pluck(st, at + i * .028, vol, false));
   const SOUNDS = {
     tab: n => { pluck([2, 3, 4, 5, 4, 3, 5][n || 0] ?? 3, 0, .18); wood(0, .08); },            // each page has its own string
     pick: () => {},                                  // small taps: vibration only
@@ -889,10 +930,17 @@ const sfx = (() => {
     open: () => { conch(0); gong(.9); pluck(2, .95); pluck(4, 1.1); pluck(5, 1.25); pluck(7, 1.4, .2); },
     error: () => { drum(0); drum(.16, .22); },
   };
+  const GOA_SOUNDS = {
+    tab: n => { pluck([2, 3, 4, 5, 4, 3, 5][n || 0] ?? 3, 0, .17, false); shaker(0, .04); },
+    sealed: () => { strum([0, 2, 4, 7], 0, .17); strum([1, 3, 5, 8], .45, .15); shaker(.02, .06); waves(.3, .05); },
+    done: () => { strum([2, 4, 7], 0, .17); shaker(0, .06); shaker(.14, .04); },
+    undo: () => pluck(1, 0, .15, false),
+    open: () => { waves(0, .09); strum([0, 2, 4, 7], .9, .17); pluck(9, 1.3, .14, false); },
+  };
   const play = (name, n) => { // every sound has a matching vibration
     haptic(name); if (!on) return;
     try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); out = ctx.createGain(); out.gain.value = .8; out.connect(ctx.destination); }
-      if (ctx.state !== "running") ctx.resume().catch(() => {}); SOUNDS[name](n); } catch {}
+      if (ctx.state !== "running") ctx.resume().catch(() => {}); (isGoa() && GOA_SOUNDS[name] || SOUNDS[name])(n); } catch {}
   };
   return { play, get on() { return on; }, set(v) { on = v; store.set(ID + ".sound", v); } };
 })();
@@ -1403,6 +1451,8 @@ function vMap() {
   return v;
 }
 const TINT = { today: "#e2543a", days: "#d99a1e", map: "#2aa3a6", food: "#d9662b", shop: "#5f79bd", book: "#7f9440", phrases: "#b0602a" }; // sindoor, haldi, peacock, saffron, neel, mehndi, terracotta
+const TINT_GOA = { today: "#ff6f59", days: "#e8a33d", map: "#1fb5c2", food: "#ef8a3c", shop: "#3f74d0", book: "#3fa06a", phrases: "#d9587a" }; // coral, sand, sea, mango, azulejo, palm, sunset
+const tintOf = tab => (document.documentElement.classList.contains("goa") ? TINT_GOA : TINT)[tab];
 const scrollPos = {}; // where each tab was left, for this visit
 const KO = { today: "여정", days: "일지", map: "지도", food: "맛", shop: "쇼핑", book: "서류", phrases: "말" };
 const VIEWS = { today: vToday, days: vDays, map: vMap, food: vFood, shop: vShop, book: vBook, phrases: vCodex };
@@ -1518,15 +1568,19 @@ function go(tab, animate = true, keepScroll = false, drag = null) {
   document.querySelectorAll(".tab").forEach(b => { const on = b.dataset.tab === tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; });
   moveGlide();
   $("#barpage").textContent = (TABS[to] || [0, ""])[1]; $(".hud").classList.remove("inpage");
-  const update = (toTop = true) => { document.documentElement.style.setProperty("--tint", TINT[tab]); const v = VIEWS[tab](), n = String(to + 1).padStart(2, "0");
+  const update = (toTop = true) => { document.documentElement.style.setProperty("--tint", tintOf(tab)); const v = VIEWS[tab](), n = String(to + 1).padStart(2, "0");
     v.prepend(h("header.pagehead", h("span.pgicon", { "aria-hidden": "true" }, icon(tab)), h("span.idx", n + " / " + String(TABS.length).padStart(2, "0")), h("span.kotitle", { lang: LANG(), "aria-hidden": "true" }, M("pageTitles", KO)[tab] || "")));
     $("#main").replaceChildren(v); if (toTop && !keepScroll) $("#scroll").scrollTo({ top: 0, left: 0, behavior: "instant" }); };
   if (!animate) return update();
   sfx.play("tab", to);
-  const info = { from: TABS[from] && TABS[from][0], to: tab, tint: TINT[tab] };
+  const info = { from: TABS[from] && TABS[from][0], to: tab, tint: tintOf(tab) };
   drag ? slideFrom(update, info, drag.dx, to > from ? 1 : -1) : swap(update, info);
 }
+const applyTheme = () => { const day = new Intl.DateTimeFormat("en-CA", { timeZone: TZ() }).format(new Date(window.__now || Date.now()));
+  const hit = Object.entries(M("themeDays", {})).find(([, r]) => day >= r[0] && day <= r[1]), goa = !!hit && hit[0] === "goa", c = document.documentElement.classList;
+  if (c.contains("goa") === goa) return; c.toggle("goa", goa); store.set(ID + ".theme", goa ? "goa" : ""); document.documentElement.style.setProperty("--tint", tintOf(state.tab) || ""); dispatchEvent(new Event("themechange")); };
 function render() {
+  applyTheme();
   $("#title").textContent = D.meta.title; $("#subtitle").textContent = D.meta.subtitle; document.title = D.meta.title;
   $("#updated").textContent = "Updated " + new Date(D.meta.updated).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const tabs = $("#tabs");
@@ -1555,7 +1609,7 @@ function render() {
     document.addEventListener("keydown", e => { if (!D || driverCard || document.querySelector(".gal, .sheet") || e.repeat || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return; const k = e.key.toLowerCase(), i = TABS.findIndex(t => t[0] === state.tab);
       if (k === "q" && i > 0) go(TABS[i - 1][0]); else if (k === "e" && i < TABS.length - 1) go(TABS[i + 1][0]); });
     const clock = () => { const t = new Intl.DateTimeFormat("en-GB", { timeZone: TZ(), hour: "2-digit", minute: "2-digit", weekday: "short" }).format(new Date()); $("#clock").replaceChildren(h("small", CITY().toUpperCase()), t); };
-    clock(); setInterval(() => { clock(); nextBar(); }, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) nextBar(); });
+    clock(); setInterval(() => { clock(); nextBar(); applyTheme(); }, 30000); document.addEventListener("visibilitychange", () => { if (!document.hidden) nextBar(); });
   }
   carryOver(); state.skip ||= {};
   const first = $("#app").hidden; // false when new data arrives while the app is already open

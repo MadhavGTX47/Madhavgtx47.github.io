@@ -11,7 +11,7 @@
 ## Per-trip settings
 
 `index.html` is reusable. The only per-trip lines in the file are three meta tags at the top: `trip-id` (storage key prefix, e.g. `india26`), `trip-name` and `trip-seal`, plus the lock-screen and crest seal text and the theme colours, scene and sounds.
-Everything else comes from `meta` in the trip data, each with a Seoul default when missing: `city`, `country`, `tz`, `utc` (e.g. `+05:30`), `lang`, `speech`, `language`, `currency` (`code`, `symbol`, `unit`, `sample`), `maps` (`naver` or `google`), `precip`, `links` (`[[label, url]]`), `pageTitles`, `driverAsk`, `alphabet` (Hangul tab), `shopTools` (Korea size guide and tax refund), `context` and `askChips` (Ask Claude), `bounds` (map filter `[south, west, north, east]`).
+Everything else comes from `meta` in the trip data, each with a Seoul default when missing: `city`, `country`, `tz`, `utc` (e.g. `+05:30`), `lang`, `speech`, `language`, `currency` (`code`, `symbol`, `unit`, `sample`), `maps` (`naver` or `google`), `precip`, `links` (`[[label, url]]`), `pageTitles`, `driverAsk`, `alphabet` (Hangul tab), `shopTools` (Korea size guide and tax refund), `context` and `askChips` (Ask Claude), `bounds` (map filter `[south, west, north, east]`), `themeDays` (`{ "goa": ["2026-12-18", "2026-12-21"] }` switches to the Goa theme on those dates, in the trip time zone).
 
 To archive a trip: copy `data/trip.enc.json` to `data/<trip>.enc.json` and `index.html` to `<trip>.html`, and point that copy's `DATA_URL` at the new data file.
 
