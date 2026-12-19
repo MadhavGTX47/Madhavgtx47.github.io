@@ -1,10 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="trip-id" content="india26">
+<meta name="trip-name" content="India 2026">
+<meta name="trip-seal" content="भा">
+<meta name="trip-key" content="india-2026-open-page">
 <script>
 // Runs before the first paint: remembered passphrase hides the lock screen, and the sky is set from the local time.
 var TRIP_ID = (document.querySelector('meta[name="trip-id"]') || {}).content || "trip";
-try { if (localStorage.getItem(TRIP_ID + ".pass")) document.documentElement.classList.add("saved"); } catch {}
+var TRIP_KEY = (document.querySelector('meta[name="trip-key"]') || {}).content || "";
+try { if (TRIP_ID !== "trip" && !localStorage.getItem(TRIP_ID + ".state")) { // one-time move from the old "trip.*" keys
+  ["state", "notes", "sound", "haptic", "still"].forEach(function (k) { var v = localStorage.getItem("trip." + k); if (v !== null) localStorage.setItem(TRIP_ID + "." + k, v); });
+  localStorage.removeItem("trip.pass"); } } catch {}
+try { if (TRIP_KEY || localStorage.getItem(TRIP_ID + ".pass")) document.documentElement.classList.add("saved"); } catch {}
 function skyNow() { var t = new Date(), h = t.getHours() + t.getMinutes() / 60, c = document.documentElement.classList, sky = h >= 7.5 && h < 16.5 ? "day" : h >= 6.5 && h < 7.5 ? "dawn" : h >= 16.5 && h < 18.5 ? "dusk" : "night";
   c.remove("day", "dawn", "dusk", "night", "light"); c.add(sky); if (sky === "day") c.add("light");
   var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = { day: "#f3e6d0", dawn: "#161a34", dusk: "#11152f", night: "#090b1b" }[sky]; return sky; }
@@ -12,9 +20,6 @@ skyNow(); document.addEventListener("DOMContentLoaded", skyNow);
 </script>
 <meta charset="UTF-8">
 <!-- The only per-trip settings in this file: storage id, name and seal. Everything else comes from the trip data (meta). -->
-<meta name="trip-id" content="india26">
-<meta name="trip-name" content="India 2026">
-<meta name="trip-seal" content="भा">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>India 2026</title>
 <meta name="theme-color" content="#090b1b">
@@ -1615,7 +1620,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && pa
 
 { const want = new URLSearchParams(location.search).get("tab"); if (VIEWS[want]) { state.tab = want; history.replaceState(null, "", location.pathname); } }
 addEventListener("storage", e => { if (e.key === K_STATE && D) { const tab = state.tab, day = state.day, codex = state.codex; state = Object.assign(store.get(K_STATE, state), { tab, day, codex }); progress(); } });
-const saved = store.get(K_PASS, null);
+const saved = store.get(K_PASS, null) || TRIP_KEY || null;
 if (saved) open(saved, { silent: true }).catch(() => { store.del(K_PASS); document.documentElement.classList.remove("saved"); $("#pass").focus(); }); else $("#pass").focus();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (!store.get(ID + ".shell", null)) appUpdate(); // remember which version this is

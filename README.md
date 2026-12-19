@@ -29,3 +29,7 @@ The plaintext trip data is not in this repository. To change the itinerary, book
 5. Before committing, confirm `git status` shows only `data/trip.enc.json`, `index.html`, `sw.js` or tools: never `data-src/` or `.trip-passphrase`. Booking references and personal details belong only inside the encrypted data.
 
 Changes to the app itself (`index.html`: layout, styling, behaviour) need no passphrase. The app is one file with inline CSS and JavaScript; it targets a Galaxy Z Fold (about 475 px wide closed). Only the `main` branch is used and GitHub Pages serves it directly.
+
+## The India page is open
+
+By the owner's choice, `index.html` opens without asking for a passphrase. Its data is encrypted with the public key in the `trip-key` meta tag (`india-2026-open-page`), so anyone with the link can read it. Encrypt `data-src/trip.json` with `TRIP_PASSPHRASE=india-2026-open-page`: not with the private passphrase, which still protects `seoul.html` and the older trips. Because the page is public, `data-src/trip.json` must hold no booking references, card digits or full names. To lock a future trip again, remove the `trip-key` tag and encrypt with the private passphrase.
